@@ -1,0 +1,20 @@
+Analyzing lib...
+
+  error - features\contacts\data\models\contact_model.dart:4:6 - Target of URI hasn't been generated: 'package:algo_tailor/features/contacts/data/models/contact_model.g.dart'. Try running the generator that will generate the file referenced by the URI. - uri_has_not_been_generated
+  error - features\contacts\data\models\contact_model.dart:31:7 - The method '_$ContactModelFromJson' isn't defined for the type 'ContactModel'. Try correcting the name to the name of an existing method, or defining a method named '_$ContactModelFromJson'. - undefined_method
+  error - features\contacts\data\models\contact_model.dart:33:36 - The method '_$ContactModelToJson' isn't defined for the type 'ContactModel'. Try correcting the name to the name of an existing method, or defining a method named '_$ContactModelToJson'. - undefined_method
+  error - features\contacts\presentation\pages\contacts_page.dart:154:15 - The argument type 'Border' can't be assigned to the parameter type 'BorderSide'.  - argument_type_not_assignable
+  error - features\inventory\presentation\pages\inventory_page.dart:18:39 - The constructor being called isn't a const constructor. Try removing 'const' from the constructor invocation. - const_with_non_const
+  error - features\inventory\presentation\pages\inventory_page.dart:97:21 - The constructor being called isn't a const constructor. Try removing 'const' from the constructor invocation. - const_with_non_const
+  error - features\inventory\presentation\widgets\product_list_item.dart:24:15 - The argument type 'Border' can't be assigned to the parameter type 'BorderSide'.  - argument_type_not_assignable
+warning - features\auth\data\datasources\auth_remote_data_source.dart:31:13 - The value of the local variable 'token' isn't used. Try removing the variable or using it. - unused_local_variable
+warning - features\auth\data\datasources\auth_remote_data_source.dart:69:13 - The value of the local variable 'token' isn't used. Try removing the variable or using it. - unused_local_variable
+warning - main.dart:2:8 - Unused import: 'package:flutter_bloc/flutter_bloc.dart'. Try removing the import directive. - unused_import
+   info - features\auth\presentation\pages\dashboard_page.dart:293:55 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - features\auth\presentation\pages\dashboard_page.dart:296:48 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - features\auth\presentation\pages\login_page.dart:70:43 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - features\contacts\data\models\contact_model.dart:1:8 - The imported package 'json_annotation' isn't a dependency of the importing package. Try adding a dependency for 'json_annotation' in the 'pubspec.yaml' file. - depend_on_referenced_packages
+   info - features\inventory\presentation\pages\add_edit_product_page.dart:101:23 - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - features\inventory\presentation\pages\add_edit_product_page.dart:121:17 - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+
+16 issues found.
