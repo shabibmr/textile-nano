@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+import '../../../../core/di/injection.dart';
+import '../../domain/entities/purchase_order.dart';
+import '../bloc/purchase_bloc.dart';
+import '../bloc/purchase_event.dart';
+import '../bloc/purchase_state.dart';
+
+class PurchasesPage extends StatelessWidget {
+  const PurchasesPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) =>
+          getIt<PurchaseBloc>()..add(const LoadPurchaseOrdersEvent()),
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Purchase Orders'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: () {
+                context.read<PurchaseBloc>().add(
+                  const LoadPurchaseOrdersEvent(),
+                );
+              },
+            ),
+          ],
+        ),
+        body: BlocBuilder<PurchaseBloc, PurchaseState>(
+          builder: (context, state) {
+            if (state is PurchaseLoading) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (state is PurchaseError) {
+              return Center(child: Text(state.message));
+            } else if (state is PurchaseLoaded) {
+              if (state.orders.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.shopping_cart_outlined,
+                        size: 64,
+                        color: Colors.grey[400],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No Purchase Orders found',
+                        style: TextStyle(color: Colors.grey[600]),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: state.orders.length,
+                separatorBuilder: (context, index) => const SizedBox(height: 8),
+                itemBuilder: (context, index) {
+                  return PurchaseOrderListItem(order: state.orders[index]);
+                },
+              );
+            }
+            return const SizedBox.shrink();
+          },
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => context.push('/purchases/create'),
+          icon: const Icon(Icons.add),
+          label: const Text('New Purchase'),
+        ),
+      ),
+    );
+  }
+}
+
+class PurchaseOrderListItem extends StatelessWidget {
+  final PurchaseOrder order;
+  const PurchaseOrderListItem({super.key, required this.order});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dateFormat = DateFormat('dd MMM yyyy');
+
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      child: InkWell(
+        onTap: () {
+          // TODO: Navigate to Order Details
+        },
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    order.poNumber,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  _buildStatusBadge(context, order.status),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                order.supplier.name,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    dateFormat.format(order.orderDate),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  Text(
+                    '\$${order.totalAmount.toStringAsFixed(2)}',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge(BuildContext context, PurchaseOrderStatus status) {
+    Color color;
+    switch (status) {
+      case PurchaseOrderStatus.draft:
+        color = Colors.grey;
+        break;
+      case PurchaseOrderStatus.ordered:
+        color = Colors.blue;
+        break;
+      case PurchaseOrderStatus.received:
+        color = Colors.green;
+        break;
+      case PurchaseOrderStatus.cancelled:
+        color = Colors.red;
+        break;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
+      ),
+      child: Text(
+        status.displayName,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}

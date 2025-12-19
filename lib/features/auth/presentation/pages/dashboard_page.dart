@@ -99,8 +99,8 @@ class DashboardPage extends StatelessWidget {
             context,
             'Accounts',
             Icons.account_balance,
-            '/dashboard',
-          ), // Placeholder
+            '/accounts',
+          ),
           const Divider(),
           const Padding(
             padding: EdgeInsets.all(16.0),
@@ -109,8 +109,8 @@ class DashboardPage extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
-          _buildDrawerItem(context, 'Sales', Icons.shopping_cart, '/dashboard'),
-          _buildDrawerItem(context, 'Purchases', Icons.receipt, '/dashboard'),
+          _buildDrawerItem(context, 'Sales', Icons.shopping_cart, '/sales'),
+          _buildDrawerItem(context, 'Purchases', Icons.receipt, '/purchases'),
         ],
       ),
     );
@@ -253,7 +253,13 @@ class DashboardPage extends StatelessWidget {
           context,
           'New Sale',
           Icons.point_of_sale_outlined,
-          '/dashboard',
+          '/sales/create',
+        ),
+        _buildLinkItem(
+          context,
+          'New Purchase',
+          Icons.shopping_cart_checkout_outlined,
+          '/purchases/create',
         ),
         _buildLinkItem(
           context,
@@ -290,10 +296,10 @@ class DashboardPage extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: theme.colorScheme.secondaryContainer.withOpacity(0.3),
+          color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: theme.colorScheme.secondary.withOpacity(0.2),
+            color: theme.colorScheme.secondary.withValues(alpha: 0.2),
           ),
         ),
         child: Row(

@@ -4,19 +4,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/constants/constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/tenant_provider.dart';
 import '../../domain/entities/user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
 
 @Singleton(as: AuthRepository)
 class AuthRepositoryImpl implements AuthRepository {
-  final AuthRemoteDataSource remoteDataSource;
-  final SharedPreferences sharedPreferences;
+  final AuthRemoteDataSource _remoteDataSource;
+  final SharedPreferences _sharedPreferences;
+  final TenantProvider _tenantProvider;
 
-  AuthRepositoryImpl({
-    required this.remoteDataSource,
-    required this.sharedPreferences,
-  });
+  AuthRepositoryImpl(
+    this._remoteDataSource,
+    this._sharedPreferences,
+    this._tenantProvider,
+  );
 
   @override
   Future<Either<Failure, User>> signInWithEmailPassword({
@@ -24,55 +27,44 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) async {
     try {
-      final userModel = await remoteDataSource.signInWithEmailPassword(
+      final userModel = await _remoteDataSource.signInWithEmailPassword(
         email: email,
         password: password,
       );
 
-      // Store user data
-      await _storeUserData(userModel.id);
+      // Store user ID if token isn't handled by interceptor yet
+      await _sharedPreferences.setString(AppConstants.keyUserId, userModel.id);
 
       return Right(userModel.toEntity());
     } on AuthException catch (e) {
       return Left(AuthFailure(e.message));
     } catch (e) {
-      return Left(ServerFailure('Failed to sign in'));
+      return Left(ServerFailure('An unexpected error occurred during sign in'));
     }
   }
 
   @override
   Future<Either<Failure, User>> signInWithGoogle() async {
     try {
-      final userModel = await remoteDataSource.signInWithGoogle();
-
-      // Store user data
-      await _storeUserData(userModel.id);
-
+      final userModel = await _remoteDataSource.signInWithGoogle();
       return Right(userModel.toEntity());
-    } on AuthException catch (e) {
-      return Left(AuthFailure(e.message));
     } catch (e) {
-      return Left(ServerFailure('Failed to sign in with Google'));
+      return Left(ServerFailure('Google sign in failed'));
     }
   }
 
   @override
   Future<Either<Failure, User>> signInWithApple() async {
-    // TODO: Implement Apple Sign In for web
-    return Left(AuthFailure('Apple Sign In not yet implemented'));
+    return Left(AuthFailure('Apple sign in not implemented'));
   }
 
   @override
   Future<Either<Failure, void>> signOut() async {
     try {
-      await remoteDataSource.signOut();
-
-      // Clear stored data
-      await _clearUserData();
-
+      await _remoteDataSource.signOut();
+      await _sharedPreferences.clear();
+      _tenantProvider.clearTenant();
       return const Right(null);
-    } on AuthException catch (e) {
-      return Left(AuthFailure(e.message));
     } catch (e) {
       return Left(ServerFailure('Failed to sign out'));
     }
@@ -81,48 +73,40 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, User?>> getCurrentUser() async {
     try {
-      final userModel = await remoteDataSource.getCurrentUser();
-
-      if (userModel == null) {
-        return const Right(null);
-      }
-
+      final userModel = await _remoteDataSource.getCurrentUser();
+      if (userModel == null) return const Right(null);
       return Right(userModel.toEntity());
     } catch (e) {
-      return Left(CacheFailure('Failed to get current user'));
+      return Left(ServerFailure('Failed to fetch user data'));
     }
   }
 
   @override
-  Future<Either<Failure, String>> selectTenant(String tenantId) async {
+  Future<Either<Failure, void>> selectTenant(String tenantId) async {
     try {
-      // Store selected tenant
-      await sharedPreferences.setString(AppConstants.keyTenantId, tenantId);
-
-      // TODO: Call backend API to get tenant-specific token
-
-      return Right(tenantId);
+      // In REST, we store it locally and it gets included in headers by DioClient
+      _tenantProvider.setTenant(tenantId);
+      await _sharedPreferences.setString(AppConstants.keyTenantId, tenantId);
+      return const Right(null);
     } catch (e) {
-      return Left(CacheFailure('Failed to select tenant'));
+      return Left(ServerFailure('Failed to select organization'));
     }
   }
 
   @override
   Future<bool> isAuthenticated() async {
-    return await remoteDataSource.isAuthenticated();
+    final userId = _sharedPreferences.getString(AppConstants.keyUserId);
+    return userId != null;
   }
 
-  /// Store user data locally
-  Future<void> _storeUserData(String userId) async {
-    await sharedPreferences.setString(AppConstants.keyUserId, userId);
-  }
-
-  /// Clear user data from local storage
-  Future<void> _clearUserData() async {
-    await Future.wait([
-      sharedPreferences.remove(AppConstants.keyUserId),
-      sharedPreferences.remove(AppConstants.keyTenantId),
-      sharedPreferences.remove(AppConstants.keyAccessToken),
-    ]);
+  @override
+  Future<Either<Failure, List<Tenant>>> getUserTenants() async {
+    try {
+      final user = await _remoteDataSource.getCurrentUser();
+      if (user == null) return Left(AuthFailure('Not authenticated'));
+      return Right(user.tenants.map((t) => t.toEntity()).toList());
+    } catch (e) {
+      return Left(ServerFailure('Failed to fetch organizations'));
+    }
   }
 }

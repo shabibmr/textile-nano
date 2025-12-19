@@ -23,6 +23,7 @@ class ApiConstants {
   // Transactions
   static const String purchasesEndpoint = '/transactions/purchases';
   static const String salesEndpoint = '/transactions/sales';
+  static const String salesOrdersEndpoint = '/transactions/sales-orders';
   static const String paymentsEndpoint = '/transactions/payments';
   static const String receiptsEndpoint = '/transactions/receipts';
 

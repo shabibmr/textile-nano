@@ -72,20 +72,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onSignOut(SignOutEvent event, Emitter<AuthState> emit) async {
     emit(AuthLoading());
-
-    final result = await signOut();
-
-    result.fold(
-      (failure) => emit(AuthError(failure.message)),
-      (_) => emit(AuthInitial()),
-    );
+    await signOut();
+    emit(AuthInitial());
   }
 
   Future<void> _onSelectTenant(
     SelectTenantEvent event,
     Emitter<AuthState> emit,
   ) async {
-    if (state is! TenantSelectionRequired) return;
+    final currentState = state;
+    if (currentState is! TenantSelectionRequired) return;
 
     emit(AuthLoading());
 
@@ -93,24 +89,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     result.fold(
       (failure) {
-        // Restore previous state on error
-        final currentUser = (state as TenantSelectionRequired).user;
-        emit(TenantSelectionRequired(currentUser));
+        // Restore previous state with error
+        emit(TenantSelectionRequired(currentState.user));
         emit(AuthError(failure.message));
       },
       (_) {
-        final currentUser = (state as AuthLoading).props.isNotEmpty
-            ? state.props.first as User
-            : null;
-        if (currentUser != null) {
-          emit(AuthAuthenticated(currentUser));
-        }
+        // Since we don't have the updated user from selectTenant (it returns void),
+        // we emit Authenticated with the existing user.
+        // The DioClient will handle the X-Tenant-ID header from now on.
+        emit(AuthAuthenticated(currentState.user));
       },
     );
   }
 
   void _selectSingleTenant(String tenantId) {
-    // Fire and forget for single tenant auto-selection
     selectTenant(tenantId);
   }
 }

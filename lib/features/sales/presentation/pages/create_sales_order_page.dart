@@ -1,0 +1,358 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
+import 'package:uuid/uuid.dart';
+import '../../../../features/contacts/domain/entities/contact.dart';
+import '../../../../features/contacts/presentation/bloc/contact_bloc.dart';
+import '../../../../features/inventory/domain/entities/product.dart';
+import '../../../../features/inventory/presentation/bloc/inventory_bloc.dart';
+import '../../domain/entities/sales_order.dart';
+import '../bloc/sales_bloc.dart';
+
+class CreateSalesOrderPage extends StatefulWidget {
+  const CreateSalesOrderPage({super.key});
+
+  @override
+  State<CreateSalesOrderPage> createState() => _CreateSalesOrderPageState();
+}
+
+class _CreateSalesOrderPageState extends State<CreateSalesOrderPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _orderNumberController = TextEditingController(
+    text: 'SO-${DateFormat('yyyyMMdd-HHmm').format(DateTime.now())}',
+  );
+  final _remarksController = TextEditingController();
+
+  Contact? _selectedCustomer;
+  final List<SalesOrderItem> _items = [];
+  DateTime _selectedDate = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    // Pre-load customers and products
+    context.read<ContactBloc>().add(const LoadContactsEvent());
+    context.read<InventoryBloc>().add(const LoadInventoryEvent());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Create Sales Order')),
+      body: BlocListener<SalesBloc, SalesState>(
+        listener: (context, state) {
+          if (state is SalesOperationSuccess) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
+            Navigator.pop(context);
+          } else if (state is SalesError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        },
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              _buildSectionTitle(context, 'General Information'),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _orderNumberController,
+                decoration: const InputDecoration(
+                  labelText: 'Order Number',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+              ),
+              const SizedBox(height: 16),
+              _buildDatePicker(context),
+              const SizedBox(height: 16),
+              _buildCustomerDropdown(context),
+              const SizedBox(height: 32),
+              _buildSectionTitle(context, 'Order Items'),
+              const SizedBox(height: 16),
+              ..._items.asMap().entries.map(
+                (entry) => _buildItemTile(context, entry.key, entry.value),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () => _addProductDialog(context),
+                icon: const Icon(Icons.add),
+                label: const Text('Add Product'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(50),
+                ),
+              ),
+              const SizedBox(height: 32),
+              _buildOrderSummary(context),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _remarksController,
+                decoration: const InputDecoration(
+                  labelText: 'Remarks',
+                  border: OutlineInputBorder(),
+                ),
+                maxLines: 2,
+              ),
+              const SizedBox(height: 32),
+              ElevatedButton(
+                onPressed: _submitForm,
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(50),
+                ),
+                child: const Text('Save Order'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(BuildContext context, String title) {
+    return Text(
+      title,
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.bold,
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    );
+  }
+
+  Widget _buildDatePicker(BuildContext context) {
+    return InkWell(
+      onTap: () async {
+        final date = await showDatePicker(
+          context: context,
+          initialDate: _selectedDate,
+          firstDate: DateTime(2020),
+          lastDate: DateTime(2030),
+        );
+        if (date != null) setState(() => _selectedDate = date);
+      },
+      child: InputDecorator(
+        decoration: const InputDecoration(
+          labelText: 'Order Date',
+          border: OutlineInputBorder(),
+        ),
+        child: Text(DateFormat('yyyy-MM-dd').format(_selectedDate)),
+      ),
+    );
+  }
+
+  Widget _buildCustomerDropdown(BuildContext context) {
+    return BlocBuilder<ContactBloc, ContactState>(
+      builder: (context, state) {
+        if (state is ContactLoaded) {
+          final customers = state.customers;
+          return DropdownButtonFormField<Contact>(
+            initialValue: _selectedCustomer,
+            decoration: const InputDecoration(
+              labelText: 'Select Customer',
+              border: OutlineInputBorder(),
+            ),
+            items: customers
+                .map((c) => DropdownMenuItem(value: c, child: Text(c.name)))
+                .toList(),
+            onChanged: (v) => setState(() => _selectedCustomer = v),
+            validator: (v) => v == null ? 'Select a customer' : null,
+          );
+        }
+        return const Center(child: LinearProgressIndicator());
+      },
+    );
+  }
+
+  Widget _buildItemTile(BuildContext context, int index, SalesOrderItem item) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        title: Text(item.product.name),
+        subtitle: Text(
+          '${item.quantity} x \$${item.unitPrice.toStringAsFixed(2)}',
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '\$${item.subtotal.toStringAsFixed(2)}',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete, color: Colors.red),
+              onPressed: () => setState(() => _items.removeAt(index)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOrderSummary(BuildContext context) {
+    final subtotal = _items.fold(0.0, (sum, item) => sum + item.subtotal);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [const Text('Total Items'), Text('${_items.length}')],
+          ),
+          const Divider(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Grand Total',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              ),
+              Text(
+                '\$${subtotal.toStringAsFixed(2)}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                  color: Colors.blue,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _addProductDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (diagContext) => BlocBuilder<InventoryBloc, InventoryState>(
+        builder: (context, state) {
+          if (state is InventoryLoaded) {
+            final products = state.products;
+            return _AddProductDialog(
+              products: products,
+              onAdd: (product, qty, price) {
+                setState(() {
+                  _items.add(
+                    SalesOrderItem(
+                      id: const Uuid().v4(),
+                      product: product,
+                      quantity: qty,
+                      unitPrice: price,
+                    ),
+                  );
+                });
+              },
+            );
+          }
+          return const Center(child: CircularProgressIndicator());
+        },
+      ),
+    );
+  }
+
+  void _submitForm() {
+    if (_formKey.currentState?.validate() ?? false) {
+      if (_items.isEmpty) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Add at least one item')));
+        return;
+      }
+
+      final order = SalesOrder(
+        id: const Uuid().v4(),
+        orderNumber: _orderNumberController.text,
+        customer: _selectedCustomer!,
+        orderDate: _selectedDate,
+        items: List.from(_items),
+        status: SalesOrderStatus.pending,
+        remarks: _remarksController.text,
+      );
+
+      context.read<SalesBloc>().add(CreateSalesOrderEvent(order));
+    }
+  }
+}
+
+class _AddProductDialog extends StatefulWidget {
+  final List<Product> products;
+  final Function(Product, double, double) onAdd;
+
+  const _AddProductDialog({required this.products, required this.onAdd});
+
+  @override
+  State<_AddProductDialog> createState() => _AddProductDialogState();
+}
+
+class _AddProductDialogState extends State<_AddProductDialog> {
+  Product? _selectedProduct;
+  final _qtyController = TextEditingController(text: '1');
+  final _priceController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Add Product'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DropdownButtonFormField<Product>(
+            initialValue: _selectedProduct,
+            decoration: const InputDecoration(labelText: 'Product'),
+            items: widget.products
+                .map((p) => DropdownMenuItem(value: p, child: Text(p.name)))
+                .toList(),
+            onChanged: (v) {
+              setState(() {
+                _selectedProduct = v;
+                if (v != null) _priceController.text = v.salesPrice.toString();
+              });
+            },
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _qtyController,
+            decoration: const InputDecoration(labelText: 'Quantity'),
+            keyboardType: TextInputType.number,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _priceController,
+            decoration: const InputDecoration(labelText: 'Unit Price'),
+            keyboardType: TextInputType.number,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () {
+            if (_selectedProduct != null) {
+              widget.onAdd(
+                _selectedProduct!,
+                double.tryParse(_qtyController.text) ?? 1.0,
+                double.tryParse(_priceController.text) ??
+                    _selectedProduct!.salesPrice,
+              );
+              Navigator.pop(context);
+            }
+          },
+          child: const Text('Add'),
+        ),
+      ],
+    );
+  }
+}

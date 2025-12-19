@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/login_form.dart';
@@ -37,11 +38,9 @@ class LoginView extends StatelessWidget {
               ),
             );
           } else if (state is TenantSelectionRequired) {
-            // Navigate to tenant selection
-            _showTenantSelection(context, state.user);
+            context.go('/select-tenant', extra: state.user);
           } else if (state is AuthAuthenticated) {
-            // Navigate to dashboard
-            Navigator.pushReplacementNamed(context, '/dashboard');
+            context.go('/dashboard');
           }
         },
         child: Container(
@@ -67,7 +66,7 @@ class LoginView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 20,
                       offset: const Offset(0, 10),
                     ),
@@ -134,31 +133,6 @@ class LoginView extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  void _showTenantSelection(BuildContext context, user) {
-    // TODO: Show tenant selection dialog
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Select Store'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: user.tenants
-              .map<Widget>(
-                (tenant) => ListTile(
-                  title: Text(tenant.name),
-                  onTap: () {
-                    context.read<AuthBloc>().add(SelectTenantEvent(tenant.id));
-                    Navigator.pop(dialogContext);
-                  },
-                ),
-              )
-              .toList(),
         ),
       ),
     );

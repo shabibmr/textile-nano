@@ -9,7 +9,7 @@ class SelectTenant {
 
   SelectTenant(this.repository);
 
-  Future<Either<Failure, String>> call(String tenantId) async {
+  Future<Either<Failure, void>> call(String tenantId) async {
     return await repository.selectTenant(tenantId);
   }
 }

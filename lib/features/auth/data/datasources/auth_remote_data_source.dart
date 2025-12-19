@@ -1,123 +1,75 @@
-import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
+import '../../../../core/constants/constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/user_model.dart';
 
-/// Firebase authentication data source
 @singleton
 class AuthRemoteDataSource {
-  final firebase_auth.FirebaseAuth _firebaseAuth;
-  final GoogleSignIn _googleSignIn;
+  final Dio _dio;
 
-  AuthRemoteDataSource(this._firebaseAuth, this._googleSignIn);
+  AuthRemoteDataSource(this._dio);
 
-  /// Sign in with email and password using Firebase
+  /// Sign in with email and password using REST API
   Future<UserModel> signInWithEmailPassword({
     required String email,
     required String password,
   }) async {
     try {
-      final credential = await _firebaseAuth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
+      final response = await _dio.post(
+        ApiConstants.loginEndpoint,
+        data: {'email': email, 'password': password},
       );
 
-      if (credential.user == null) {
-        throw AuthException('Sign in failed');
+      if (response.statusCode == 200) {
+        return UserModel.fromJson(response.data);
+      } else {
+        throw AuthException('Invalid email or password');
       }
-
-      // Get token and exchange for backend token
-      final token = await credential.user!.getIdToken();
-
-      // TODO: Call backend API to exchange Firebase token for app token
-      // For now, return mock user data
-      return _createMockUser(credential.user!);
-    } on firebase_auth.FirebaseAuthException catch (e) {
-      throw AuthException(e.message ?? 'Authentication failed');
     } catch (e) {
+      if (e is DioException) {
+        throw AuthException(
+          e.response?.data['message'] ?? 'Authentication failed',
+        );
+      }
       throw AuthException('An error occurred during sign in');
     }
   }
 
-  /// Sign in with Google OAuth
+  /// Sign in with Google (Assuming backend supports it via token exchange)
   Future<UserModel> signInWithGoogle() async {
-    try {
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-
-      if (googleUser == null) {
-        throw AuthException('Google sign in cancelled');
-      }
-
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
-
-      final credential = firebase_auth.GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      final userCredential = await _firebaseAuth.signInWithCredential(
-        credential,
-      );
-
-      if (userCredential.user == null) {
-        throw AuthException('Google sign in failed');
-      }
-
-      // Get token and exchange for backend token
-      final token = await userCredential.user!.getIdToken();
-
-      // TODO: Call backend API to exchange Firebase token for app token
-      return _createMockUser(userCredential.user!);
-    } catch (e) {
-      if (e is AuthException) rethrow;
-      throw AuthException('Google sign in failed: ${e.toString()}');
-    }
+    // This would typically involve getting a token from Google
+    // and sending it to your backend.
+    throw UnimplementedError('Google sign in for REST API not implemented yet');
   }
 
-  /// Sign out current user
+  /// Sign out
   Future<void> signOut() async {
+    // Usually a REST call to logout or just clearing local storage
     try {
-      await Future.wait([_firebaseAuth.signOut(), _googleSignIn.signOut()]);
+      await _dio.post('/auth/logout');
     } catch (e) {
-      throw AuthException('Sign out failed');
+      // Ignore logout errors as we'll clear local state anyway
     }
   }
 
-  /// Get current Firebase user
+  /// Get current user data from REST API
   Future<UserModel?> getCurrentUser() async {
     try {
-      final user = _firebaseAuth.currentUser;
-      if (user == null) return null;
-
-      // TODO: Get full user data from backend
-      return _createMockUser(user);
+      final response = await _dio.get('/auth/me');
+      if (response.statusCode == 200) {
+        return UserModel.fromJson(response.data);
+      }
+      return null;
     } catch (e) {
       return null;
     }
   }
 
-  /// Check if user is authenticated
+  /// Check if user is authenticated (can be checked via local token existence)
   Future<bool> isAuthenticated() async {
-    return _firebaseAuth.currentUser != null;
-  }
-
-  /// Helper to create mock user data
-  UserModel _createMockUser(firebase_auth.User firebaseUser) {
-    return UserModel(
-      id: firebaseUser.uid,
-      email: firebaseUser.email ?? '',
-      displayName: firebaseUser.displayName,
-      photoUrl: firebaseUser.photoURL,
-      role: 'admin', // Default role, should come from backend
-      tenants: [
-        TenantModel(
-          id: 'tenant_1',
-          name: 'Demo Tailoring Shop',
-          isActive: true,
-        ),
-      ],
-    );
+    // This is usually handled by checking if we have a valid token in shared prefs
+    // but the repo logic often uses this to check with backend.
+    return (await getCurrentUser()) != null;
   }
 }

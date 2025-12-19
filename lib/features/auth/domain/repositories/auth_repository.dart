@@ -22,8 +22,12 @@ abstract class AuthRepository {
   /// Get current authenticated user
   Future<Either<Failure, User?>> getCurrentUser();
 
+  // Tenant management
+  /// Get list of tenants associated with the current user
+  Future<Either<Failure, List<Tenant>>> getUserTenants();
+
   /// Select tenant for multi-tenancy
-  Future<Either<Failure, String>> selectTenant(String tenantId);
+  Future<Either<Failure, void>> selectTenant(String tenantId);
 
   /// Check if user is authenticated
   Future<bool> isAuthenticated();
