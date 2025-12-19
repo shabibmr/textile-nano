@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "531571357990",
+    "project_id": "algotailor",
+    "storage_bucket": "algotailor.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:531571357990:android:99ac7257b26dfac9de29e7",
+        "android_client_info": {
+          "package_name": "com.algotailor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDA12hBX58NgRJHnXZP1OqqC7jw7-Gv8JU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
