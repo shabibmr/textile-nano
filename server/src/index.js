@@ -21,6 +21,7 @@ app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api/uoms', require('./routes/uomRoutes'));
 app.use('/api/contacts', require('./routes/contactRoutes'));
 app.use('/api/sales-orders', require('./routes/salesOrderRoutes'));
+app.use('/api/purchase-orders', require('./routes/purchaseOrderRoutes'));
 
 // Basic route
 app.get('/', (req, res) => {

@@ -6,6 +6,8 @@ const Product = require('./Product');
 const Contact = require('./Contact');
 const SalesOrder = require('./SalesOrder');
 const SalesOrderItem = require('./SalesOrderItem');
+const PurchaseOrder = require('./PurchaseOrder');
+const PurchaseOrderItem = require('./PurchaseOrderItem');
 
 // User and Tenant (Multi-tenancy)
 User.belongsToMany(Tenant, { through: 'UserTenants', as: 'tenants' });
@@ -27,6 +29,9 @@ Contact.belongsTo(Tenant, { foreignKey: 'tenantId' });
 Tenant.hasMany(SalesOrder, { foreignKey: 'tenantId' });
 SalesOrder.belongsTo(Tenant, { foreignKey: 'tenantId' });
 
+Tenant.hasMany(PurchaseOrder, { foreignKey: 'tenantId' });
+PurchaseOrder.belongsTo(Tenant, { foreignKey: 'tenantId' });
+
 // Master data associations
 Uom.hasMany(Product, { foreignKey: 'uomId' });
 Product.belongsTo(Uom, { foreignKey: 'uomId' });
@@ -41,6 +46,16 @@ SalesOrderItem.belongsTo(SalesOrder, { foreignKey: 'salesOrderId' });
 Product.hasMany(SalesOrderItem, { foreignKey: 'productId' });
 SalesOrderItem.belongsTo(Product, { foreignKey: 'productId', as: 'product' });
 
+// Purchase Order associations
+Contact.hasMany(PurchaseOrder, { foreignKey: 'supplierId', as: 'purchaseOrders' });
+PurchaseOrder.belongsTo(Contact, { foreignKey: 'supplierId', as: 'supplier' });
+
+PurchaseOrder.hasMany(PurchaseOrderItem, { foreignKey: 'purchaseOrderId', as: 'items', onDelete: 'CASCADE' });
+PurchaseOrderItem.belongsTo(PurchaseOrder, { foreignKey: 'purchaseOrderId' });
+
+Product.hasMany(PurchaseOrderItem, { foreignKey: 'productId' });
+PurchaseOrderItem.belongsTo(Product, { foreignKey: 'productId', as: 'product' });
+
 module.exports = {
     User,
     Tenant,
@@ -49,5 +64,7 @@ module.exports = {
     Product,
     Contact,
     SalesOrder,
-    SalesOrderItem
+    SalesOrderItem,
+    PurchaseOrder,
+    PurchaseOrderItem
 };
