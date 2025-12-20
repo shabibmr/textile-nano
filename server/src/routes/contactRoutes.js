@@ -1,12 +1,13 @@
 const express = require('express');
 const router = express.Router();
-const contactController = require('../controllers/contactController');
-const auth = require('../middleware/auth');
+const controller = require('../controllers/contactController');
 
-router.post('/', auth, contactController.create);
-router.get('/', auth, contactController.findAll);
-router.get('/:id', auth, contactController.findOne);
-router.put('/:id', auth, contactController.update);
-router.delete('/:id', auth, contactController.delete);
+router.post('/', controller.create);
+router.get('/', controller.findAll);
+router.get('/customers', controller.findCustomers);
+router.get('/vendors', controller.findVendors);
+router.get('/:id', controller.findOne);
+router.put('/:id', controller.update);
+router.delete('/:id', controller.delete);
 
 module.exports = router;
