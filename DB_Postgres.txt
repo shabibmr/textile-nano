@@ -1,0 +1,461 @@
+-- =================================================================
+-- COMPLETE ERP DATABASE SCHEMA (PostgreSQL Version)
+-- Optimized Single-Tenant + Extensions
+-- =================================================================
+
+-- 1. UTILITY FUNCTIONS & CONFIG
+-- =================================================================
+
+CREATE OR REPLACE FUNCTION update_modified_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.modified_at = now();
+    RETURN NEW;
+END;
+$$ language 'plpgsql';
+
+-- =================================================================
+-- 2. INDEPENDENT MASTERS (Level 1)
+-- =================================================================
+
+CREATE TABLE IF NOT EXISTS fiscal_years (
+    fiscal_year_id SERIAL PRIMARY KEY,
+    year_name VARCHAR(20) NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS user_groups (
+    group_id SERIAL PRIMARY KEY,
+    group_name VARCHAR(100) NOT NULL,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_by INT,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_by INT,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS departments (
+    dept_id SERIAL PRIMARY KEY,
+    dept_name VARCHAR(100) NOT NULL,
+    head_employee_id INT
+);
+
+CREATE TABLE IF NOT EXISTS designations (
+    designation_id SERIAL PRIMARY KEY,
+    designation_name VARCHAR(100) NOT NULL,
+    parent_designation_id INT,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS brands (
+    brand_id SERIAL PRIMARY KEY,
+    brand_name VARCHAR(100),
+    manufacturer VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS item_categories (
+    category_id SERIAL PRIMARY KEY,
+    category_name VARCHAR(100),
+    parent_category_id INT
+);
+
+CREATE TABLE IF NOT EXISTS tax_masters (
+    tax_id SERIAL PRIMARY KEY,
+    tax_name VARCHAR(50),
+    total_rate DECIMAL(5,2),
+    cgst_rate DECIMAL(5,2),
+    sgst_rate DECIMAL(5,2),
+    igst_rate DECIMAL(5,2),
+    effective_from DATE
+);
+
+CREATE TABLE IF NOT EXISTS uom (
+    uom_id SERIAL PRIMARY KEY,
+    uom_name VARCHAR(50) NOT NULL,
+    uom_symbol VARCHAR(20),
+    decimal_points INT DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS inventory_groups (
+    group_id SERIAL PRIMARY KEY,
+    group_name VARCHAR(100),
+    parent_group_id INT
+);
+
+CREATE TABLE IF NOT EXISTS godowns (
+    godown_id SERIAL PRIMARY KEY,
+    godown_name VARCHAR(100),
+    location_name VARCHAR(100),
+    is_production_unit BOOLEAN DEFAULT FALSE,
+    is_profit_centre BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS projects (
+    project_id SERIAL PRIMARY KEY,
+    project_name VARCHAR(100) NOT NULL,
+    start_date DATE,
+    end_date DATE,
+    status VARCHAR(20) DEFAULT 'Active' CHECK (status IN ('Active', 'Completed', 'OnHold')),
+    description TEXT
+);
+
+CREATE TABLE IF NOT EXISTS cost_centers (
+    cost_center_id SERIAL PRIMARY KEY,
+    center_name VARCHAR(100) NOT NULL,
+    code VARCHAR(20),
+    parent_center_id INT 
+);
+
+CREATE TABLE IF NOT EXISTS account_groups (
+    group_id SERIAL PRIMARY KEY,
+    group_name VARCHAR(100), 
+    parent_group_id INT,
+    nature VARCHAR(20) CHECK (nature IN ('Assets', 'Liabilities', 'Income', 'Expenses'))
+);
+
+CREATE TABLE IF NOT EXISTS price_lists (
+    price_list_id SERIAL PRIMARY KEY,
+    price_list_name VARCHAR(100),
+    valid_from DATE,
+    valid_to DATE,
+    currency VARCHAR(10) DEFAULT 'INR'
+);
+
+CREATE TABLE IF NOT EXISTS voucher_config (
+    voucher_type_id SERIAL PRIMARY KEY,
+    voucher_name VARCHAR(50) NOT NULL,
+    short_code VARCHAR(10),
+    number_series_prefix VARCHAR(10),
+    is_inventory_affecting BOOLEAN DEFAULT FALSE,
+    is_accounting_affecting BOOLEAN DEFAULT FALSE,
+    default_print_layout VARCHAR(100)
+);
+
+-- =================================================================
+-- 3. DEPENDENT MASTERS (Level 2)
+-- =================================================================
+
+CREATE TABLE IF NOT EXISTS users (
+    user_id SERIAL PRIMARY KEY,
+    user_group_id INT REFERENCES user_groups(group_id),
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    email VARCHAR(150),
+    primary_phone VARCHAR(20),
+    full_name VARCHAR(150),
+    biometric_id VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS employees (
+    employee_id SERIAL PRIMARY KEY,
+    user_id INT, 
+    designation_id INT REFERENCES designations(designation_id),
+    department_id INT REFERENCES departments(dept_id),
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    employee_code VARCHAR(50) UNIQUE,
+    date_of_joining DATE,
+    contact_details VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS employee_salary_details (
+    salary_id SERIAL PRIMARY KEY,
+    employee_id INT REFERENCES employees(employee_id),
+    basic_pay DECIMAL(15,2),
+    allowance_da DECIMAL(15,2),
+    allowance_ta DECIMAL(15,2),
+    effective_date DATE
+);
+
+CREATE TABLE IF NOT EXISTS uom_conversions (
+    conversion_id SERIAL PRIMARY KEY,
+    from_uom_id INT REFERENCES uom(uom_id),
+    to_uom_id INT REFERENCES uom(uom_id),
+    conversion_factor DECIMAL(15,6)
+);
+
+CREATE TABLE IF NOT EXISTS items (
+    item_id SERIAL PRIMARY KEY,
+    item_name VARCHAR(200) NOT NULL,
+    item_name_local VARCHAR(200),
+    item_code VARCHAR(50) UNIQUE,
+    sku_code VARCHAR(50),
+    barcode VARCHAR(100),
+    
+    group_id INT REFERENCES inventory_groups(group_id),
+    category_id INT REFERENCES item_categories(category_id),
+    brand_id INT REFERENCES brands(brand_id),
+    default_uom_id INT REFERENCES uom(uom_id),
+    tax_id INT REFERENCES tax_masters(tax_id),
+    
+    description TEXT,
+    hsn_code VARCHAR(20),
+    std_cost DECIMAL(15,2),
+    default_price DECIMAL(15,2),
+    reorder_level DECIMAL(15,2),
+    shelf_life_days INT,
+    warranty_days INT,
+    weight DECIMAL(10,4),
+    
+    is_sales_item BOOLEAN DEFAULT TRUE,
+    is_purchase_item BOOLEAN DEFAULT TRUE,
+    is_stock_monitored BOOLEAN DEFAULT TRUE,
+    is_batch_processed BOOLEAN DEFAULT FALSE,
+    is_serial_numbered BOOLEAN DEFAULT FALSE,
+    
+    display_image_url VARCHAR(255),
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS item_batches (
+    batch_id BIGSERIAL PRIMARY KEY,
+    item_id INT NOT NULL REFERENCES items(item_id),
+    batch_no VARCHAR(50) NOT NULL,
+    mfg_date DATE,
+    expiry_date DATE,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS sku_properties (
+    prop_id SERIAL PRIMARY KEY,
+    item_id INT NOT NULL REFERENCES items(item_id),
+    property_name VARCHAR(50),
+    property_value VARCHAR(50)
+);
+
+CREATE TABLE IF NOT EXISTS bill_of_materials (
+    bom_id SERIAL PRIMARY KEY,
+    finished_item_id INT REFERENCES items(item_id),
+    raw_item_id INT REFERENCES items(item_id),
+    quantity DECIMAL(15,4),
+    uom_id INT
+);
+
+CREATE TABLE IF NOT EXISTS contacts (
+    contact_id SERIAL PRIMARY KEY,
+    contact_name VARCHAR(150),
+    contact_type VARCHAR(20) DEFAULT 'Customer' CHECK (contact_type IN ('Customer', 'Vendor', 'Both')),
+    email VARCHAR(100),
+    phone VARCHAR(20),
+    gstin VARCHAR(20),
+    credit_limit DECIMAL(15,2),
+    price_list_id INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS ledgers (
+    ledger_id SERIAL PRIMARY KEY,
+    ledger_name VARCHAR(150) NOT NULL,
+    group_id INT REFERENCES account_groups(group_id),
+    contact_id INT, 
+    
+    opening_balance_value DECIMAL(15,2) DEFAULT 0.00,
+    opening_balance_type VARCHAR(2) CHECK (opening_balance_type IN ('Dr', 'Cr')),
+    opening_balance_date DATE,
+    
+    is_bank_account BOOLEAN DEFAULT FALSE,
+    is_cash_account BOOLEAN DEFAULT FALSE,
+    
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS price_list_entries (
+    entry_id SERIAL PRIMARY KEY,
+    price_list_id INT REFERENCES price_lists(price_list_id),
+    item_id INT REFERENCES items(item_id),
+    rate DECIMAL(15,2),
+    min_quantity DECIMAL(15,2) DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS sales_routes (
+    route_id SERIAL PRIMARY KEY,
+    route_name VARCHAR(100) NOT NULL,
+    salesman_id INT, 
+    description TEXT,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS addresses (
+    address_id BIGSERIAL PRIMARY KEY,
+    entity_type VARCHAR(20) NOT NULL CHECK (entity_type IN ('Company', 'User', 'Contact', 'Godown')),
+    entity_id INT NOT NULL,
+    address_line_1 VARCHAR(255),
+    address_line_2 VARCHAR(255),
+    city VARCHAR(100),
+    state VARCHAR(100),
+    country VARCHAR(100),
+    zip_code VARCHAR(20),
+    is_default BOOLEAN DEFAULT FALSE
+);
+
+-- =================================================================
+-- 4. TRANSACTIONS (Level 3)
+-- =================================================================
+
+CREATE TABLE IF NOT EXISTS vouchers (
+    voucher_id BIGSERIAL PRIMARY KEY,
+    voucher_type_id INT NOT NULL REFERENCES voucher_config(voucher_type_id), 
+    fiscal_year_id INT NOT NULL REFERENCES fiscal_years(fiscal_year_id), 
+    voucher_no VARCHAR(50) NOT NULL,
+    voucher_date DATE NOT NULL,
+    
+    ledger_id INT REFERENCES ledgers(ledger_id), 
+    contact_id INT,
+    
+    godown_id INT,
+    project_id INT REFERENCES projects(project_id),
+    cost_center_id INT REFERENCES cost_centers(cost_center_id),
+    
+    currency VARCHAR(10) DEFAULT 'INR',
+    currency_conv_rate DECIMAL(10,4) DEFAULT 1.0000,
+    
+    subtotal DECIMAL(15,2),
+    discount_amount DECIMAL(15,2),
+    tax_amount DECIMAL(15,2),
+    round_off DECIMAL(10,2),
+    grand_total DECIMAL(15,2),
+    
+    status VARCHAR(20) DEFAULT 'Draft' CHECK (status IN ('Draft', 'Approved', 'Cancelled')),
+    narration TEXT,
+    
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_by INT,
+    modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    modified_by INT,
+    
+    UNIQUE (voucher_type_id, fiscal_year_id, voucher_no)
+);
+
+CREATE TABLE IF NOT EXISTS voucher_items (
+    detail_id BIGSERIAL PRIMARY KEY,
+    voucher_id BIGINT REFERENCES vouchers(voucher_id) ON DELETE CASCADE,
+    
+    item_id INT REFERENCES items(item_id),
+    batch_id BIGINT REFERENCES item_batches(batch_id), 
+    godown_id INT,
+    
+    description TEXT,
+    uom_id INT,
+    quantity DECIMAL(15,4),
+    
+    rate DECIMAL(15,2),
+    discount_percent DECIMAL(5,2),
+    discount_amount DECIMAL(15,2),
+    
+    tax_id INT, 
+    tax_percent DECIMAL(5,2),
+    tax_amount DECIMAL(15,2),
+    net_amount DECIMAL(15,2)
+);
+
+CREATE TABLE IF NOT EXISTS voucher_ledgers (
+    detail_id BIGSERIAL PRIMARY KEY,
+    voucher_id BIGINT REFERENCES vouchers(voucher_id) ON DELETE CASCADE,
+    ledger_id INT REFERENCES ledgers(ledger_id),
+    amount DECIMAL(15,2),
+    type VARCHAR(2) NOT NULL CHECK (type IN ('Dr', 'Cr')),
+    narration VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS voucher_shipping_details (
+    shipping_id BIGSERIAL PRIMARY KEY,
+    voucher_id BIGINT NOT NULL REFERENCES vouchers(voucher_id) ON DELETE CASCADE,
+    transporter_name VARCHAR(100),
+    vehicle_no VARCHAR(20),
+    lr_no VARCHAR(50), 
+    lr_date DATE,
+    destination_distance DECIMAL(10,2), 
+    packed_by INT, 
+    checked_by INT
+);
+
+CREATE TABLE IF NOT EXISTS voucher_payment_details (
+    payment_detail_id BIGSERIAL PRIMARY KEY,
+    voucher_id BIGINT NOT NULL REFERENCES vouchers(voucher_id) ON DELETE CASCADE,
+    payment_mode VARCHAR(20) CHECK (payment_mode IN ('Cash', 'Cheque', 'Bank Transfer', 'UPI', 'Card')),
+    bank_name VARCHAR(100),
+    instrument_no VARCHAR(50), 
+    instrument_date DATE
+);
+
+-- =================================================================
+-- 5. HR TRANSACTIONS
+-- =================================================================
+
+CREATE TABLE IF NOT EXISTS attendance (
+    attendance_id BIGSERIAL PRIMARY KEY,
+    employee_id INT NOT NULL REFERENCES employees(employee_id),
+    attendance_date DATE NOT NULL,
+    check_in_time TIMESTAMP,
+    check_out_time TIMESTAMP,
+    status VARCHAR(20) DEFAULT 'Present' CHECK (status IN ('Present', 'Absent', 'HalfDay', 'Leave')),
+    is_late_entry BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE IF NOT EXISTS leaves (
+    leave_id SERIAL PRIMARY KEY,
+    employee_id INT NOT NULL REFERENCES employees(employee_id),
+    leave_type VARCHAR(20) CHECK (leave_type IN ('Sick', 'Casual', 'Earned', 'Unpaid')),
+    start_date DATE,
+    end_date DATE,
+    reason TEXT,
+    status VARCHAR(20) DEFAULT 'Pending' CHECK (status IN ('Pending', 'Approved', 'Rejected')),
+    approved_by INT
+);
+
+CREATE TABLE IF NOT EXISTS payroll_transactions (
+    payroll_id BIGSERIAL PRIMARY KEY,
+    employee_id INT NOT NULL REFERENCES employees(employee_id),
+    month_year VARCHAR(7), -- e.g. "2024-05"
+    generation_date DATE,
+    basic_pay DECIMAL(15,2),
+    hra DECIMAL(15,2),
+    allowances DECIMAL(15,2),
+    overtime_amount DECIMAL(15,2),
+    pf_deduction DECIMAL(15,2),
+    tax_deduction DECIMAL(15,2),
+    loan_deduction DECIMAL(15,2),
+    net_payable DECIMAL(15,2),
+    payment_status VARCHAR(20) DEFAULT 'Pending' CHECK (payment_status IN ('Pending', 'Paid'))
+);
+
+-- =================================================================
+-- 6. STOCK & REPORTING
+-- =================================================================
+
+CREATE TABLE IF NOT EXISTS stock_ledger (
+    entry_id BIGSERIAL PRIMARY KEY,
+    transaction_date DATE,
+    voucher_id BIGINT REFERENCES vouchers(voucher_id),
+    voucher_detail_id BIGINT, 
+    
+    item_id INT REFERENCES items(item_id),
+    godown_id INT REFERENCES godowns(godown_id),
+    batch_id BIGINT,
+    
+    qty_in DECIMAL(15,4) DEFAULT 0,
+    qty_out DECIMAL(15,4) DEFAULT 0,
+    rate DECIMAL(15,2) 
+);
+
+CREATE TABLE IF NOT EXISTS bill_wise_records (
+    record_id BIGSERIAL PRIMARY KEY,
+    voucher_id BIGINT REFERENCES vouchers(voucher_id),
+    ref_voucher_no VARCHAR(50), 
+    ref_voucher_date DATE,
+    amount DECIMAL(15,2),
+    due_date DATE
+);
+
+-- TRIGGERS FOR MODIFIED_AT
+CREATE TRIGGER update_user_groups_modtime BEFORE UPDATE ON user_groups FOR EACH ROW EXECUTE PROCEDURE update_modified_column();
+CREATE TRIGGER update_vouchers_modtime BEFORE UPDATE ON vouchers FOR EACH ROW EXECUTE PROCEDURE update_modified_column();
