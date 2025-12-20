@@ -1,9 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:injectable/injectable.dart';
 import '../constants/constants.dart';
 import '../services/tenant_provider.dart';
 
-@singleton
 class DioClient {
   final Dio _dio;
   final TenantProvider _tenantProvider;
@@ -41,6 +39,32 @@ class DioClient {
                       },
                     ],
                     'token': 'mock_token_123',
+                  },
+                  statusCode: 200,
+                ),
+              );
+            }
+
+            // Mock Google Login
+            if (options.path.contains('/auth/google')) {
+              return handler.resolve(
+                Response(
+                  requestOptions: options,
+                  data: {
+                    'id': 'user_google_1',
+                    'email': 'google_user@algotailor.com',
+                    'displayName': 'Google User',
+                    'role': 'admin',
+                    'tenants': [
+                      {
+                        'id': 'tenant_1',
+                        'name': 'Main Store',
+                        'logo': null,
+                        'isActive': true,
+                        'role': 'owner',
+                      },
+                    ],
+                    'token': 'mock_google_token_123',
                   },
                   statusCode: 200,
                 ),

@@ -1,0 +1,15 @@
+Analyzing textile-nano...                                       
+
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\core\utils\helpers.dart:307:24 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use component accessors like .r or .g, or toARGB32 for an explicit conversion - lib\core\utils\helpers.dart:309:22 - deprecated_member_use
+   info - The 'child' argument should be last in widget constructor invocations - lib\core\widgets\popup_editor.dart:65:13 - sort_child_properties_last
+   info - The 'child' argument should be last in widget constructor invocations - lib\core\widgets\popup_editor.dart:84:15 - sort_child_properties_last
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\features\inventory\presentation\pages\add_edit_product_page.dart:101:23 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\features\inventory\presentation\pages\add_edit_product_page.dart:121:17 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\features\purchases\presentation\pages\create_purchase_order_page.dart:158:13 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\features\purchases\presentation\pages\create_purchase_order_page.dart:317:13 - deprecated_member_use
+   info - Statements in an if should be enclosed in a block - lib\features\purchases\presentation\pages\create_purchase_order_page.dart:326:19 - curly_braces_in_flow_control_structures
+warning - The value of the local variable 'theme' isn't used - lib\features\sales\presentation\pages\sales_page.dart:221:11 - unused_local_variable
+   info - The imported package 'bloc' isn't a dependency of the importing package - lib\features\settings\presentation\bloc\language_cubit.dart:2:8 - depend_on_referenced_packages
+  error - The named parameter 'prefs' is required, but there's no corresponding argument - test\widget_test.dart:16:35 - missing_required_argument
+

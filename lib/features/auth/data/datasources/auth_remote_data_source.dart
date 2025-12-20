@@ -1,14 +1,16 @@
 import 'package:dio/dio.dart';
-import 'package:injectable/injectable.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import '../../../../core/constants/constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/user_model.dart';
 
-@singleton
 class AuthRemoteDataSource {
   final Dio _dio;
+  final GoogleSignIn _googleSignIn;
+  final FirebaseAuth _firebaseAuth;
 
-  AuthRemoteDataSource(this._dio);
+  AuthRemoteDataSource(this._dio, this._googleSignIn, this._firebaseAuth);
 
   /// Sign in with email and password using REST API
   Future<UserModel> signInWithEmailPassword({
@@ -38,9 +40,68 @@ class AuthRemoteDataSource {
 
   /// Sign in with Google (Assuming backend supports it via token exchange)
   Future<UserModel> signInWithGoogle() async {
-    // This would typically involve getting a token from Google
-    // and sending it to your backend.
-    throw UnimplementedError('Google sign in for REST API not implemented yet');
+    try {
+      // Trigger the authentication flow
+      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+
+      if (googleUser == null) {
+        throw AuthException('Google sign in cancelled');
+      }
+
+      // Obtain the auth details from the request
+      final GoogleSignInAuthentication googleAuth =
+          await googleUser.authentication;
+
+      // Create a new credential
+      final AuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
+      );
+
+      // Once signed in, return the UserCredential
+      final UserCredential userCredential = await _firebaseAuth
+          .signInWithCredential(credential);
+
+      // Get ID Token from Firebase
+      final String? idToken = await userCredential.user?.getIdToken();
+
+      if (idToken == null) {
+        throw AuthException('Failed to get ID token from Firebase');
+      }
+
+      // Send the token to your backend for exchange
+      try {
+        final response = await _dio.post(
+          ApiConstants.googleAuthEndpoint,
+          data: {'idToken': idToken},
+        );
+
+        if (response.statusCode == 200) {
+          return UserModel.fromJson(response.data);
+        }
+      } on DioException catch (e) {
+        // If backend is unavailable, fall back to Firebase user data
+        if (e.type == DioExceptionType.connectionError ||
+            e.type == DioExceptionType.connectionTimeout ||
+            e.response?.statusCode == 404) {
+          final firebaseUser = userCredential.user;
+          if (firebaseUser != null) {
+            return UserModel(
+              id: firebaseUser.uid,
+              email: firebaseUser.email ?? '',
+              displayName: firebaseUser.displayName,
+              role: 'billing', // Default role for Firebase-only auth
+              tenants: [], // No tenants without backend
+            );
+          }
+        }
+        throw AuthException('Failed to exchange Google token with backend');
+      }
+      throw AuthException('Failed to exchange Google token with backend');
+    } catch (e) {
+      if (e is AuthException) rethrow;
+      throw AuthException('Google sign in failed: ${e.toString()}');
+    }
   }
 
   /// Sign out

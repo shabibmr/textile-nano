@@ -1,13 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:injectable/injectable.dart';
 import '../../domain/entities/contact.dart';
 import '../../domain/usecases/contact_usecases.dart';
 
 part 'contact_event.dart';
 part 'contact_state.dart';
 
-@injectable
 class ContactBloc extends Bloc<ContactEvent, ContactState> {
   final GetContacts getContacts;
   final CreateContact createContact;

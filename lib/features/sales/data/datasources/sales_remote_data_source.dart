@@ -1,10 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/constants/constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/sales_order_model.dart';
 
-@singleton
 class SalesRemoteDataSource {
   final Dio _dio;
 

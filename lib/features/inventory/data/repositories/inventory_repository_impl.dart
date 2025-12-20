@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/product.dart';
@@ -9,7 +8,6 @@ import '../datasources/inventory_remote_data_source.dart';
 import '../models/product_model.dart';
 import '../models/uom_model.dart';
 
-@Singleton(as: InventoryRepository)
 class InventoryRepositoryImpl implements InventoryRepository {
   final InventoryRemoteDataSource remoteDataSource;
 

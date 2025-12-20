@@ -1,11 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/constants/constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/product_model.dart';
 import '../models/uom_model.dart';
 
-@singleton
 class InventoryRemoteDataSource {
   final Dio _dio;
 

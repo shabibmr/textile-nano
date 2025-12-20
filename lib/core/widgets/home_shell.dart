@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../l10n/app_localizations.dart';
+import '../../features/settings/presentation/bloc/language_cubit.dart';
+import '../../features/inventory/presentation/pages/inventory_page.dart';
+import '../../features/contacts/presentation/pages/contacts_page.dart';
+import '../../features/accounts/presentation/pages/accounts_page.dart';
+import '../../features/sales/presentation/pages/sales_page.dart';
+import '../../features/purchases/presentation/pages/purchases_page.dart';
+import 'dashboard_tab_content.dart';
+
+/// Main shell widget for the single-page app architecture.
+/// Provides tab-based navigation with persistent state using IndexedStack.
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _selectedIndex = 0;
+
+  // List of all feature tabs
+  final List<_TabConfig> _tabs = const [
+    _TabConfig(
+      label: 'Dashboard',
+      icon: Icons.dashboard_outlined,
+      selectedIcon: Icons.dashboard,
+    ),
+    _TabConfig(
+      label: 'Inventory',
+      icon: Icons.inventory_2_outlined,
+      selectedIcon: Icons.inventory_2,
+    ),
+    _TabConfig(
+      label: 'Contacts',
+      icon: Icons.contacts_outlined,
+      selectedIcon: Icons.contacts,
+    ),
+    _TabConfig(
+      label: 'Accounts',
+      icon: Icons.account_balance_outlined,
+      selectedIcon: Icons.account_balance,
+    ),
+    _TabConfig(
+      label: 'Sales',
+      icon: Icons.shopping_cart_outlined,
+      selectedIcon: Icons.shopping_cart,
+    ),
+    _TabConfig(
+      label: 'Purchases',
+      icon: Icons.receipt_outlined,
+      selectedIcon: Icons.receipt,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.of(context).size.width > 900;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.appTitle),
+        actions: [
+          // Language Selector
+          BlocBuilder<LanguageCubit, LanguageState>(
+            builder: (context, state) {
+              return PopupMenuButton<String>(
+                icon: const Icon(Icons.language),
+                tooltip: 'Language',
+                onSelected: (String languageCode) {
+                  context.read<LanguageCubit>().changeLanguage(languageCode);
+                },
+                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                  const PopupMenuItem<String>(
+                    value: 'en',
+                    child: Text('English'),
+                  ),
+                  const PopupMenuItem<String>(
+                    value: 'ar',
+                    child: Text('العربية'),
+                  ),
+                ],
+              );
+            },
+          ),
+          // Notifications
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            tooltip: 'Notifications',
+            onPressed: () {
+              // TODO: Implement notifications
+            },
+          ),
+          // User Profile
+          IconButton(
+            icon: const Icon(Icons.person_outline),
+            tooltip: 'Profile',
+            onPressed: () {
+              // TODO: Implement user profile
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: Row(
+        children: [
+          // Navigation Rail for desktop
+          if (isDesktop)
+            NavigationRail(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (int index) {
+                setState(() {
+                  _selectedIndex = index;
+                });
+              },
+              labelType: NavigationRailLabelType.all,
+              destinations: _tabs.map((tab) {
+                return NavigationRailDestination(
+                  icon: Icon(tab.icon),
+                  selectedIcon: Icon(tab.selectedIcon),
+                  label: Text(tab.label),
+                );
+              }).toList(),
+            ),
+
+          // Vertical divider
+          if (isDesktop) const VerticalDivider(thickness: 1, width: 1),
+
+          // Main content area with IndexedStack for persistent state
+          Expanded(
+            child: IndexedStack(
+              index: _selectedIndex,
+              children: const [
+                DashboardTabContent(),
+                InventoryPage(),
+                ContactsPage(),
+                AccountsPage(),
+                SalesPage(),
+                PurchasesPage(),
+              ],
+            ),
+          ),
+        ],
+      ),
+      // Bottom navigation for mobile/tablet
+      bottomNavigationBar: !isDesktop
+          ? NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (int index) {
+                setState(() {
+                  _selectedIndex = index;
+                });
+              },
+              destinations: _tabs.map((tab) {
+                return NavigationDestination(
+                  icon: Icon(tab.icon),
+                  selectedIcon: Icon(tab.selectedIcon),
+                  label: tab.label,
+                );
+              }).toList(),
+            )
+          : null,
+    );
+  }
+}
+
+/// Configuration for each tab in the navigation
+class _TabConfig {
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+
+  const _TabConfig({
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+  });
+}

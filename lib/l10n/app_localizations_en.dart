@@ -1,0 +1,91 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Algo Tailor';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get switchLanguage => 'Switch Language';
+
+  @override
+  String get welcomeAdmin => 'Welcome back, Admin';
+
+  @override
+  String get quickLinks => 'Quick Links';
+
+  @override
+  String get masters => 'Masters';
+
+  @override
+  String get transactions => 'Transactions';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get inventory => 'Inventory';
+
+  @override
+  String get contacts => 'Contacts';
+
+  @override
+  String get accounts => 'Accounts';
+
+  @override
+  String get sales => 'Sales';
+
+  @override
+  String get purchases => 'Purchases';
+
+  @override
+  String get totalSales => 'Total Sales';
+
+  @override
+  String get pendingInvoices => 'Pending Invoices';
+
+  @override
+  String get lowStockItems => 'Low Stock Items';
+
+  @override
+  String get newCustomers => 'New Customers';
+
+  @override
+  String get addNewProduct => 'Add New Product';
+
+  @override
+  String get newSale => 'New Sale';
+
+  @override
+  String get newPurchase => 'New Purchase';
+
+  @override
+  String get newContact => 'New Contact';
+
+  @override
+  String get generateReport => 'Generate Report';
+
+  @override
+  String get storeSettings => 'Store Settings';
+
+  @override
+  String get storeName => 'algoTailor Store';
+
+  @override
+  String get appSubtitle => 'Tailoring Store Management';
+
+  @override
+  String get orContinueWithEmail => 'or continue with email';
+}

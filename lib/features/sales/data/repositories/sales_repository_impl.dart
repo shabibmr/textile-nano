@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/sales_order.dart';
@@ -7,7 +6,6 @@ import '../../domain/repositories/sales_repository.dart';
 import '../datasources/sales_remote_data_source.dart';
 import '../models/sales_order_model.dart';
 
-@Singleton(as: SalesRepository)
 class SalesRepositoryImpl implements SalesRepository {
   final SalesRemoteDataSource remoteDataSource;
 

@@ -1,10 +1,8 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/account.dart';
 import '../repositories/account_repository.dart';
 
-@lazySingleton
 class GetAccounts {
   final AccountRepository repository;
 
@@ -15,7 +13,6 @@ class GetAccounts {
   }
 }
 
-@lazySingleton
 class GetAccount {
   final AccountRepository repository;
 
@@ -26,7 +23,6 @@ class GetAccount {
   }
 }
 
-@lazySingleton
 class CreateAccount {
   final AccountRepository repository;
 
@@ -37,7 +33,6 @@ class CreateAccount {
   }
 }
 
-@lazySingleton
 class UpdateAccount {
   final AccountRepository repository;
 
@@ -48,7 +43,6 @@ class UpdateAccount {
   }
 }
 
-@lazySingleton
 class DeleteAccount {
   final AccountRepository repository;
 

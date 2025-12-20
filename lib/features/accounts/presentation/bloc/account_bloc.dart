@@ -1,13 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:injectable/injectable.dart';
 import '../../domain/entities/account.dart';
 import '../../domain/usecases/account_usecases.dart';
 
 part 'account_event.dart';
 part 'account_state.dart';
 
-@injectable
 class AccountBloc extends Bloc<AccountEvent, AccountState> {
   final GetAccounts getAccounts;
   final CreateAccount createAccount;
