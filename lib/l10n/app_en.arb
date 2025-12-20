@@ -1,0 +1,42 @@
+{
+  "@@locale": "en",
+  "appTitle": "Algo Tailor",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "Settings menu item"
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Language settings item"
+  },
+  "switchLanguage": "Switch Language",
+  "@switchLanguage": {
+    "description": "Button to switch language"
+  },
+  "welcomeAdmin": "Welcome back, Admin",
+  "quickLinks": "Quick Links",
+  "masters": "Masters",
+  "transactions": "Transactions",
+  "dashboard": "Dashboard",
+  "inventory": "Inventory",
+  "contacts": "Contacts",
+  "accounts": "Accounts",
+  "sales": "Sales",
+  "purchases": "Purchases",
+  "totalSales": "Total Sales",
+  "pendingInvoices": "Pending Invoices",
+  "lowStockItems": "Low Stock Items",
+  "newCustomers": "New Customers",
+  "addNewProduct": "Add New Product",
+  "newSale": "New Sale",
+  "newPurchase": "New Purchase",
+  "newContact": "New Contact",
+  "generateReport": "Generate Report",
+  "storeSettings": "Store Settings",
+  "storeName": "algoTailor Store",
+  "appSubtitle": "Tailoring Store Management",
+  "orContinueWithEmail": "or continue with email"
+}

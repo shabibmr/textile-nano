@@ -1,78 +1,153 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/popup_editor.dart';
+import '../../../inventory/presentation/bloc/inventory_bloc.dart';
+import '../../../inventory/domain/repositories/inventory_repository.dart';
+import '../../../inventory/domain/usecases/product_usecases.dart';
+import '../../../inventory/domain/usecases/uom_usecases.dart';
+import '../../../contacts/presentation/bloc/contact_bloc.dart';
+import '../../../contacts/domain/repositories/contact_repository.dart';
+import '../../../contacts/domain/usecases/contact_usecases.dart';
 import '../../domain/entities/purchase_order.dart';
+import '../../domain/repositories/purchase_repository.dart';
+import '../../domain/usecases/purchase_usecases.dart';
 import '../bloc/purchase_bloc.dart';
 import '../bloc/purchase_event.dart';
 import '../bloc/purchase_state.dart';
+import 'create_purchase_order_page.dart';
 
+/// Purchases tab content for the home shell
 class PurchasesPage extends StatelessWidget {
   const PurchasesPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          getIt<PurchaseBloc>()..add(const LoadPurchaseOrdersEvent()),
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Purchase Orders'),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: () {
-                context.read<PurchaseBloc>().add(
-                  const LoadPurchaseOrdersEvent(),
-                );
+      create: (context) {
+        final repo = context.read<PurchaseRepository>();
+        return PurchaseBloc(
+          getPurchaseOrders: GetPurchaseOrders(repo),
+          createPurchaseOrder: CreatePurchaseOrder(repo),
+          updatePurchaseOrder: UpdatePurchaseOrder(repo),
+          deletePurchaseOrder: DeletePurchaseOrder(repo),
+        )..add(const LoadPurchaseOrdersEvent());
+      },
+      child: Column(
+        children: [
+          Container(
+            color: Theme.of(context).colorScheme.surface,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Purchase Orders',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () {
+                    context.read<PurchaseBloc>().add(
+                      const LoadPurchaseOrdersEvent(),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: BlocBuilder<PurchaseBloc, PurchaseState>(
+              builder: (context, state) {
+                if (state is PurchaseLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (state is PurchaseError) {
+                  return Center(child: Text(state.message));
+                } else if (state is PurchaseLoaded) {
+                  if (state.orders.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.shopping_cart_outlined,
+                            size: 64,
+                            color: Colors.grey[400],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'No Purchase Orders found',
+                            style: TextStyle(color: Colors.grey[600]),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: state.orders.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      return PurchaseOrderListItem(order: state.orders[index]);
+                    },
+                  );
+                }
+                return const SizedBox.shrink();
               },
             ),
-          ],
-        ),
-        body: BlocBuilder<PurchaseBloc, PurchaseState>(
-          builder: (context, state) {
-            if (state is PurchaseLoading) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (state is PurchaseError) {
-              return Center(child: Text(state.message));
-            } else if (state is PurchaseLoaded) {
-              if (state.orders.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.shopping_cart_outlined,
-                        size: 64,
-                        color: Colors.grey[400],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'No Purchase Orders found',
-                        style: TextStyle(color: Colors.grey[600]),
-                      ),
-                    ],
-                  ),
-                );
-              }
-              return ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: state.orders.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  return PurchaseOrderListItem(order: state.orders[index]);
-                },
-              );
-            }
-            return const SizedBox.shrink();
-          },
-        ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => context.push('/purchases/create'),
-          icon: const Icon(Icons.add),
-          label: const Text('New Purchase'),
-        ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Align(
+              alignment: Alignment.bottomRight,
+              child: FloatingActionButton.extended(
+                onPressed: () => _showCreateOrderDialog(context),
+                icon: const Icon(Icons.add),
+                label: const Text('New Purchase'),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showCreateOrderDialog(BuildContext context) {
+    PopupEditor.show(
+      context: context,
+      title: 'Create Purchase Order',
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: context.read<PurchaseBloc>()),
+          BlocProvider(
+            create: (context) {
+              final contactRepo = context.read<ContactRepository>();
+              return ContactBloc(
+                getContacts: GetContacts(contactRepo),
+                createContact: CreateContact(contactRepo),
+                updateContact: UpdateContact(contactRepo),
+                deleteContact: DeleteContact(contactRepo),
+              )..add(const LoadContactsEvent());
+            },
+          ),
+          BlocProvider(
+            create: (context) {
+              final inventoryRepo = context.read<InventoryRepository>();
+              return InventoryBloc(
+                getProducts: GetProducts(inventoryRepo),
+                getUoms: GetUoms(inventoryRepo),
+                createProduct: CreateProduct(inventoryRepo),
+                updateProduct: UpdateProduct(inventoryRepo),
+                deleteProduct: DeleteProduct(inventoryRepo),
+                createUom: CreateUom(inventoryRepo),
+                updateUom: UpdateUom(inventoryRepo),
+                deleteUom: DeleteUom(inventoryRepo),
+              )..add(const LoadInventoryEvent());
+            },
+          ),
+        ],
+        child: const CreatePurchaseOrderPage(),
       ),
     );
   }

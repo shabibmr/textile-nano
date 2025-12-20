@@ -1,10 +1,8 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/purchase_order.dart';
 import '../repositories/purchase_repository.dart';
 
-@injectable
 class GetPurchaseOrders {
   final PurchaseRepository repository;
   GetPurchaseOrders(this.repository);
@@ -12,7 +10,6 @@ class GetPurchaseOrders {
       repository.getPurchaseOrders();
 }
 
-@injectable
 class CreatePurchaseOrder {
   final PurchaseRepository repository;
   CreatePurchaseOrder(this.repository);
@@ -20,7 +17,6 @@ class CreatePurchaseOrder {
       repository.createPurchaseOrder(order);
 }
 
-@injectable
 class UpdatePurchaseOrder {
   final PurchaseRepository repository;
   UpdatePurchaseOrder(this.repository);
@@ -28,7 +24,6 @@ class UpdatePurchaseOrder {
       repository.updatePurchaseOrder(order);
 }
 
-@injectable
 class DeletePurchaseOrder {
   final PurchaseRepository repository;
   DeletePurchaseOrder(this.repository);

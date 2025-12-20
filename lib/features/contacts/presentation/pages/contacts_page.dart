@@ -1,44 +1,65 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/popup_editor.dart';
 import '../../domain/entities/contact.dart';
+import '../../domain/repositories/contact_repository.dart';
+import '../../domain/usecases/contact_usecases.dart';
 import '../bloc/contact_bloc.dart';
 import 'add_edit_contact_page.dart';
 
+/// Contacts tab content for the home shell
 class ContactsPage extends StatelessWidget {
   const ContactsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<ContactBloc>()..add(const LoadContactsEvent()),
+      create: (context) {
+        final repo = context.read<ContactRepository>();
+        return ContactBloc(
+          getContacts: GetContacts(repo),
+          createContact: CreateContact(repo),
+          updateContact: UpdateContact(repo),
+          deleteContact: DeleteContact(repo),
+        )..add(const LoadContactsEvent());
+      },
       child: DefaultTabController(
         length: 3,
-        child: Scaffold(
-          appBar: AppBar(
-            title: const Text('Contacts Master'),
-            bottom: const TabBar(
-              tabs: [
-                Tab(text: 'Customers', icon: Icon(Icons.person)),
-                Tab(text: 'Suppliers', icon: Icon(Icons.business)),
-                Tab(text: 'Leads', icon: Icon(Icons.person_search)),
-              ],
+        child: Column(
+          children: [
+            Container(
+              color: Theme.of(context).colorScheme.surface,
+              child: const TabBar(
+                tabs: [
+                  Tab(text: 'Customers', icon: Icon(Icons.person)),
+                  Tab(text: 'Suppliers', icon: Icon(Icons.business)),
+                  Tab(text: 'Leads', icon: Icon(Icons.person_search)),
+                ],
+              ),
             ),
-          ),
-          body: const TabBarView(
-            children: [
-              ContactListView(ContactType.customer),
-              ContactListView(ContactType.supplier),
-              ContactListView(ContactType.lead),
-            ],
-          ),
-          floatingActionButton: Builder(
-            builder: (context) => FloatingActionButton.extended(
-              onPressed: () => _onAdd(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Add Contact'),
+            const Expanded(
+              child: TabBarView(
+                children: [
+                  ContactListView(ContactType.customer),
+                  ContactListView(ContactType.supplier),
+                  ContactListView(ContactType.lead),
+                ],
+              ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: Builder(
+                  builder: (context) => FloatingActionButton.extended(
+                    onPressed: () => _onAdd(context),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add Contact'),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -50,13 +71,12 @@ class ContactsPage extends StatelessWidget {
     if (tabIndex == 1) initialType = ContactType.supplier;
     if (tabIndex == 2) initialType = ContactType.lead;
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => BlocProvider.value(
-          value: context.read<ContactBloc>(),
-          child: AddEditContactPage(initialType: initialType),
-        ),
+    PopupEditor.show(
+      context: context,
+      title: 'Add Contact',
+      child: BlocProvider.value(
+        value: context.read<ContactBloc>(),
+        child: AddEditContactPage(initialType: initialType),
       ),
     );
   }
@@ -88,13 +108,12 @@ class ContactListView extends StatelessWidget {
               return ContactListItem(
                 contact: contact,
                 onEdit: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => BlocProvider.value(
-                        value: context.read<ContactBloc>(),
-                        child: AddEditContactPage(contact: contact),
-                      ),
+                  PopupEditor.show(
+                    context: context,
+                    title: 'Edit Contact',
+                    child: BlocProvider.value(
+                      value: context.read<ContactBloc>(),
+                      child: AddEditContactPage(contact: contact),
                     ),
                   );
                 },

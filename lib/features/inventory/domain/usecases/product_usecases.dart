@@ -1,10 +1,8 @@
-import 'package:injectable/injectable.dart';
 import 'package:dartz/dartz.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/product.dart';
 import '../repositories/inventory_repository.dart';
 
-@lazySingleton
 class GetProducts {
   final InventoryRepository repository;
 
@@ -15,7 +13,6 @@ class GetProducts {
   }
 }
 
-@lazySingleton
 class CreateProduct {
   final InventoryRepository repository;
 
@@ -26,7 +23,6 @@ class CreateProduct {
   }
 }
 
-@lazySingleton
 class UpdateProduct {
   final InventoryRepository repository;
 
@@ -37,7 +33,6 @@ class UpdateProduct {
   }
 }
 
-@lazySingleton
 class DeleteProduct {
   final InventoryRepository repository;
 

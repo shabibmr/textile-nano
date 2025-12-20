@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/account.dart';
@@ -7,7 +6,6 @@ import '../../domain/repositories/account_repository.dart';
 import '../datasources/account_remote_data_source.dart';
 import '../models/account_model.dart';
 
-@Singleton(as: AccountRepository)
 class AccountRepositoryImpl implements AccountRepository {
   final AccountRemoteDataSource remoteDataSource;
 

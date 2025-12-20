@@ -1,10 +1,8 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/sales_order.dart';
 import '../repositories/sales_repository.dart';
 
-@lazySingleton
 class GetSalesOrders {
   final SalesRepository repository;
   GetSalesOrders(this.repository);
@@ -14,7 +12,6 @@ class GetSalesOrders {
   }
 }
 
-@lazySingleton
 class GetSalesOrder {
   final SalesRepository repository;
   GetSalesOrder(this.repository);
@@ -24,7 +21,6 @@ class GetSalesOrder {
   }
 }
 
-@lazySingleton
 class CreateSalesOrder {
   final SalesRepository repository;
   CreateSalesOrder(this.repository);
@@ -34,7 +30,6 @@ class CreateSalesOrder {
   }
 }
 
-@lazySingleton
 class UpdateSalesOrder {
   final SalesRepository repository;
   UpdateSalesOrder(this.repository);
@@ -44,7 +39,6 @@ class UpdateSalesOrder {
   }
 }
 
-@lazySingleton
 class DeleteSalesOrder {
   final SalesRepository repository;
   DeleteSalesOrder(this.repository);

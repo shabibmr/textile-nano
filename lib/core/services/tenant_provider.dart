@@ -1,8 +1,6 @@
-import 'package:injectable/injectable.dart';
 
 /// Provides the current tenant context throughout the application
 /// Synced with Firebase user document
-@singleton
 class TenantProvider {
   String? _currentTenantId;
 

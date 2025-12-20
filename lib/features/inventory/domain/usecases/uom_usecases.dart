@@ -1,10 +1,8 @@
-import 'package:injectable/injectable.dart';
 import 'package:dartz/dartz.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/uom.dart';
 import '../repositories/inventory_repository.dart';
 
-@lazySingleton
 class GetUoms {
   final InventoryRepository repository;
 
@@ -15,7 +13,6 @@ class GetUoms {
   }
 }
 
-@lazySingleton
 class CreateUom {
   final InventoryRepository repository;
 
@@ -26,7 +23,6 @@ class CreateUom {
   }
 }
 
-@lazySingleton
 class UpdateUom {
   final InventoryRepository repository;
 
@@ -37,7 +33,6 @@ class UpdateUom {
   }
 }
 
-@lazySingleton
 class DeleteUom {
   final InventoryRepository repository;
 

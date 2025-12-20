@@ -5,6 +5,7 @@ class ApiConstants {
 
   // Endpoints
   static const String loginEndpoint = '/auth/login';
+  static const String googleAuthEndpoint = '/auth/google';
   static const String selectTenantEndpoint = '/auth/select-tenant';
 
   // Inventory

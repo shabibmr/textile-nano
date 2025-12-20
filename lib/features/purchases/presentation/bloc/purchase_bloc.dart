@@ -1,10 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:injectable/injectable.dart';
 import '../../domain/usecases/purchase_usecases.dart';
 import 'purchase_event.dart';
 import 'purchase_state.dart';
 
-@injectable
 class PurchaseBloc extends Bloc<PurchaseEvent, PurchaseState> {
   final GetPurchaseOrders getPurchaseOrders;
   final CreatePurchaseOrder createPurchaseOrder;

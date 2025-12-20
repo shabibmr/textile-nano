@@ -1,49 +1,70 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/popup_editor.dart';
 import '../../domain/entities/account.dart';
+import '../../domain/repositories/account_repository.dart';
+import '../../domain/usecases/account_usecases.dart';
 import '../bloc/account_bloc.dart';
 import 'add_edit_account_page.dart';
 
+/// Accounts tab content for the home shell
 class AccountsPage extends StatelessWidget {
   const AccountsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => getIt<AccountBloc>()..add(const LoadAccountsEvent()),
+      create: (context) {
+        final repo = context.read<AccountRepository>();
+        return AccountBloc(
+          getAccounts: GetAccounts(repo),
+          createAccount: CreateAccount(repo),
+          updateAccount: UpdateAccount(repo),
+          deleteAccount: DeleteAccount(repo),
+        )..add(const LoadAccountsEvent());
+      },
       child: DefaultTabController(
         length: 5,
-        child: Scaffold(
-          appBar: AppBar(
-            title: const Text('Chart of Accounts'),
-            bottom: const TabBar(
-              isScrollable: true,
-              tabs: [
-                Tab(text: 'Assets'),
-                Tab(text: 'Liabilities'),
-                Tab(text: 'Equity'),
-                Tab(text: 'Income'),
-                Tab(text: 'Expenses'),
-              ],
+        child: Column(
+          children: [
+            Container(
+              color: Theme.of(context).colorScheme.surface,
+              child: const TabBar(
+                isScrollable: true,
+                tabs: [
+                  Tab(text: 'Assets'),
+                  Tab(text: 'Liabilities'),
+                  Tab(text: 'Equity'),
+                  Tab(text: 'Income'),
+                  Tab(text: 'Expenses'),
+                ],
+              ),
             ),
-          ),
-          body: const TabBarView(
-            children: [
-              AccountListView(AccountType.asset),
-              AccountListView(AccountType.liability),
-              AccountListView(AccountType.equity),
-              AccountListView(AccountType.income),
-              AccountListView(AccountType.expense),
-            ],
-          ),
-          floatingActionButton: Builder(
-            builder: (context) => FloatingActionButton.extended(
-              onPressed: () => _onAdd(context),
-              icon: const Icon(Icons.add),
-              label: const Text('Add Account'),
+            const Expanded(
+              child: TabBarView(
+                children: [
+                  AccountListView(AccountType.asset),
+                  AccountListView(AccountType.liability),
+                  AccountListView(AccountType.equity),
+                  AccountListView(AccountType.income),
+                  AccountListView(AccountType.expense),
+                ],
+              ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: Builder(
+                  builder: (context) => FloatingActionButton.extended(
+                    onPressed: () => _onAdd(context),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add Account'),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -53,13 +74,12 @@ class AccountsPage extends StatelessWidget {
     final tabIndex = DefaultTabController.of(context).index;
     final initialType = AccountType.values[tabIndex];
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => BlocProvider.value(
-          value: context.read<AccountBloc>(),
-          child: AddEditAccountPage(initialType: initialType),
-        ),
+    PopupEditor.show(
+      context: context,
+      title: 'Add Account',
+      child: BlocProvider.value(
+        value: context.read<AccountBloc>(),
+        child: AddEditAccountPage(initialType: initialType),
       ),
     );
   }
@@ -93,13 +113,12 @@ class AccountListView extends StatelessWidget {
               return AccountListItem(
                 account: account,
                 onEdit: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => BlocProvider.value(
-                        value: context.read<AccountBloc>(),
-                        child: AddEditAccountPage(account: account),
-                      ),
+                  PopupEditor.show(
+                    context: context,
+                    title: 'Edit Account',
+                    child: BlocProvider.value(
+                      value: context.read<AccountBloc>(),
+                      child: AddEditAccountPage(account: account),
                     ),
                   );
                 },

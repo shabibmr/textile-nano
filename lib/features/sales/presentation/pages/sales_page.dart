@@ -1,74 +1,149 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/di/injection.dart';
+import '../../../../core/widgets/popup_editor.dart';
+import '../../../inventory/presentation/bloc/inventory_bloc.dart';
+import '../../../inventory/domain/repositories/inventory_repository.dart';
+import '../../../inventory/domain/usecases/product_usecases.dart';
+import '../../../inventory/domain/usecases/uom_usecases.dart';
+import '../../../contacts/presentation/bloc/contact_bloc.dart';
+import '../../../contacts/domain/repositories/contact_repository.dart';
+import '../../../contacts/domain/usecases/contact_usecases.dart';
 import '../../domain/entities/sales_order.dart';
+import '../../domain/repositories/sales_repository.dart';
+import '../../domain/usecases/sales_usecases.dart';
 import '../bloc/sales_bloc.dart';
+import 'create_sales_order_page.dart';
 
+/// Sales tab content for the home shell
 class SalesPage extends StatelessWidget {
   const SalesPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          getIt<SalesBloc>()..add(const LoadSalesOrdersEvent()),
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Sales Orders'),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: () {
-                context.read<SalesBloc>().add(const LoadSalesOrdersEvent());
+      create: (context) {
+        final repository = context.read<SalesRepository>();
+        return SalesBloc(
+          getSalesOrders: GetSalesOrders(repository),
+          createSalesOrderUseCase: CreateSalesOrder(repository),
+          updateSalesOrderUseCase: UpdateSalesOrder(repository),
+          deleteSalesOrderUseCase: DeleteSalesOrder(repository),
+        )..add(const LoadSalesOrdersEvent());
+      },
+      child: Column(
+        children: [
+          Container(
+            color: Theme.of(context).colorScheme.surface,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Sales Orders',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () {
+                    context.read<SalesBloc>().add(const LoadSalesOrdersEvent());
+                  },
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: BlocBuilder<SalesBloc, SalesState>(
+              builder: (context, state) {
+                if (state is SalesLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (state is SalesError) {
+                  return Center(child: Text(state.message));
+                } else if (state is SalesLoaded) {
+                  if (state.orders.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.receipt_long_outlined,
+                            size: 64,
+                            color: Colors.grey[400],
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'No Sales Orders found',
+                            style: TextStyle(color: Colors.grey[600]),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: state.orders.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
+                    itemBuilder: (context, index) {
+                      return SalesOrderListItem(order: state.orders[index]);
+                    },
+                  );
+                }
+                return const SizedBox.shrink();
               },
             ),
-          ],
-        ),
-        body: BlocBuilder<SalesBloc, SalesState>(
-          builder: (context, state) {
-            if (state is SalesLoading) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (state is SalesError) {
-              return Center(child: Text(state.message));
-            } else if (state is SalesLoaded) {
-              if (state.orders.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.receipt_long_outlined,
-                        size: 64,
-                        color: Colors.grey[400],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'No Sales Orders found',
-                        style: TextStyle(color: Colors.grey[600]),
-                      ),
-                    ],
-                  ),
-                );
-              }
-              return ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: state.orders.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  return SalesOrderListItem(order: state.orders[index]);
-                },
-              );
-            }
-            return const SizedBox.shrink();
-          },
-        ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => context.push('/sales/create'),
-          icon: const Icon(Icons.add),
-          label: const Text('New Order'),
-        ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Align(
+              alignment: Alignment.bottomRight,
+              child: FloatingActionButton.extended(
+                onPressed: () => _showCreateOrderDialog(context),
+                icon: const Icon(Icons.add),
+                label: const Text('New Order'),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showCreateOrderDialog(BuildContext context) {
+    PopupEditor.show(
+      context: context,
+      title: 'Create Sales Order',
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: context.read<SalesBloc>()),
+          BlocProvider(
+            create: (context) {
+              final contactRepo = context.read<ContactRepository>();
+              return ContactBloc(
+                getContacts: GetContacts(contactRepo),
+                createContact: CreateContact(contactRepo),
+                updateContact: UpdateContact(contactRepo),
+                deleteContact: DeleteContact(contactRepo),
+              )..add(const LoadContactsEvent());
+            },
+          ),
+          BlocProvider(
+            create: (context) {
+              final inventoryRepo = context.read<InventoryRepository>();
+              return InventoryBloc(
+                getProducts: GetProducts(inventoryRepo),
+                getUoms: GetUoms(inventoryRepo),
+                createProduct: CreateProduct(inventoryRepo),
+                updateProduct: UpdateProduct(inventoryRepo),
+                deleteProduct: DeleteProduct(inventoryRepo),
+                createUom: CreateUom(inventoryRepo),
+                updateUom: UpdateUom(inventoryRepo),
+                deleteUom: DeleteUom(inventoryRepo),
+              )..add(const LoadInventoryEvent());
+            },
+          ),
+        ],
+        child: const CreateSalesOrderPage(),
       ),
     );
   }

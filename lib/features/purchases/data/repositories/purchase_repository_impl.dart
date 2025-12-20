@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/purchase_order.dart';
@@ -7,7 +6,6 @@ import '../../domain/repositories/purchase_repository.dart';
 import '../datasources/purchase_remote_data_source.dart';
 import '../models/purchase_order_model.dart';
 
-@LazySingleton(as: PurchaseRepository)
 class PurchaseRepositoryImpl implements PurchaseRepository {
   final PurchaseRemoteDataSource remoteDataSource;
 

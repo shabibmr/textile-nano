@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
 import '../../domain/entities/contact.dart';
@@ -7,7 +6,6 @@ import '../../domain/repositories/contact_repository.dart';
 import '../datasources/contact_remote_data_source.dart';
 import '../models/contact_model.dart';
 
-@Singleton(as: ContactRepository)
 class ContactRepositoryImpl implements ContactRepository {
   final ContactRemoteDataSource remoteDataSource;
 

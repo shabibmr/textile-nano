@@ -1,10 +1,8 @@
 import 'package:dio/dio.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/constants/constants.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/contact_model.dart';
 
-@singleton
 class ContactRemoteDataSource {
   final Dio _dio;
 

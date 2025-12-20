@@ -4,16 +4,16 @@ import 'package:uuid/uuid.dart';
 import '../../domain/entities/uom.dart';
 import '../bloc/inventory_bloc.dart';
 
-class AddEditUomDialog extends StatefulWidget {
+class UomEditorDialog extends StatefulWidget {
   final Uom? uom;
 
-  const AddEditUomDialog({super.key, this.uom});
+  const UomEditorDialog({super.key, this.uom});
 
   @override
-  State<AddEditUomDialog> createState() => _AddEditUomDialogState();
+  State<UomEditorDialog> createState() => _UomEditorDialogState();
 }
 
-class _AddEditUomDialogState extends State<AddEditUomDialog> {
+class _UomEditorDialogState extends State<UomEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _symbolController;
@@ -26,23 +26,31 @@ class _AddEditUomDialogState extends State<AddEditUomDialog> {
   }
 
   @override
+  void dispose() {
+    _nameController.dispose();
+    _symbolController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(
-        widget.uom == null ? 'Add Unit of Measure' : 'Edit Unit of Measure',
-      ),
-      content: Form(
+    // Just the form content. Parent (PopupEditor or Dialog) provides the shell.
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16.0),
+      child: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextFormField(
               controller: _nameController,
               decoration: const InputDecoration(
                 labelText: 'Name (e.g. Meter)',
                 border: OutlineInputBorder(),
+                helperText: 'Top-level name, e.g., Kilogram, Piece',
               ),
-              validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+              validator: (v) => v?.trim().isEmpty ?? true ? 'Required' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
@@ -50,19 +58,25 @@ class _AddEditUomDialogState extends State<AddEditUomDialog> {
               decoration: const InputDecoration(
                 labelText: 'Symbol (e.g. m)',
                 border: OutlineInputBorder(),
+                helperText: 'Short abbreviation, e.g., kg, pc',
               ),
-              validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+              validator: (v) => v?.trim().isEmpty ?? true ? 'Required' : null,
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Cancel'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(onPressed: _save, child: const Text('Save')),
+              ],
             ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        ElevatedButton(onPressed: _save, child: const Text('Save')),
-      ],
     );
   }
 
@@ -70,8 +84,8 @@ class _AddEditUomDialogState extends State<AddEditUomDialog> {
     if (_formKey.currentState?.validate() ?? false) {
       final uom = Uom(
         id: widget.uom?.id ?? const Uuid().v4(),
-        name: _nameController.text,
-        symbol: _symbolController.text,
+        name: _nameController.text.trim(),
+        symbol: _symbolController.text.trim(),
       );
 
       if (widget.uom == null) {

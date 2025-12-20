@@ -1,13 +1,11 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:injectable/injectable.dart';
 import '../../domain/entities/sales_order.dart';
 import '../../domain/usecases/sales_usecases.dart';
 
 part 'sales_event.dart';
 part 'sales_state.dart';
 
-@injectable
 class SalesBloc extends Bloc<SalesEvent, SalesState> {
   final GetSalesOrders getSalesOrders;
   final CreateSalesOrder createSalesOrderUseCase;

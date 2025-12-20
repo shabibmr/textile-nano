@@ -1,10 +1,8 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 import '../../../../core/errors/failures.dart';
 import '../entities/contact.dart';
 import '../repositories/contact_repository.dart';
 
-@lazySingleton
 class GetContacts {
   final ContactRepository repository;
 
@@ -15,7 +13,6 @@ class GetContacts {
   }
 }
 
-@lazySingleton
 class CreateContact {
   final ContactRepository repository;
 
@@ -26,7 +23,6 @@ class CreateContact {
   }
 }
 
-@lazySingleton
 class UpdateContact {
   final ContactRepository repository;
 
@@ -37,7 +33,6 @@ class UpdateContact {
   }
 }
 
-@lazySingleton
 class DeleteContact {
   final ContactRepository repository;
 

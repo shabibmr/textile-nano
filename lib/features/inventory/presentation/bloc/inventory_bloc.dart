@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:injectable/injectable.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/uom.dart';
 import '../../domain/usecases/product_usecases.dart';
@@ -9,7 +8,6 @@ import '../../domain/usecases/uom_usecases.dart';
 part 'inventory_event.dart';
 part 'inventory_state.dart';
 
-@injectable
 class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
   final GetProducts getProducts;
   final GetUoms getUoms;
