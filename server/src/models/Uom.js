@@ -2,29 +2,29 @@ const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
 const Uom = sequelize.define('Uom', {
-    id: {
-        type: DataTypes.UUID,
-        defaultValue: DataTypes.UUIDV4,
-        primaryKey: true
-    },
-    name: {
-        type: DataTypes.STRING,
-        allowNull: false
-    },
-    symbol: {
-        type: DataTypes.STRING,
-        allowNull: false
-    },
-    precision: {
+    uomId: {
         type: DataTypes.INTEGER,
-        defaultValue: 2
+        primaryKey: true,
+        autoIncrement: true,
+        field: 'uom_id'
     },
-    tenantId: {
-        type: DataTypes.UUID,
-        allowNull: false
+    uomName: {
+        type: DataTypes.STRING(50),
+        allowNull: false,
+        field: 'uom_name'
+    },
+    uomSymbol: {
+        type: DataTypes.STRING(20),
+        field: 'uom_symbol'
+    },
+    decimalPoints: {
+        type: DataTypes.INTEGER,
+        defaultValue: 0,
+        field: 'decimal_points'
     }
 }, {
-    timestamps: true
+    tableName: 'uom',
+    timestamps: false
 });
 
 module.exports = Uom;

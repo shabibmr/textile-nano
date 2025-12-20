@@ -1,57 +1,51 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
-const bcrypt = require('bcryptjs');
 
 const User = sequelize.define('User', {
-    id: {
-        type: DataTypes.UUID,
-        defaultValue: DataTypes.UUIDV4,
-        primaryKey: true
+    userId: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+        field: 'user_id'
+    },
+    userGroupId: {
+        type: DataTypes.INTEGER,
+        field: 'user_group_id'
+    },
+    username: {
+        type: DataTypes.STRING(100),
+        allowNull: false,
+        unique: true
+    },
+    passwordHash: {
+        type: DataTypes.STRING(255),
+        allowNull: false,
+        field: 'password_hash'
     },
     email: {
-        type: DataTypes.STRING,
-        allowNull: false,
-        unique: true,
-        validate: {
-            isEmail: true
-        }
+        type: DataTypes.STRING(150)
     },
-    password: {
-        type: DataTypes.STRING,
-        allowNull: false
+    primaryPhone: {
+        type: DataTypes.STRING(20),
+        field: 'primary_phone'
     },
-    displayName: {
-        type: DataTypes.STRING,
-        allowNull: true
+    fullName: {
+        type: DataTypes.STRING(150),
+        field: 'full_name'
     },
-    photoUrl: {
-        type: DataTypes.STRING,
-        allowNull: true
+    biometricId: {
+        type: DataTypes.STRING(100),
+        field: 'biometric_id'
     },
-    role: {
-        type: DataTypes.ENUM('admin', 'billing'),
-        defaultValue: 'billing'
+    isActive: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: true,
+        field: 'is_active'
     }
 }, {
-    timestamps: true,
-    hooks: {
-        beforeCreate: async (user) => {
-            if (user.password) {
-                const salt = await bcrypt.genSalt(10);
-                user.password = await bcrypt.hash(user.password, salt);
-            }
-        },
-        beforeUpdate: async (user) => {
-            if (user.changed('password')) {
-                const salt = await bcrypt.genSalt(10);
-                user.password = await bcrypt.hash(user.password, salt);
-            }
-        }
-    }
+    tableName: 'users',
+    createdAt: 'created_at',
+    updatedAt: false
 });
-
-User.prototype.comparePassword = async function (candidatePassword) {
-    return await bcrypt.compare(candidatePassword, this.password);
-};
 
 module.exports = User;

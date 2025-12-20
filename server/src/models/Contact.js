@@ -2,52 +2,45 @@ const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
 const Contact = sequelize.define('Contact', {
-    id: {
-        type: DataTypes.UUID,
-        defaultValue: DataTypes.UUIDV4,
-        primaryKey: true
+    contactId: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+        field: 'contact_id'
     },
-    name: {
-        type: DataTypes.STRING,
-        allowNull: false
+    contactName: {
+        type: DataTypes.STRING(150),
+        field: 'contact_name'
     },
-    type: {
-        type: DataTypes.ENUM('customer', 'vendor', 'both'),
-        allowNull: false
+    contactType: {
+        type: DataTypes.STRING(20),
+        defaultValue: 'Customer',
+        validate: {
+            isIn: [['Customer', 'Vendor', 'Both']]
+        },
+        field: 'contact_type'
     },
     email: {
-        type: DataTypes.STRING,
-        allowNull: true,
-        validate: {
-            isEmail: true
-        }
+        type: DataTypes.STRING(100)
     },
     phone: {
-        type: DataTypes.STRING,
-        allowNull: true
+        type: DataTypes.STRING(20)
     },
-    address: {
-        type: DataTypes.TEXT,
-        allowNull: true
+    gstin: {
+        type: DataTypes.STRING(20)
     },
-    city: {
-        type: DataTypes.STRING,
-        allowNull: true
-    },
-    taxId: {
-        type: DataTypes.STRING,
-        allowNull: true
-    },
-    outstandingBalance: {
+    creditLimit: {
         type: DataTypes.DECIMAL(15, 2),
-        defaultValue: 0.0
+        field: 'credit_limit'
     },
-    tenantId: {
-        type: DataTypes.UUID,
-        allowNull: false
+    priceListId: {
+        type: DataTypes.INTEGER,
+        field: 'price_list_id'
     }
 }, {
-    timestamps: true
+    tableName: 'contacts',
+    createdAt: 'created_at',
+    updatedAt: false
 });
 
 module.exports = Contact;
