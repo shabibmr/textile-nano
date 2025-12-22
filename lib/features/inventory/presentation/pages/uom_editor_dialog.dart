@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:uuid/uuid.dart';
 import '../../domain/entities/uom.dart';
 import '../bloc/inventory_bloc.dart';
 
@@ -17,62 +16,62 @@ class _UomEditorDialogState extends State<UomEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _symbolController;
+  late int _decimalPoints;
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.uom?.name);
     _symbolController = TextEditingController(text: widget.uom?.symbol);
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _symbolController.dispose();
-    super.dispose();
+    _decimalPoints = widget.uom?.decimalPoints ?? 0;
   }
 
   @override
   Widget build(BuildContext context) {
-    // Just the form content. Parent (PopupEditor or Dialog) provides the shell.
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(24),
       child: Form(
         key: _formKey,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextFormField(
               controller: _nameController,
               decoration: const InputDecoration(
-                labelText: 'Name (e.g. Meter)',
+                labelText: 'Unit Name',
                 border: OutlineInputBorder(),
-                helperText: 'Top-level name, e.g., Kilogram, Piece',
               ),
-              validator: (v) => v?.trim().isEmpty ?? true ? 'Required' : null,
+              validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _symbolController,
               decoration: const InputDecoration(
-                labelText: 'Symbol (e.g. m)',
+                labelText: 'Symbol',
                 border: OutlineInputBorder(),
-                helperText: 'Short abbreviation, e.g., kg, pc',
               ),
-              validator: (v) => v?.trim().isEmpty ?? true ? 'Required' : null,
+              validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
             ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(onPressed: _save, child: const Text('Save')),
-              ],
+            const SizedBox(height: 16),
+            DropdownButtonFormField<int>(
+              value: _decimalPoints,
+              decoration: const InputDecoration(
+                labelText: 'Decimal Points',
+                border: OutlineInputBorder(),
+              ),
+              items: List.generate(
+                5,
+                (i) => DropdownMenuItem(value: i, child: Text('$i')),
+              ),
+              onChanged: (v) => setState(() => _decimalPoints = v ?? 0),
+            ),
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: _save,
+                child: Text(widget.uom == null ? 'Create UOM' : 'Update UOM'),
+              ),
             ),
           ],
         ),
@@ -83,9 +82,10 @@ class _UomEditorDialogState extends State<UomEditorDialog> {
   void _save() {
     if (_formKey.currentState?.validate() ?? false) {
       final uom = Uom(
-        id: widget.uom?.id ?? const Uuid().v4(),
-        name: _nameController.text.trim(),
-        symbol: _symbolController.text.trim(),
+        id: widget.uom?.id,
+        name: _nameController.text,
+        symbol: _symbolController.text,
+        decimalPoints: _decimalPoints,
       );
 
       if (widget.uom == null) {

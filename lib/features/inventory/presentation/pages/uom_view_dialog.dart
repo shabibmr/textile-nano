@@ -12,71 +12,39 @@ class UomViewDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Just the content. Parent (PopupEditor) provides the shell/title.
-    return Padding(
-      padding: const EdgeInsets.all(24.0),
+    final theme = Theme.of(context);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
         children: [
+          _buildDetailRow(context, 'Name', uom.name),
+          const SizedBox(height: 16),
+          _buildDetailRow(context, 'Symbol', uom.symbol),
+          const SizedBox(height: 16),
+          _buildDetailRow(context, 'Decimal Points', uom.decimalPoints.toString()),
+          const SizedBox(height: 32),
           Row(
             children: [
-              CircleAvatar(
-                radius: 30,
-                backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                child: Text(
-                  uom.symbol.isNotEmpty
-                      ? uom.symbol.substring(0, 1).toUpperCase()
-                      : '?',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onPrimaryContainer,
-                  ),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _onEdit(context),
+                  icon: const Icon(Icons.edit),
+                  label: const Text('Edit'),
                 ),
               ),
               const SizedBox(width: 16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    uom.name,
-                    style: Theme.of(context).textTheme.headlineSmall,
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => _confirmDelete(context),
+                  icon: const Icon(Icons.delete),
+                  label: const Text('Delete'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.error,
+                    foregroundColor: theme.colorScheme.onError,
                   ),
-                  Text(
-                    'Symbol: ${uom.symbol}',
-                    style: Theme.of(
-                      context,
-                    ).textTheme.titleMedium?.copyWith(color: Colors.grey[600]),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 32),
-          const Divider(),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              OutlinedButton.icon(
-                onPressed: () => _confirmDelete(context),
-                icon: const Icon(Icons.delete, color: Colors.red),
-                label: const Text(
-                  'Delete',
-                  style: TextStyle(color: Colors.red),
                 ),
-              ),
-              const SizedBox(width: 12),
-              FilledButton.icon(
-                onPressed: () {
-                  // Close View
-                  Navigator.pop(context);
-                  // Open Edit
-                  _showEditor(context);
-                },
-                icon: const Icon(Icons.edit),
-                label: const Text('Edit'),
               ),
             ],
           ),
@@ -85,9 +53,30 @@ class UomViewDialog extends StatelessWidget {
     );
   }
 
-  void _showEditor(BuildContext context) {
-    // We need to re-provide the bloc because the dialog is a new route
+  Widget _buildDetailRow(BuildContext context, String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+        const Divider(),
+      ],
+    );
+  }
+
+  void _onEdit(BuildContext context) {
     final bloc = context.read<InventoryBloc>();
+    Navigator.pop(context); // Close View dialog
     PopupEditor.show(
       context: context,
       title: 'Edit UOM',
@@ -99,6 +88,7 @@ class UomViewDialog extends StatelessWidget {
   }
 
   void _confirmDelete(BuildContext context) {
+    final bloc = context.read<InventoryBloc>();
     showDialog(
       context: context,
       builder: (diagContext) => AlertDialog(
@@ -111,9 +101,9 @@ class UomViewDialog extends StatelessWidget {
           ),
           TextButton(
             onPressed: () {
-              context.read<InventoryBloc>().add(DeleteUomEvent(uom.id));
-              Navigator.pop(diagContext); // Close delete confirm
-              Navigator.pop(context); // Close view dialog
+              bloc.add(DeleteUomEvent(uom.id.toString()));
+              Navigator.pop(diagContext); // Close Alert
+              Navigator.pop(context); // Close View dialog
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),

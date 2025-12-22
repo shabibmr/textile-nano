@@ -1,43 +1,43 @@
 import 'package:dio/dio.dart';
 import '../../../../core/constants/constants.dart';
 import '../../../../core/errors/exceptions.dart';
-import '../models/account_model.dart';
+import '../../../../core/models/accounting/ledger.dart';
 
 class AccountRemoteDataSource {
   final Dio _dio;
 
   AccountRemoteDataSource(this._dio);
 
-  Future<List<AccountModel>> getAccounts() async {
+  Future<List<Ledger>> getAccounts() async {
     try {
       final response = await _dio.get(ApiConstants.accountsEndpoint);
       return (response.data as List)
-          .map((json) => AccountModel.fromJson(json))
+          .map((json) => Ledger.fromJson(json))
           .toList();
     } catch (e) {
       throw ServerException('Failed to fetch accounts');
     }
   }
 
-  Future<AccountModel> createAccount(AccountModel account) async {
+  Future<Ledger> createAccount(Ledger account) async {
     try {
       final response = await _dio.post(
         ApiConstants.accountsEndpoint,
         data: account.toJson(),
       );
-      return AccountModel.fromJson(response.data);
+      return Ledger.fromJson(response.data);
     } catch (e) {
       throw ServerException('Failed to create account');
     }
   }
 
-  Future<AccountModel> updateAccount(AccountModel account) async {
+  Future<Ledger> updateAccount(Ledger account) async {
     try {
       final response = await _dio.put(
-        '${ApiConstants.accountsEndpoint}/${account.id}',
+        '${ApiConstants.accountsEndpoint}/${account.ledgerId}',
         data: account.toJson(),
       );
-      return AccountModel.fromJson(response.data);
+      return Ledger.fromJson(response.data);
     } catch (e) {
       throw ServerException('Failed to update account');
     }

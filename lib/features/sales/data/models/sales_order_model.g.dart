@@ -9,7 +9,7 @@ part of 'sales_order_model.dart';
 SalesOrderItemModel _$SalesOrderItemModelFromJson(Map<String, dynamic> json) =>
     SalesOrderItemModel(
       id: json['id'] as String,
-      product: ProductModel.fromJson(json['product'] as Map<String, dynamic>),
+      product: Item.fromJson(json['product'] as Map<String, dynamic>),
       quantity: (json['quantity'] as num).toDouble(),
       unitPrice: (json['unitPrice'] as num).toDouble(),
       taxAmount: (json['taxAmount'] as num?)?.toDouble() ?? 0.0,

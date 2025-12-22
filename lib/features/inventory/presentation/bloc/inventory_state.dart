@@ -12,13 +12,34 @@ class InventoryInitial extends InventoryState {}
 class InventoryLoading extends InventoryState {}
 
 class InventoryLoaded extends InventoryState {
-  final List<Product> products;
+  final List<Item> products;
   final List<Uom> uoms;
+  final List<Brand> brands;
+  final List<ItemCategory> categories;
+  final List<InventoryGroup> groups;
+  final List<TaxMaster> taxes;
+  final List<Godown> godowns;
 
-  const InventoryLoaded({required this.products, required this.uoms});
+  const InventoryLoaded({
+    required this.products,
+    required this.uoms,
+    required this.brands,
+    required this.categories,
+    required this.groups,
+    required this.taxes,
+    required this.godowns,
+  });
 
   @override
-  List<Object> get props => [products, uoms];
+  List<Object> get props => [
+        products,
+        uoms,
+        brands,
+        categories,
+        groups,
+        taxes,
+        godowns,
+      ];
 }
 
 class InventoryError extends InventoryState {

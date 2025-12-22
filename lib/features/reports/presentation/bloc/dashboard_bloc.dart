@@ -31,7 +31,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     emit(DashboardLoadInProgress());
 
     final salesResult = await _salesRepository.getSalesOrders();
-    final inventoryResult = await _inventoryRepository.getProducts();
+    final inventoryResult = await _inventoryRepository.getItems();
     final contactsResult = await _contactRepository.getContacts();
     final purchasesResult = await _purchaseRepository.getPurchaseOrders();
 
@@ -53,8 +53,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       }
     });
 
-    inventoryResult.fold((l) => null, (products) {
-      lowStockItems = products.where((p) => p.currentStock < 10).length;
+    inventoryResult.fold((l) => null, (items) {
+      // lowStockItems = items.where((p) => p.currentStock < 10).length;
+      lowStockItems = 0;
     });
 
     contactsResult.fold((l) => null, (contacts) {

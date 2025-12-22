@@ -33,21 +33,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
 
-    final result = await signInWithEmailPassword(
-      email: event.email,
-      password: event.password,
+    // Temporary Bypass: Skip actual auth and emit mock user
+    const mockUser = User(
+      id: 'mock-id',
+      email: 'test@example.com',
+      displayName: 'Mock User',
+      role: UserRole.admin,
+      tenants: [
+        Tenant(id: 'mock-tenant-id', name: 'Mock Store'),
+      ],
     );
 
-    result.fold((failure) => emit(AuthError(failure.message)), (user) {
-      if (user.tenants.length == 1) {
-        // Auto-select if only one tenant
-        _selectSingleTenant(user.tenants.first.id);
-        emit(AuthAuthenticated(user));
-      } else {
-        // Show tenant selection if multiple
-        emit(TenantSelectionRequired(user));
-      }
-    });
+    _selectSingleTenant(mockUser.tenants.first.id);
+    emit(AuthAuthenticated(mockUser));
   }
 
   Future<void> _onSignInWithGoogle(
@@ -56,16 +54,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(AuthLoading());
 
-    final result = await signInWithGoogle();
+    // Temporary Bypass: Skip actual auth and emit mock user
+    const mockUser = User(
+      id: 'mock-id',
+      email: 'test@example.com',
+      displayName: 'Mock User',
+      role: UserRole.admin,
+      tenants: [
+        Tenant(id: 'mock-tenant-id', name: 'Mock Store'),
+      ],
+    );
 
-    result.fold((failure) => emit(AuthError(failure.message)), (user) {
-      if (user.tenants.length == 1) {
-        _selectSingleTenant(user.tenants.first.id);
-        emit(AuthAuthenticated(user));
-      } else {
-        emit(TenantSelectionRequired(user));
-      }
-    });
+    _selectSingleTenant(mockUser.tenants.first.id);
+    emit(AuthAuthenticated(mockUser));
   }
 
   Future<void> _onSignOut(SignOutEvent event, Emitter<AuthState> emit) async {

@@ -12,7 +12,7 @@ class LoadInventoryEvent extends InventoryEvent {
 }
 
 class AddProductEvent extends InventoryEvent {
-  final Product product;
+  final Item product;
   const AddProductEvent(this.product);
 
   @override
@@ -20,7 +20,7 @@ class AddProductEvent extends InventoryEvent {
 }
 
 class UpdateProductEvent extends InventoryEvent {
-  final Product product;
+  final Item product;
   const UpdateProductEvent(this.product);
 
   @override

@@ -13,29 +13,40 @@ class AuthRemoteDataSource {
   AuthRemoteDataSource(this._dio, this._googleSignIn, this._firebaseAuth);
 
   /// Sign in with email and password using REST API
+  /// TEMPORARY: Bypassing Firebase auth - accepting any credentials
   Future<UserModel> signInWithEmailPassword({
     required String email,
     required String password,
   }) async {
-    try {
-      final response = await _dio.post(
-        ApiConstants.loginEndpoint,
-        data: {'email': email, 'password': password},
-      );
+    // TEMPORARY BYPASS: Return mock user without API call
+    return UserModel(
+      id: 'mock-user-id',
+      email: email,
+      displayName: 'Test User',
+      role: 'admin',
+      tenants: [],
+    );
+    
+    // ORIGINAL CODE - COMMENTED OUT FOR TEMPORARY BYPASS
+    // try {
+    //   final response = await _dio.post(
+    //     ApiConstants.loginEndpoint,
+    //     data: {'email': email, 'password': password},
+    //   );
 
-      if (response.statusCode == 200) {
-        return UserModel.fromJson(response.data);
-      } else {
-        throw AuthException('Invalid email or password');
-      }
-    } catch (e) {
-      if (e is DioException) {
-        throw AuthException(
-          e.response?.data['message'] ?? 'Authentication failed',
-        );
-      }
-      throw AuthException('An error occurred during sign in');
-    }
+    //   if (response.statusCode == 200) {
+    //     return UserModel.fromJson(response.data);
+    //   } else {
+    //     throw AuthException('Invalid email or password');
+    //   }
+    // } catch (e) {
+    //   if (e is DioException) {
+    //     throw AuthException(
+    //       e.response?.data['message'] ?? 'Authentication failed',
+    //     );
+    //   }
+    //   throw AuthException('An error occurred during sign in');
+    // }
   }
 
   /// Sign in with Google (Assuming backend supports it via token exchange)

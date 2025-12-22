@@ -1,29 +1,51 @@
+import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../domain/entities/product.dart';
+import '../../../../core/errors/failures.dart';
+import '../../domain/entities/item.dart';
 import '../../domain/entities/uom.dart';
-import '../../domain/usecases/product_usecases.dart';
+import '../../domain/entities/brand.dart';
+import '../../domain/entities/item_category.dart';
+import '../../domain/entities/inventory_group.dart';
+import '../../domain/entities/tax_master.dart';
+import '../../domain/entities/godown.dart';
+import '../../domain/usecases/brand_usecases.dart';
+import '../../domain/usecases/category_usecases.dart';
+import '../../domain/usecases/group_usecases.dart';
+import '../../domain/usecases/tax_usecases.dart';
+import '../../domain/usecases/godown_usecases.dart';
+import '../../domain/usecases/item_usecases.dart';
 import '../../domain/usecases/uom_usecases.dart';
 
 part 'inventory_event.dart';
 part 'inventory_state.dart';
 
 class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
-  final GetProducts getProducts;
+  final GetItems getItems;
   final GetUoms getUoms;
-  final CreateProduct createProduct;
-  final UpdateProduct updateProduct;
-  final DeleteProduct deleteProduct;
+  final GetBrands getBrands;
+  final GetItemCategories getItemCategories;
+  final GetInventoryGroups getInventoryGroups;
+  final GetTaxMasters getTaxMasters;
+  final GetGodowns getGodowns;
+  final CreateItem createItem;
+  final UpdateItem updateItem;
+  final DeleteItem deleteItem;
   final CreateUom createUom;
   final UpdateUom updateUom;
   final DeleteUom deleteUom;
 
   InventoryBloc({
-    required this.getProducts,
+    required this.getItems,
     required this.getUoms,
-    required this.createProduct,
-    required this.updateProduct,
-    required this.deleteProduct,
+    required this.getBrands,
+    required this.getItemCategories,
+    required this.getInventoryGroups,
+    required this.getTaxMasters,
+    required this.getGodowns,
+    required this.createItem,
+    required this.updateItem,
+    required this.deleteItem,
     required this.createUom,
     required this.updateUom,
     required this.deleteUom,
@@ -43,27 +65,58 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
   ) async {
     emit(InventoryLoading());
 
-    final productsResult = await getProducts();
-    final uomsResult = await getUoms();
+    final results = await Future.wait([
+      getItems(),
+      getUoms(),
+      getBrands(),
+      getItemCategories(),
+      getInventoryGroups(),
+      getTaxMasters(),
+      getGodowns(),
+    ]);
 
-    productsResult.fold((failure) => emit(InventoryError(failure.message)), (
-      products,
-    ) {
-      uomsResult.fold(
-        (failure) => emit(InventoryError(failure.message)),
-        (uoms) => emit(InventoryLoaded(products: products, uoms: uoms)),
-      );
-    });
+    final productsRes = results[0] as Either<Failure, List<Item>>;
+    final uomsRes = results[1] as Either<Failure, List<Uom>>;
+    final brandsRes = results[2] as Either<Failure, List<Brand>>;
+    final categoriesRes = results[3] as Either<Failure, List<ItemCategory>>;
+    final groupsRes = results[4] as Either<Failure, List<InventoryGroup>>;
+    final taxesRes = results[5] as Either<Failure, List<TaxMaster>>;
+    final godownsRes = results[6] as Either<Failure, List<Godown>>;
+
+    // Check for failures
+    String? errorMessage;
+    productsRes.leftMap((f) => errorMessage = f.message);
+    uomsRes.leftMap((f) => errorMessage = f.message);
+    brandsRes.leftMap((f) => errorMessage = f.message);
+    categoriesRes.leftMap((f) => errorMessage = f.message);
+    groupsRes.leftMap((f) => errorMessage = f.message);
+    taxesRes.leftMap((f) => errorMessage = f.message);
+    godownsRes.leftMap((f) => errorMessage = f.message);
+
+    if (errorMessage != null) {
+      emit(InventoryError(errorMessage!));
+      return;
+    }
+
+    emit(InventoryLoaded(
+      products: productsRes.getOrElse(() => []),
+      uoms: uomsRes.getOrElse(() => []),
+      brands: brandsRes.getOrElse(() => []),
+      categories: categoriesRes.getOrElse(() => []),
+      groups: groupsRes.getOrElse(() => []),
+      taxes: taxesRes.getOrElse(() => []),
+      godowns: godownsRes.getOrElse(() => []),
+    ));
   }
 
   Future<void> _onAddProduct(
     AddProductEvent event,
     Emitter<InventoryState> emit,
   ) async {
-    final result = await createProduct(event.product);
+    final result = await createItem(event.product);
     result.fold(
       (failure) => emit(InventoryError(failure.message)),
-      (_) => add(LoadInventoryEvent()),
+      (_) => add(const LoadInventoryEvent()),
     );
   }
 
@@ -71,10 +124,10 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     UpdateProductEvent event,
     Emitter<InventoryState> emit,
   ) async {
-    final result = await updateProduct(event.product);
+    final result = await updateItem(event.product);
     result.fold(
       (failure) => emit(InventoryError(failure.message)),
-      (_) => add(LoadInventoryEvent()),
+      (_) => add(const LoadInventoryEvent()),
     );
   }
 
@@ -82,10 +135,10 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     DeleteProductEvent event,
     Emitter<InventoryState> emit,
   ) async {
-    final result = await deleteProduct(event.id);
+    final result = await deleteItem(event.id);
     result.fold(
       (failure) => emit(InventoryError(failure.message)),
-      (_) => add(LoadInventoryEvent()),
+      (_) => add(const LoadInventoryEvent()),
     );
   }
 
@@ -96,7 +149,7 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     final result = await createUom(event.uom);
     result.fold(
       (failure) => emit(InventoryError(failure.message)),
-      (_) => add(LoadInventoryEvent()),
+      (_) => add(const LoadInventoryEvent()),
     );
   }
 
@@ -107,7 +160,7 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     final result = await updateUom(event.uom);
     result.fold(
       (failure) => emit(InventoryError(failure.message)),
-      (_) => add(LoadInventoryEvent()),
+      (_) => add(const LoadInventoryEvent()),
     );
   }
 
@@ -118,7 +171,7 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     final result = await deleteUom(event.id);
     result.fold(
       (failure) => emit(InventoryError(failure.message)),
-      (_) => add(LoadInventoryEvent()),
+      (_) => add(const LoadInventoryEvent()),
     );
   }
 }

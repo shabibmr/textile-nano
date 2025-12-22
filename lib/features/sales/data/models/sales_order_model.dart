@@ -1,6 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 import '../../../../features/contacts/data/models/contact_model.dart';
-import '../../../../features/inventory/data/models/product_model.dart';
+import '../../../../features/inventory/data/models/item.dart';
+import '../../../../features/inventory/data/mappers/inventory_mapper.dart';
 import '../../domain/entities/sales_order.dart';
 
 part 'sales_order_model.g.dart';
@@ -8,7 +9,7 @@ part 'sales_order_model.g.dart';
 @JsonSerializable()
 class SalesOrderItemModel {
   final String id;
-  final ProductModel product;
+  final Item product;
   final double quantity;
   final double unitPrice;
   final double taxAmount;
@@ -31,7 +32,7 @@ class SalesOrderItemModel {
   factory SalesOrderItemModel.fromEntity(SalesOrderItem item) {
     return SalesOrderItemModel(
       id: item.id,
-      product: ProductModel.fromEntity(item.product),
+      product: InventoryMapper.itemToModel(item.product),
       quantity: item.quantity,
       unitPrice: item.unitPrice,
       taxAmount: item.taxAmount,
@@ -42,7 +43,7 @@ class SalesOrderItemModel {
   SalesOrderItem toEntity() {
     return SalesOrderItem(
       id: id,
-      product: product.toEntity(),
+      product: InventoryMapper.itemToEntity(product),
       quantity: quantity,
       unitPrice: unitPrice,
       taxAmount: taxAmount,

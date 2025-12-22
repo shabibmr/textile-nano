@@ -315,7 +315,7 @@ class _AddProductDialogState extends State<_AddProductDialog> {
             onChanged: (v) {
               setState(() {
                 _selectedProduct = v;
-                if (v != null) _priceController.text = v.salesPrice.toString();
+                if (v != null) _priceController.text = (v.defaultPrice ?? 0.0).toString();
               });
             },
           ),
@@ -345,7 +345,7 @@ class _AddProductDialogState extends State<_AddProductDialog> {
                 _selectedProduct!,
                 double.tryParse(_qtyController.text) ?? 1.0,
                 double.tryParse(_priceController.text) ??
-                    _selectedProduct!.salesPrice,
+                    (_selectedProduct!.defaultPrice ?? 0.0),
               );
               Navigator.pop(context);
             }

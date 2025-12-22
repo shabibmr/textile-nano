@@ -10,7 +10,7 @@ PurchaseOrderItemModel _$PurchaseOrderItemModelFromJson(
   Map<String, dynamic> json,
 ) => PurchaseOrderItemModel(
   id: json['id'] as String,
-  product: ProductModel.fromJson(json['product'] as Map<String, dynamic>),
+  product: Item.fromJson(json['product'] as Map<String, dynamic>),
   quantity: (json['quantity'] as num).toDouble(),
   unitCost: (json['unitCost'] as num).toDouble(),
   taxAmount: (json['taxAmount'] as num?)?.toDouble() ?? 0.0,

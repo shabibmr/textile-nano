@@ -4,8 +4,13 @@ import 'package:intl/intl.dart';
 import '../../../../core/widgets/popup_editor.dart';
 import '../../../inventory/presentation/bloc/inventory_bloc.dart';
 import '../../../inventory/domain/repositories/inventory_repository.dart';
-import '../../../inventory/domain/usecases/product_usecases.dart';
+import '../../../inventory/domain/usecases/item_usecases.dart';
 import '../../../inventory/domain/usecases/uom_usecases.dart';
+import '../../../inventory/domain/usecases/brand_usecases.dart';
+import '../../../inventory/domain/usecases/category_usecases.dart';
+import '../../../inventory/domain/usecases/group_usecases.dart';
+import '../../../inventory/domain/usecases/tax_usecases.dart';
+import '../../../inventory/domain/usecases/godown_usecases.dart';
 import '../../../contacts/presentation/bloc/contact_bloc.dart';
 import '../../../contacts/domain/repositories/contact_repository.dart';
 import '../../../contacts/domain/usecases/contact_usecases.dart';
@@ -135,11 +140,16 @@ class PurchasesPage extends StatelessWidget {
             create: (context) {
               final inventoryRepo = context.read<InventoryRepository>();
               return InventoryBloc(
-                getProducts: GetProducts(inventoryRepo),
+                getItems: GetItems(inventoryRepo),
                 getUoms: GetUoms(inventoryRepo),
-                createProduct: CreateProduct(inventoryRepo),
-                updateProduct: UpdateProduct(inventoryRepo),
-                deleteProduct: DeleteProduct(inventoryRepo),
+                getBrands: GetBrands(inventoryRepo),
+                getItemCategories: GetItemCategories(inventoryRepo),
+                getInventoryGroups: GetInventoryGroups(inventoryRepo),
+                getTaxMasters: GetTaxMasters(inventoryRepo),
+                getGodowns: GetGodowns(inventoryRepo),
+                createItem: CreateItem(inventoryRepo),
+                updateItem: UpdateItem(inventoryRepo),
+                deleteItem: DeleteItem(inventoryRepo),
                 createUom: CreateUom(inventoryRepo),
                 updateUom: UpdateUom(inventoryRepo),
                 deleteUom: DeleteUom(inventoryRepo),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/product.dart';
+import '../../domain/entities/item.dart';
 
 class ProductListItem extends StatelessWidget {
-  final Product product;
+  final Item product;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -16,6 +16,12 @@ class ProductListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    // Dynamic type string based on flags
+    final typeStr = [
+      if (product.isSalesItem) 'Sales',
+      if (product.isPurchaseItem) 'Purchase',
+    ].join(' / ');
 
     return Card(
       elevation: 0,
@@ -51,7 +57,7 @@ class ProductListItem extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${product.type.displayName} • SKU: ${product.sku}',
+                    '$typeStr • SKU: ${product.skuCode ?? "N/A"}',
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
@@ -61,14 +67,14 @@ class ProductListItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '\$${product.salesPrice.toStringAsFixed(2)}',
+                  '\$${(product.defaultPrice ?? 0.0).toStringAsFixed(2)}',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: theme.colorScheme.primary,
                   ),
                 ),
                 Text(
-                  'Stock: ${product.currentStock} ${product.uom.symbol}',
+                  product.defaultUom?.symbol ?? '',
                   style: theme.textTheme.bodySmall,
                 ),
               ],

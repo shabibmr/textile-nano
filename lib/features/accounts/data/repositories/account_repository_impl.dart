@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/models/accounting/ledger.dart' as core;
 import '../../domain/entities/account.dart';
 import '../../domain/repositories/account_repository.dart';
 import '../datasources/account_remote_data_source.dart';
-import '../models/account_model.dart';
 
 class AccountRepositoryImpl implements AccountRepository {
   final AccountRemoteDataSource remoteDataSource;
@@ -39,7 +39,8 @@ class AccountRepositoryImpl implements AccountRepository {
   @override
   Future<Either<Failure, Account>> createAccount(Account account) async {
     try {
-      final model = AccountModel.fromEntity(account);
+      // Note: Using Ledger from core models - may need entity conversion
+      final model = core.Ledger(ledgerName: account.name); // TODO: Complete mapping
       final resultModel = await remoteDataSource.createAccount(model);
       return Right(resultModel.toEntity());
     } on ServerException catch (e) {

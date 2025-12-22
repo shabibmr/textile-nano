@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/popup_editor.dart';
-import '../../domain/entities/product.dart';
+import '../../domain/entities/item.dart';
 import '../../domain/entities/uom.dart';
 import '../../domain/repositories/inventory_repository.dart';
-import '../../domain/usecases/product_usecases.dart';
+import '../../domain/usecases/brand_usecases.dart';
+import '../../domain/usecases/category_usecases.dart';
+import '../../domain/usecases/group_usecases.dart';
+import '../../domain/usecases/tax_usecases.dart';
+import '../../domain/usecases/godown_usecases.dart';
+import '../../domain/usecases/item_usecases.dart';
 import '../../domain/usecases/uom_usecases.dart';
 import '../bloc/inventory_bloc.dart';
 import '../widgets/product_list_item.dart';
@@ -23,11 +28,16 @@ class InventoryPage extends StatelessWidget {
       create: (context) {
         final repo = context.read<InventoryRepository>();
         return InventoryBloc(
-          getProducts: GetProducts(repo),
+          getItems: GetItems(repo),
           getUoms: GetUoms(repo),
-          createProduct: CreateProduct(repo),
-          updateProduct: UpdateProduct(repo),
-          deleteProduct: DeleteProduct(repo),
+          getBrands: GetBrands(repo),
+          getItemCategories: GetItemCategories(repo),
+          getInventoryGroups: GetInventoryGroups(repo),
+          getTaxMasters: GetTaxMasters(repo),
+          getGodowns: GetGodowns(repo),
+          createItem: CreateItem(repo),
+          updateItem: UpdateItem(repo),
+          deleteItem: DeleteItem(repo),
           createUom: CreateUom(repo),
           updateUom: UpdateUom(repo),
           deleteUom: DeleteUom(repo),
@@ -84,7 +94,14 @@ class InventoryPage extends StatelessWidget {
           title: 'Add Product',
           child: BlocProvider.value(
             value: context.read<InventoryBloc>(),
-            child: AddEditProductPage(uoms: state.uoms),
+            child: AddEditProductPage(
+              uoms: state.uoms,
+              brands: state.brands,
+              categories: state.categories,
+              groups: state.groups,
+              taxes: state.taxes,
+              godowns: state.godowns,
+            ),
           ),
         );
       } else {
@@ -152,6 +169,11 @@ class ProductListView extends StatelessWidget {
                       child: AddEditProductPage(
                         product: product,
                         uoms: state.uoms,
+                        brands: state.brands,
+                        categories: state.categories,
+                        groups: state.groups,
+                        taxes: state.taxes,
+                        godowns: state.godowns,
                       ),
                     ),
                   );
@@ -179,7 +201,7 @@ class ProductListView extends StatelessWidget {
           ),
           TextButton(
             onPressed: () {
-              context.read<InventoryBloc>().add(DeleteProductEvent(product.id));
+              context.read<InventoryBloc>().add(DeleteProductEvent(product.id.toString()));
               Navigator.pop(diagContext);
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
