@@ -13,9 +13,12 @@ import '../../domain/usecases/item_usecases.dart';
 import '../../domain/usecases/uom_usecases.dart';
 import '../bloc/inventory_bloc.dart';
 import '../widgets/product_list_item.dart';
+import '../widgets/product_grid_item.dart';
 import 'add_edit_product_page.dart';
 import 'uom_editor_dialog.dart';
 import 'uom_view_dialog.dart';
+import '../../domain/entities/inventory_group.dart';
+import 'inventory_group_editor.dart';
 
 /// Inventory tab content for the home shell
 /// Displays products and UOMs in tabs
@@ -41,10 +44,13 @@ class InventoryPage extends StatelessWidget {
           createUom: CreateUom(repo),
           updateUom: UpdateUom(repo),
           deleteUom: DeleteUom(repo),
+          createInventoryGroup: CreateInventoryGroup(repo),
+          updateInventoryGroup: UpdateInventoryGroup(repo),
+          deleteInventoryGroup: DeleteInventoryGroup(repo),
         )..add(const LoadInventoryEvent());
       },
       child: DefaultTabController(
-        length: 2,
+        length: 3,
         child: Column(
           children: [
             // Tab bar for Products and UOM
@@ -53,6 +59,7 @@ class InventoryPage extends StatelessWidget {
               child: TabBar(
                 tabs: const [
                   Tab(text: 'Products', icon: Icon(Icons.inventory_2)),
+                  Tab(text: 'Groups', icon: Icon(Icons.category)),
                   Tab(text: 'Units (UOM)', icon: Icon(Icons.square_foot)),
                 ],
               ),
@@ -60,7 +67,11 @@ class InventoryPage extends StatelessWidget {
             // Tab views
             Expanded(
               child: TabBarView(
-                children: const [ProductListView(), UomListView()],
+                children: const [
+                  ProductListView(),
+                  InventoryGroupListView(),
+                  UomListView(),
+                ],
               ),
             ),
             // Floating action button for adding items
@@ -89,12 +100,15 @@ class InventoryPage extends StatelessWidget {
       // Add product
       final state = context.read<InventoryBloc>().state;
       if (state is InventoryLoaded) {
+        final productKey = GlobalKey<AddEditProductPageState>();
         PopupEditor.show(
           context: context,
           title: 'Add Product',
+          onSave: () => productKey.currentState?.save(),
           child: BlocProvider.value(
             value: context.read<InventoryBloc>(),
             child: AddEditProductPage(
+              key: productKey,
               uoms: state.uoms,
               brands: state.brands,
               categories: state.categories,
@@ -109,22 +123,95 @@ class InventoryPage extends StatelessWidget {
           const SnackBar(content: Text('Please wait for inventory to load')),
         );
       }
+    } else if (tabIndex == 1) {
+      // Add Inventory Group
+      final state = context.read<InventoryBloc>().state;
+      if (state is InventoryLoaded) {
+        final groupKey = GlobalKey<InventoryGroupEditorState>();
+        PopupEditor.show(
+          context: context,
+          title: 'Add Group',
+          onSave: () => groupKey.currentState?.save(),
+          child: BlocProvider.value(
+            value: context.read<InventoryBloc>(),
+            child: InventoryGroupEditor(
+              key: groupKey,
+              allGroups: state.groups,
+            ),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please wait for inventory to load')),
+        );
+      }
+    } else if (tabIndex == 1) {
+      // Add Inventory Group
+      final state = context.read<InventoryBloc>().state;
+      if (state is InventoryLoaded) {
+        final groupKey = GlobalKey<InventoryGroupEditorState>();
+        PopupEditor.show(
+          context: context,
+          title: 'Add Group',
+          onSave: () => groupKey.currentState?.save(),
+          child: BlocProvider.value(
+            value: context.read<InventoryBloc>(),
+            child: InventoryGroupEditor(
+              key: groupKey,
+              allGroups: state.groups,
+            ),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please wait for inventory to load')),
+        );
+      }
     } else {
       // Add UOM
+      final uomKey = GlobalKey<UomEditorDialogState>();
       PopupEditor.show(
         context: context,
         title: 'Add UOM',
+        onSave: () => uomKey.currentState?.save(),
         child: BlocProvider.value(
           value: context.read<InventoryBloc>(),
-          child: const UomEditorDialog(),
+          child: UomEditorDialog(key: uomKey),
         ),
       );
     }
   }
 }
 
-class ProductListView extends StatelessWidget {
+class ProductListView extends StatefulWidget {
   const ProductListView({super.key});
+
+  @override
+  State<ProductListView> createState() => _ProductListViewState();
+}
+
+class _ProductListViewState extends State<ProductListView> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  String? _selectedCategory;
+  String? _selectedBrand;
+  bool _isGridView = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() {
+        _searchQuery = _searchController.text.toLowerCase();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +224,7 @@ class ProductListView extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(state.message),
+                Text(state.message, style: const TextStyle(color: Colors.red)),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () => context.read<InventoryBloc>().add(
@@ -149,41 +236,276 @@ class ProductListView extends StatelessWidget {
             ),
           );
         } else if (state is InventoryLoaded) {
-          if (state.products.isEmpty) {
-            return const Center(child: Text('No products found. Add one!'));
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: state.products.length,
-            separatorBuilder: (context, index) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final product = state.products[index];
-              return ProductListItem(
-                product: product,
-                onEdit: () {
-                  PopupEditor.show(
-                    context: context,
-                    title: 'Edit Product',
-                    child: BlocProvider.value(
-                      value: context.read<InventoryBloc>(),
-                      child: AddEditProductPage(
-                        product: product,
-                        uoms: state.uoms,
-                        brands: state.brands,
-                        categories: state.categories,
-                        groups: state.groups,
-                        taxes: state.taxes,
-                        godowns: state.godowns,
-                      ),
-                    ),
-                  );
-                },
-                onDelete: () => _confirmDeleteProduct(context, product),
-              );
-            },
+          final filteredProducts = state.products.where((product) {
+            final matchesSearch = product.name.toLowerCase().contains(_searchQuery) ||
+                (product.skuCode?.toLowerCase().contains(_searchQuery) ?? false);
+            final matchesCategory = _selectedCategory == null || product.category?.id.toString() == _selectedCategory;
+            final matchesBrand = _selectedBrand == null || product.brand?.id.toString() == _selectedBrand;
+            return matchesSearch && matchesCategory && matchesBrand;
+          }).toList();
+
+          return Column(
+            children: [
+              _buildFilterBar(context, state),
+              Expanded(
+                child: filteredProducts.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.search_off, size: 64, color: Colors.grey[400]),
+                            const SizedBox(height: 16),
+                            Text(
+                              _searchQuery.isEmpty && _selectedCategory == null && _selectedBrand == null
+                                  ? 'No products found. Add one!'
+                                  : 'No products match your filters.',
+                              style: TextStyle(color: Colors.grey[600]),
+                            ),
+                          ],
+                        ),
+                      )
+                    : _isGridView
+                        ? _buildGridView(filteredProducts, state)
+                        : _buildListView(filteredProducts, state),
+              ),
+            ],
           );
         }
         return const SizedBox.shrink();
+      },
+    );
+  }
+
+  Widget _buildFilterBar(BuildContext context, InventoryLoaded state) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border(bottom: BorderSide(color: theme.dividerColor.withAlpha(51))),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: 'Search products...',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _searchQuery.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                          )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              IconButton.filledTonal(
+                onPressed: () {
+                  setState(() => _isGridView = !_isGridView);
+                },
+                icon: Icon(_isGridView ? Icons.view_list : Icons.grid_view),
+                tooltip: _isGridView ? 'Switch to List' : 'Switch to Grid',
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _buildFilterChip(
+                  label: 'Category',
+                  selected: _selectedCategory != null,
+                  onDeleted: _selectedCategory != null
+                      ? () => setState(() => _selectedCategory = null)
+                      : null,
+                  onTap: () => _showFilterPicker(
+                    'Category',
+                    state.categories.map((c) => MapEntry(c.id.toString(), c.name ?? '')).toList(),
+                    _selectedCategory,
+                    (val) => setState(() => _selectedCategory = val),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _buildFilterChip(
+                  label: 'Brand',
+                  selected: _selectedBrand != null,
+                  onDeleted: _selectedBrand != null
+                      ? () => setState(() => _selectedBrand = null)
+                      : null,
+                  onTap: () => _showFilterPicker(
+                    'Brand',
+                    state.brands.map((b) => MapEntry(b.id.toString(), b.name ?? '')).toList(),
+                    _selectedBrand,
+                    (val) => setState(() => _selectedBrand = val),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChip({
+    required String label,
+    required bool selected,
+    VoidCallback? onDeleted,
+    required VoidCallback onTap,
+  }) {
+    return FilterChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      onDeleted: onDeleted,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    );
+  }
+
+  void _showFilterPicker(
+    String title,
+    List<MapEntry<String, String>> options,
+    String? currentVal,
+    Function(String?) onSelected,
+  ) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(title, style: Theme.of(context).textTheme.titleLarge),
+                    TextButton(
+                      onPressed: () {
+                        onSelected(null);
+                        Navigator.pop(context);
+                      },
+                      child: const Text('Clear'),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: options.length,
+                  itemBuilder: (context, index) {
+                    final item = options[index];
+                    return ListTile(
+                      title: Text(item.value),
+                      trailing: currentVal == item.key ? const Icon(Icons.check, color: Colors.blue) : null,
+                      onTap: () {
+                        onSelected(item.key);
+                        Navigator.pop(context);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildListView(List<Product> products, InventoryLoaded state) {
+    return ListView.separated(
+      padding: const EdgeInsets.all(16),
+      itemCount: products.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final product = products[index];
+        final productKey = GlobalKey<AddEditProductPageState>();
+        return ProductListItem(
+          product: product,
+          onEdit: () {
+            PopupEditor.show(
+              context: context,
+              title: 'Edit Product',
+              onSave: () => productKey.currentState?.save(),
+              child: BlocProvider.value(
+                value: context.read<InventoryBloc>(),
+                child: AddEditProductPage(
+                  key: productKey,
+                  product: product,
+                  uoms: state.uoms,
+                  brands: state.brands,
+                  categories: state.categories,
+                  groups: state.groups,
+                  taxes: state.taxes,
+                  godowns: state.godowns,
+                ),
+              ),
+            );
+          },
+          onDelete: () => _confirmDeleteProduct(context, product),
+        );
+      },
+    );
+  }
+
+  Widget _buildGridView(List<Product> products, InventoryLoaded state) {
+    return GridView.builder(
+      padding: const EdgeInsets.all(16),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 220,
+        childAspectRatio: 0.75,
+        mainAxisSpacing: 16,
+        crossAxisSpacing: 16,
+      ),
+      itemCount: products.length,
+      itemBuilder: (context, index) {
+        final product = products[index];
+        final productKey = GlobalKey<AddEditProductPageState>();
+        return ProductGridItem(
+          product: product,
+          onEdit: () {
+            PopupEditor.show(
+              context: context,
+              title: 'Edit Product',
+              onSave: () => productKey.currentState?.save(),
+              child: BlocProvider.value(
+                value: context.read<InventoryBloc>(),
+                child: AddEditProductPage(
+                  key: productKey,
+                  product: product,
+                  uoms: state.uoms,
+                  brands: state.brands,
+                  categories: state.categories,
+                  groups: state.groups,
+                  taxes: state.taxes,
+                  godowns: state.godowns,
+                ),
+              ),
+            );
+          },
+          onDelete: () => _confirmDeleteProduct(context, product),
+        );
       },
     );
   }
@@ -307,107 +629,152 @@ class _UomListViewState extends State<UomListView> {
   void _showUomView(BuildContext context, Uom uom) {
     PopupEditor.show(
       context: context,
-      title:
-          'UOM Details', // This might be overridden by the ViewDialog's title logic if it was a page, but here we pass child
-      // Actually UomViewDialog uses PopupEditor internally?
-      // Wait, UomViewDialog returns a PopupEditor widget.
-      // PopupEditor.show wraps the child in a Dialog/Route.
-      // IF UomViewDialog ALREADY returns a PopupEditor, we shouldn't wrap it in another PopupEditor usually?
-      // Check UomViewDialog implementation...
-      // It returns PopupEditor(...) text.
-      // PopupEditor is a Widget (Scaffold).
-      // PopupEditor.show wraps a child in a Dialog(child: child).
-      // If Child is PopupEditor, then we have Dialog(child: PopupEditor). That works.
-      // BUT PopupEditor.show ALSO sets title and actions if passed...
-      // Wait, let's look at PopupEditor.show signature.
-      // It takes `child`.
-      // The `UomViewDialog` I wrote invokes `PopupEditor` in its build.
-      // So if I do PopupEditor.show(child: UomViewDialog), I might get double headers if I am not careful?
-      // PopupEditor.show() creates a layout.
-      // Actually, typically `PopupEditor.show` takes the *content* Widget, not a Widget that is already a `PopupEditor`.
-      // `UomEditorDialog` returns `PopupEditor`.
-      // `AddEditProductPage` returns `PopupEditor`.
-      // `InventoryPage` calls `PopupEditor.show(child: AddEditProductPage)`.
-      // So `AddEditProductPage` probably SHOULD NOT return `PopupEditor` if `PopupEditor.show` also adds UI?
-      // Let's re-read `popup_editor.dart`.
-      // `PopupEditor.show` => uses logic to pick `showDialog` or `Navigator.push`.
-      // If mobile: `MaterialPageRoute(builder: (context) => PopupEditor(...))` // It wraps child in PopupEditor!
-      // If desktop: `showDialog(builder: (context) => Dialog(child: PopupEditor(...)))`.
-      // NO. `PopupEditor.show` creates a `PopupEditor` widget instance.
-      // `PopupEditor.show` implementation:
-      // `builder: (context) => PopupEditor(title: title, child: child, ...)`
-      // So the `child` passed to `PopupEditor.show` should be the *content* of the form, NOT a `PopupEditor` widget itself.
-      //
-      // BUT `UomEditorDialog` and `UomViewDialog` I just wrote RETURN `PopupEditor` from their `build` method.
-      // If I pass `UomEditorDialog` as `child` to `PopupEditor.show`, I will have `PopupEditor(child: PopupEditor(...))`. Nested headers!
-      //
-      // CORRECTION NEEDED:
-      // 1. `UomEditorDialog` should just return the Form content. `PopupEditor.show` handles the scaffold/shell.
-      // OR
-      // 2. `InventoryPage` shouldn't use `PopupEditor.show` if the child is already a full page/dialog wrapper.
-      //
-      // Existing `AddEditProductPage` (I didn't check its content fully, but usually "Pages" are full widgets).
-      // Let's check `AddEditProductPage` if I can? Not right now.
-      // Let's check `popup_editor.dart` again.
-      // `PopupEditor` is a `StatelessWidget`.
-      // `PopupEditor.show` returns `Future`.
-      // It builds `PopupEditor(...)`.
-      //
-      // IF `UomEditorDialog` returns `PopupEditor`, then `PopupEditor.show` wrapping it is BAD.
-      //
-      // OPTION A: `UomEditorDialog` returns just the content. `PopupEditor.show` is called with title etc.
-      // OPTION B: `UomEditorDialog` manages its own `show` method or we just using `showDialog`.
-      //
-      // In `InventoryPage`, `_onAdd` calls `PopupEditor.show(..., child: AddEditProductPage...)`.
-      // This implies `AddEditProductPage` is likely just the content form.
-      //
-      // BUT, in my `UomEditorDialog` and `UomViewDialog`, I explicitly used `PopupEditor` in `build`.
-      // I should FIX `UomEditorDialog` and `UomViewDialog` to NOT return `PopupEditor` if I plan to use `PopupEditor.show`.
-      // OR, I verify if `InventoryPage` calling `PopupEditor.show` is the pattern I should follow.
-      //
-      // Let's look at `AddEditUomDialog` (the old one) that I am replacing.
-      // It returned `AlertDialog`. And `InventoryPage` called `showDialog(child: AddEditUomDialog)`.
-      // It DID NOT use `PopupEditor.show`.
-      //
-      // `InventoryPage` uses `PopupEditor.show` for PRODUCTS: `PopupEditor.show(..., child: AddEditProductPage)`.
-      //
-      // So if I want to use `PopupEditor.show` pattern for UOMs too:
-      // My `UomEditorDialog` should just be the form fields. Not the `PopupEditor` widget.
-      // My `UomViewDialog` should just be the details column.
-      //
-      // I WILL REWRITE `UomEditorDialog` and `UomViewDialog` to just be the content widgets.
-      // AND I will use `PopupEditor.show` in `InventoryPage` (and inside the dialogs for navigation if needed).
-      //
-      // Wait, `UomViewDialog` actions (Edit/Delete) need to be somewhere.
-      // If `PopupEditor.show` allows passing `actions` arg? Yes.
-      // So `UomViewDialog` widget can build the content.
-      // The `actions` (Edit/Delete) can be passed to `PopupEditor.show`'s `actions` parameter?
-      // `actions` in `PopupEditor` are for AppBar actions usually? No, `_buildActionBar`.
-      // `PopupEditor` has `onSave`, `onCancel`.
-      // For View, we might want custom buttons. `PopupEditor` supports `actions` (AppBar) or `_buildActionBar` (bottom).
-      // `_buildActionBar` only shows if `onSave` or `onCancel` is set.
-      //
-      // If I want "Edit" and "Delete" buttons at bottom right:
-      // I can pass them as part of the `child` content of `UomViewDialog`.
-      // And `PopupEditor.show` provides the title and close button (AppBar).
-      //
-      // So:
-      // 1. Rewrite `UomEditorDialog` to strictly be the Form (Column). Remove `PopupEditor` wrapper.
-      // 2. Rewrite `UomViewDialog` to strictly be the View (Column). Remove `PopupEditor` wrapper.
-      // 3. In `InventoryPage`, call `PopupEditor.show(child: UomViewDialog(...))`.
-      //
-      // NOTE: `UomViewDialog` handles its own "Edit" button click. It needs `context` to close/open new dialog.
-      //
-      // Let's fix the files I just wrote first? Or just fix them in the next step?
-      // I will fix `InventoryPage` now assuming `UomViewDialog` is just content.
-      // I need to update `UomViewDialog` and `UomEditorDialog` too.
-      //
-      // I'll do `InventoryPage` assuming `UomViewDialog` is just the widget.
-      // And then I'll use `multi_replace` or `write_to_file` to fix the dialogs.
-      //
+      title: 'UOM Details',
       child: BlocProvider.value(
         value: context.read<InventoryBloc>(),
         child: UomViewDialog(uom: uom),
+      ),
+    );
+  }
+}
+
+class InventoryGroupListView extends StatefulWidget {
+  const InventoryGroupListView({super.key});
+
+  @override
+  State<InventoryGroupListView> createState() => _InventoryGroupListViewState();
+}
+
+class _InventoryGroupListViewState extends State<InventoryGroupListView> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() {
+        _searchQuery = _searchController.text.toLowerCase();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: TextField(
+            controller: _searchController,
+            decoration: const InputDecoration(
+              hintText: 'Search Groups...',
+              prefixIcon: Icon(Icons.search),
+              border: OutlineInputBorder(),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: BlocBuilder<InventoryBloc, InventoryState>(
+            builder: (context, state) {
+              if (state is InventoryLoading) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (state is InventoryLoaded) {
+                final filteredGroups = state.groups.where((group) {
+                  return group.name?.toLowerCase().contains(_searchQuery) ?? false;
+                }).toList();
+
+                if (filteredGroups.isEmpty) {
+                  return const Center(
+                    child: Text('No Inventory Groups found.'),
+                  );
+                }
+                return ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: filteredGroups.length,
+                  itemBuilder: (context, index) {
+                    final group = filteredGroups[index];
+                    return Card(
+                      child: ListTile(
+                        leading: const CircleAvatar(
+                          child: Icon(Icons.category),
+                        ),
+                        title: Text(group.name ?? 'Unnamed'),
+                        subtitle: group.parent != null
+                            ? Text('Parent: ${group.parent!.name}')
+                            : null,
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.edit, color: Colors.blue),
+                              onPressed: () => _editGroup(context, group, state.groups),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.delete, color: Colors.red),
+                              onPressed: () => _confirmDeleteGroup(context, group),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _editGroup(BuildContext context, InventoryGroup group, List<InventoryGroup> allGroups) {
+    final groupKey = GlobalKey<InventoryGroupEditorState>();
+    PopupEditor.show(
+      context: context,
+      title: 'Edit Group',
+      onSave: () => groupKey.currentState?.save(),
+      child: BlocProvider.value(
+        value: context.read<InventoryBloc>(),
+        child: InventoryGroupEditor(
+          key: groupKey,
+          group: group,
+          allGroups: allGroups,
+        ),
+      ),
+    );
+  }
+
+  void _confirmDeleteGroup(BuildContext context, InventoryGroup group) {
+    showDialog(
+      context: context,
+      builder: (diagContext) => AlertDialog(
+        title: const Text('Delete Group'),
+        content: Text('Are you sure you want to delete ${group.name}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(diagContext),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              context.read<InventoryBloc>().add(DeleteInventoryGroupEvent(group.id.toString()));
+              Navigator.pop(diagContext);
+            },
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
       ),
     );
   }

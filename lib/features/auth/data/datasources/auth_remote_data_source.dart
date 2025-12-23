@@ -1,118 +1,79 @@
 import 'package:dio/dio.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import '../../../../core/constants/constants.dart';
-import '../../../../core/errors/exceptions.dart';
+// import 'package:firebase_auth/firebase_auth.dart';
+// import 'package:google_sign_in/google_sign_in.dart';
+// import '../../../../core/constants/constants.dart';
+// import '../../../../core/errors/exceptions.dart';
 import '../models/user_model.dart';
 
 class AuthRemoteDataSource {
   final Dio _dio;
-  final GoogleSignIn _googleSignIn;
-  final FirebaseAuth _firebaseAuth;
+  // final GoogleSignIn _googleSignIn;
+  // final FirebaseAuth _firebaseAuth;
 
-  AuthRemoteDataSource(this._dio, this._googleSignIn, this._firebaseAuth);
+  AuthRemoteDataSource(this._dio, /* this._googleSignIn, this._firebaseAuth */);
 
   /// Sign in with email and password using REST API
-  /// TEMPORARY: Bypassing Firebase auth - accepting any credentials
+  /// TEMPORARY: Bypassing Firebase auth for rapid development
   Future<UserModel> signInWithEmailPassword({
     required String email,
     required String password,
   }) async {
-    // TEMPORARY BYPASS: Return mock user without API call
+    // Artificial delay to simulate network
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    // Return a mock user for any credentials during the bypass
     return UserModel(
-      id: 'mock-user-id',
+      id: 'user_1',
       email: email,
       displayName: 'Test User',
       role: 'admin',
-      tenants: [],
+      tenants: [
+        TenantModel(
+          id: 'tenant_1',
+          name: 'Mock Organization',
+        ),
+      ],
     );
-    
-    // ORIGINAL CODE - COMMENTED OUT FOR TEMPORARY BYPASS
-    // try {
-    //   final response = await _dio.post(
-    //     ApiConstants.loginEndpoint,
-    //     data: {'email': email, 'password': password},
-    //   );
-
-    //   if (response.statusCode == 200) {
-    //     return UserModel.fromJson(response.data);
-    //   } else {
-    //     throw AuthException('Invalid email or password');
-    //   }
-    // } catch (e) {
-    //   if (e is DioException) {
-    //     throw AuthException(
-    //       e.response?.data['message'] ?? 'Authentication failed',
-    //     );
-    //   }
-    //   throw AuthException('An error occurred during sign in');
-    // }
   }
 
-  /// Sign in with Google (Assuming backend supports it via token exchange)
+  /// Sign in with Google
+  /// TEMPORARY: Bypassing Google auth for rapid development
   Future<UserModel> signInWithGoogle() async {
-    try {
-      // Trigger the authentication flow
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+    // Artificial delay to simulate network
+    await Future.delayed(const Duration(milliseconds: 500));
 
-      if (googleUser == null) {
-        throw AuthException('Google sign in cancelled');
-      }
+    return UserModel(
+      id: 'user_1',
+      email: 'google-test@example.com',
+      displayName: 'Google Test User',
+      role: 'admin',
+      tenants: [
+        TenantModel(
+          id: 'tenant_1',
+          name: 'Mock Organization',
+        ),
+      ],
+    );
+  }
 
-      // Obtain the auth details from the request
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
+  /// Sign in with Apple
+  /// TEMPORARY: Bypassing Apple auth for rapid development
+  Future<UserModel> signInWithApple() async {
+    // Artificial delay to simulate network
+    await Future.delayed(const Duration(milliseconds: 500));
 
-      // Create a new credential
-      final AuthCredential credential = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
-      );
-
-      // Once signed in, return the UserCredential
-      final UserCredential userCredential = await _firebaseAuth
-          .signInWithCredential(credential);
-
-      // Get ID Token from Firebase
-      final String? idToken = await userCredential.user?.getIdToken();
-
-      if (idToken == null) {
-        throw AuthException('Failed to get ID token from Firebase');
-      }
-
-      // Send the token to your backend for exchange
-      try {
-        final response = await _dio.post(
-          ApiConstants.googleAuthEndpoint,
-          data: {'idToken': idToken},
-        );
-
-        if (response.statusCode == 200) {
-          return UserModel.fromJson(response.data);
-        }
-      } on DioException catch (e) {
-        // If backend is unavailable, fall back to Firebase user data
-        if (e.type == DioExceptionType.connectionError ||
-            e.type == DioExceptionType.connectionTimeout ||
-            e.response?.statusCode == 404) {
-          final firebaseUser = userCredential.user;
-          if (firebaseUser != null) {
-            return UserModel(
-              id: firebaseUser.uid,
-              email: firebaseUser.email ?? '',
-              displayName: firebaseUser.displayName,
-              role: 'billing', // Default role for Firebase-only auth
-              tenants: [], // No tenants without backend
-            );
-          }
-        }
-        throw AuthException('Failed to exchange Google token with backend');
-      }
-      throw AuthException('Failed to exchange Google token with backend');
-    } catch (e) {
-      if (e is AuthException) rethrow;
-      throw AuthException('Google sign in failed: ${e.toString()}');
-    }
+    return UserModel(
+      id: 'user_1',
+      email: 'apple-test@example.com',
+      displayName: 'Apple Test User',
+      role: 'admin',
+      tenants: [
+        TenantModel(
+          id: 'tenant_1',
+          name: 'Mock Organization',
+        ),
+      ],
+    );
   }
 
   /// Sign out

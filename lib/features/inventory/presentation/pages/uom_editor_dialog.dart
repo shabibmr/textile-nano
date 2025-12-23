@@ -9,10 +9,10 @@ class UomEditorDialog extends StatefulWidget {
   const UomEditorDialog({super.key, this.uom});
 
   @override
-  State<UomEditorDialog> createState() => _UomEditorDialogState();
+  State<UomEditorDialog> createState() => UomEditorDialogState();
 }
 
-class _UomEditorDialogState extends State<UomEditorDialog> {
+class UomEditorDialogState extends State<UomEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _symbolController;
@@ -53,7 +53,7 @@ class _UomEditorDialogState extends State<UomEditorDialog> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<int>(
-              value: _decimalPoints,
+              initialValue: _decimalPoints,
               decoration: const InputDecoration(
                 labelText: 'Decimal Points',
                 border: OutlineInputBorder(),
@@ -65,18 +65,14 @@ class _UomEditorDialogState extends State<UomEditorDialog> {
               onChanged: (v) => setState(() => _decimalPoints = v ?? 0),
             ),
             const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: _save,
-                child: Text(widget.uom == null ? 'Create UOM' : 'Update UOM'),
-              ),
-            ),
           ],
         ),
       ),
     );
+  }
+
+  void save() {
+    _save();
   }
 
   void _save() {

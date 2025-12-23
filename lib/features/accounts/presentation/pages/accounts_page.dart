@@ -74,12 +74,14 @@ class AccountsPage extends StatelessWidget {
     final tabIndex = DefaultTabController.of(context).index;
     final initialType = AccountType.values[tabIndex];
 
+    final accountKey = GlobalKey<AddEditAccountPageState>();
     PopupEditor.show(
       context: context,
       title: 'Add Account',
+      onSave: () => accountKey.currentState?.save(),
       child: BlocProvider.value(
         value: context.read<AccountBloc>(),
-        child: AddEditAccountPage(initialType: initialType),
+        child: AddEditAccountPage(key: accountKey, initialType: initialType),
       ),
     );
   }
@@ -113,12 +115,14 @@ class AccountListView extends StatelessWidget {
               return AccountListItem(
                 account: account,
                 onEdit: () {
+                  final accountKey = GlobalKey<AddEditAccountPageState>();
                   PopupEditor.show(
                     context: context,
                     title: 'Edit Account',
+                    onSave: () => accountKey.currentState?.save(),
                     child: BlocProvider.value(
                       value: context.read<AccountBloc>(),
-                      child: AddEditAccountPage(account: account),
+                      child: AddEditAccountPage(key: accountKey, account: account),
                     ),
                   );
                 },

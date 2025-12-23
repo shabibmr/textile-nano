@@ -115,9 +115,11 @@ class SalesPage extends StatelessWidget {
   }
 
   void _showCreateOrderDialog(BuildContext context) {
+    final orderKey = GlobalKey<CreateSalesOrderPageState>();
     PopupEditor.show(
       context: context,
       title: 'Create Sales Order',
+      onSave: () => orderKey.currentState?.save(),
       child: MultiBlocProvider(
         providers: [
           BlocProvider.value(value: context.read<SalesBloc>()),
@@ -149,11 +151,14 @@ class SalesPage extends StatelessWidget {
                 createUom: CreateUom(inventoryRepo),
                 updateUom: UpdateUom(inventoryRepo),
                 deleteUom: DeleteUom(inventoryRepo),
+                createInventoryGroup: CreateInventoryGroup(inventoryRepo),
+                updateInventoryGroup: UpdateInventoryGroup(inventoryRepo),
+                deleteInventoryGroup: DeleteInventoryGroup(inventoryRepo),
               )..add(const LoadInventoryEvent());
             },
           ),
         ],
-        child: const CreateSalesOrderPage(),
+        child: CreateSalesOrderPage(key: orderKey),
       ),
     );
   }
@@ -228,7 +233,6 @@ class SalesOrderListItem extends StatelessWidget {
   }
 
   Widget _buildStatusBadge(BuildContext context, SalesOrderStatus status) {
-    final theme = Theme.of(context);
     Color color;
     switch (status) {
       case SalesOrderStatus.draft:

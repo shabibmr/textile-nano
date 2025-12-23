@@ -74,11 +74,17 @@ class PopupEditor extends StatelessWidget {
       );
     } else {
       // Modal dialog for desktop/tablet
+      final size = MediaQuery.of(context).size;
       return showDialog<T>(
         context: context,
         builder: (context) => Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 800, maxHeight: 600),
+            constraints: BoxConstraints(
+              maxWidth: size.width * 0.8,
+              maxHeight: size.height * 0.9,
+            ),
             child: PopupEditor(
               title: title,
               child: child,
@@ -109,18 +115,21 @@ class PopupEditor extends StatelessWidget {
         actions: actions,
       ),
       body: child,
-      bottomNavigationBar: _buildActionBar(context, theme),
+      floatingActionButton: onSave != null
+          ? FloatingActionButton.extended(
+              onPressed: canSave ? onSave : null,
+              icon: const Icon(Icons.save),
+              label: Text(saveButtonText ?? 'Save'),
+              backgroundColor: canSave ? null : theme.disabledColor,
+            )
+          : null,
+      bottomNavigationBar: onCancel != null ? _buildCancelBar(context, theme) : null,
     );
   }
 
-  Widget? _buildActionBar(BuildContext context, ThemeData theme) {
-    // Only show action bar if we have save or cancel callbacks
-    if (onSave == null && onCancel == null) {
-      return null;
-    }
-
+  Widget _buildCancelBar(BuildContext context, ThemeData theme) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         border: Border(
@@ -128,19 +137,12 @@ class PopupEditor extends StatelessWidget {
         ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          if (onCancel != null)
-            TextButton(
-              onPressed: onCancel,
-              child: Text(cancelButtonText ?? 'Cancel'),
-            ),
-          if (onCancel != null && onSave != null) const SizedBox(width: 12),
-          if (onSave != null)
-            FilledButton(
-              onPressed: canSave ? onSave : null,
-              child: Text(saveButtonText ?? 'Save'),
-            ),
+          TextButton(
+            onPressed: onCancel,
+            child: Text(cancelButtonText ?? 'Cancel'),
+          ),
         ],
       ),
     );

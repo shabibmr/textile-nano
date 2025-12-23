@@ -10,7 +10,7 @@ import '../../../features/auth/domain/repositories/auth_repository.dart';
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final router = GoRouter(
-  initialLocation: '/dashboard',
+  initialLocation: '/login',
   navigatorKey: rootNavigatorKey,
   debugLogDiagnostics: true,
   routes: [
@@ -28,7 +28,18 @@ final router = GoRouter(
     ),
   ],
   redirect: (context, state) async {
-    // Temporary Bypass: Skip all redirects
+    final authRepository = context.read<AuthRepository>();
+    final isAuthenticated = await authRepository.isAuthenticated();
+    final isLoggingIn = state.matchedLocation == '/login';
+
+    if (!isAuthenticated && !isLoggingIn) {
+      return '/login';
+    }
+
+    if (isAuthenticated && isLoggingIn) {
+      return '/dashboard';
+    }
+
     return null;
   },
 );

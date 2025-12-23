@@ -11,6 +11,13 @@ import '../../features/accounts/domain/repositories/account_repository.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/domain/usecases/get_current_user.dart';
+import '../../features/auth/domain/usecases/select_tenant.dart';
+import '../../features/auth/domain/usecases/sign_in_with_apple.dart';
+import '../../features/auth/domain/usecases/sign_in_with_email_password.dart';
+import '../../features/auth/domain/usecases/sign_in_with_google.dart';
+import '../../features/auth/domain/usecases/sign_out.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/contacts/data/repositories/mock_contacts_repository.dart';
 import '../../features/contacts/domain/repositories/contact_repository.dart';
 import '../../features/inventory/data/repositories/mock_inventory_repository.dart';
@@ -46,8 +53,8 @@ class AppProviders extends StatelessWidget {
 
     final authRemoteDataSource = AuthRemoteDataSource(
       dio,
-      googleSignIn,
-      firebaseAuth,
+      // googleSignIn,
+      // firebaseAuth,
     );
 
     final authRepository = AuthRepositoryImpl(
@@ -83,7 +90,17 @@ class AppProviders extends StatelessWidget {
         RepositoryProvider<AccountRepository>.value(value: accountRepository),
         RepositoryProvider<PurchaseRepository>.value(value: purchaseRepository),
       ],
-      child: child,
+      child: BlocProvider(
+        create: (context) => AuthBloc(
+          signInWithEmailPassword: SignInWithEmailPassword(authRepository),
+          signInWithGoogle: SignInWithGoogle(authRepository),
+          signInWithApple: SignInWithApple(authRepository),
+          signOut: SignOut(authRepository),
+          selectTenant: SelectTenant(authRepository),
+          getCurrentUser: GetCurrentUser(authRepository),
+        )..add(const AuthCheckRequested()),
+        child: child,
+      ),
     );
   }
 }

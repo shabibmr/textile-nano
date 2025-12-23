@@ -8,6 +8,11 @@ abstract class AuthEvent extends Equatable {
   List<Object> get props => [];
 }
 
+/// Check current authentication status
+class AuthCheckRequested extends AuthEvent {
+  const AuthCheckRequested();
+}
+
 /// Sign in with email and password
 class SignInWithEmailPasswordEvent extends AuthEvent {
   final String email;

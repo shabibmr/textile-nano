@@ -77,12 +77,14 @@ class UomViewDialog extends StatelessWidget {
   void _onEdit(BuildContext context) {
     final bloc = context.read<InventoryBloc>();
     Navigator.pop(context); // Close View dialog
+    final uomKey = GlobalKey<UomEditorDialogState>();
     PopupEditor.show(
       context: context,
       title: 'Edit UOM',
+      onSave: () => uomKey.currentState?.save(),
       child: BlocProvider.value(
         value: bloc,
-        child: UomEditorDialog(uom: uom),
+        child: UomEditorDialog(key: uomKey, uom: uom),
       ),
     );
   }

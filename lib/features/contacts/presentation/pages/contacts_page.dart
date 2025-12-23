@@ -71,12 +71,14 @@ class ContactsPage extends StatelessWidget {
     if (tabIndex == 1) initialType = ContactType.supplier;
     if (tabIndex == 2) initialType = ContactType.lead;
 
+    final contactKey = GlobalKey<AddEditContactPageState>();
     PopupEditor.show(
       context: context,
       title: 'Add Contact',
+      onSave: () => contactKey.currentState?.save(),
       child: BlocProvider.value(
         value: context.read<ContactBloc>(),
-        child: AddEditContactPage(initialType: initialType),
+        child: AddEditContactPage(key: contactKey, initialType: initialType),
       ),
     );
   }
@@ -108,12 +110,14 @@ class ContactListView extends StatelessWidget {
               return ContactListItem(
                 contact: contact,
                 onEdit: () {
+                  final contactKey = GlobalKey<AddEditContactPageState>();
                   PopupEditor.show(
                     context: context,
                     title: 'Edit Contact',
+                    onSave: () => contactKey.currentState?.save(),
                     child: BlocProvider.value(
                       value: context.read<ContactBloc>(),
-                      child: AddEditContactPage(contact: contact),
+                      child: AddEditContactPage(key: contactKey, contact: contact),
                     ),
                   );
                 },

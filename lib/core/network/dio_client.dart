@@ -71,6 +71,31 @@ class DioClient {
               );
             }
 
+            // Mock Get Current User
+            if (options.path.contains('/auth/me')) {
+              return handler.resolve(
+                Response(
+                  requestOptions: options,
+                  data: {
+                    'id': 'user_1',
+                    'email': 'admin@algotailor.com',
+                    'displayName': 'Admin User',
+                    'role': 'admin',
+                    'tenants': [
+                      {
+                        'id': 'tenant_1',
+                        'name': 'Main Store',
+                        'logo': null,
+                        'isActive': true,
+                        'role': 'owner',
+                      },
+                    ],
+                  },
+                  statusCode: 200,
+                ),
+              );
+            }
+
             // Mock Get Contacts
             if (options.path.contains(ApiConstants.contactsEndpoint)) {
               return handler.resolve(
@@ -102,18 +127,18 @@ class DioClient {
                   requestOptions: options,
                   data: [
                     {
-                      'id': 'p1',
-                      'name': 'Cotton Fabric',
-                      'purchasePrice': 10.0,
-                      'salesPrice': 15.0,
-                      'sku': 'CF01',
+                      'item_id': 1,
+                      'item_name': 'Cotton Fabric',
+                      'std_cost': 10.0,
+                      'default_price': 15.0,
+                      'sku_code': 'CF01',
                     },
                     {
-                      'id': 'p2',
-                      'name': 'Silk Fabric',
-                      'purchasePrice': 50.0,
-                      'salesPrice': 80.0,
-                      'sku': 'SF01',
+                      'item_id': 2,
+                      'item_name': 'Silk Fabric',
+                      'std_cost': 50.0,
+                      'default_price': 80.0,
+                      'sku_code': 'SF01',
                     },
                   ],
                   statusCode: 200,

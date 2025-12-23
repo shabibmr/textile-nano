@@ -5,6 +5,7 @@ import '../../../../core/models/accounting/contact.dart' as core;
 import '../../domain/entities/contact.dart';
 import '../../domain/repositories/contact_repository.dart';
 import '../datasources/contact_remote_data_source.dart';
+import '../mappers/contact_mapper.dart';
 
 class ContactRepositoryImpl implements ContactRepository {
   final ContactRemoteDataSource remoteDataSource;
@@ -15,7 +16,7 @@ class ContactRepositoryImpl implements ContactRepository {
   Future<Either<Failure, List<Contact>>> getContacts() async {
     try {
       final models = await remoteDataSource.getContacts();
-      return Right(models.map((m) => m.toEntity()).toList());
+      return Right(models.map((m) => ContactMapper.fromCore(m)).toList());
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e) {
@@ -28,8 +29,8 @@ class ContactRepositoryImpl implements ContactRepository {
     // Basic implementation, could be optimized with a direct datasource call
     try {
       final contacts = await remoteDataSource.getContacts();
-      final contact = contacts.firstWhere((c) => c.id == id);
-      return Right(contact.toEntity());
+      final contact = contacts.firstWhere((c) => c.contactId?.toString() == id);
+      return Right(ContactMapper.fromCore(contact));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e) {
@@ -40,10 +41,9 @@ class ContactRepositoryImpl implements ContactRepository {
   @override
   Future<Either<Failure, Contact>> createContact(Contact contact) async {
     try {
-      // Note: Using Contact from core models - may need entity conversion
-      final model = core.Contact(contactName: contact.name); // TODO: Complete mapping
+      final model = ContactMapper.toCore(contact);
       final resultModel = await remoteDataSource.createContact(model);
-      return Right(resultModel.toEntity());
+      return Right(ContactMapper.fromCore(resultModel));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e) {
@@ -54,9 +54,9 @@ class ContactRepositoryImpl implements ContactRepository {
   @override
   Future<Either<Failure, Contact>> updateContact(Contact contact) async {
     try {
-      final model = ContactModel.fromEntity(contact);
+      final model = ContactMapper.toCore(contact);
       final resultModel = await remoteDataSource.updateContact(model);
-      return Right(resultModel.toEntity());
+      return Right(ContactMapper.fromCore(resultModel));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e) {

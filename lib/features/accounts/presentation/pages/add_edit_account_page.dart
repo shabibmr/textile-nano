@@ -11,10 +11,10 @@ class AddEditAccountPage extends StatefulWidget {
   const AddEditAccountPage({super.key, this.account, this.initialType});
 
   @override
-  State<AddEditAccountPage> createState() => _AddEditAccountPageState();
+  State<AddEditAccountPage> createState() => AddEditAccountPageState();
 }
 
-class _AddEditAccountPageState extends State<AddEditAccountPage> {
+class AddEditAccountPageState extends State<AddEditAccountPage> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _codeController;
@@ -33,68 +33,60 @@ class _AddEditAccountPageState extends State<AddEditAccountPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.account == null ? 'New Account' : 'Edit Account'),
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            DropdownButtonFormField<AccountType>(
-              initialValue: _selectedType,
-              decoration: const InputDecoration(
-                labelText: 'Type',
-                border: OutlineInputBorder(),
-              ),
-              items: AccountType.values
-                  .map(
-                    (t) =>
-                        DropdownMenuItem(value: t, child: Text(t.displayName)),
-                  )
-                  .toList(),
-              onChanged: (v) => setState(() => _selectedType = v!),
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          DropdownButtonFormField<AccountType>(
+            value: _selectedType, // Changed initialValue to value
+            decoration: const InputDecoration(
+              labelText: 'Type',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Account Name',
-                border: OutlineInputBorder(),
-              ),
-              validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+            items: AccountType.values
+                .map(
+                  (t) =>
+                      DropdownMenuItem(value: t, child: Text(t.displayName)),
+                )
+                .toList(),
+            onChanged: (v) => setState(() => _selectedType = v!),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _nameController,
+            decoration: const InputDecoration(
+              labelText: 'Account Name',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _codeController,
-              decoration: const InputDecoration(
-                labelText: 'Account Code',
-                border: OutlineInputBorder(),
-              ),
-              validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+            validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _codeController,
+            decoration: const InputDecoration(
+              labelText: 'Account Code',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _descController,
-              decoration: const InputDecoration(
-                labelText: 'Description',
-                border: OutlineInputBorder(),
-              ),
-              maxLines: 3,
+            validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _descController,
+            decoration: const InputDecoration(
+              labelText: 'Description',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: _save,
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size.fromHeight(50),
-              ),
-              child: const Text('Save Account'),
-            ),
-          ],
-        ),
+            maxLines: 3,
+          ),
+          const SizedBox(height: 32),
+        ],
       ),
     );
+  }
+
+  void save() {
+    _save();
   }
 
   void _save() {

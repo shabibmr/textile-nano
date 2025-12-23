@@ -13,10 +13,10 @@ class CreateSalesOrderPage extends StatefulWidget {
   const CreateSalesOrderPage({super.key});
 
   @override
-  State<CreateSalesOrderPage> createState() => _CreateSalesOrderPageState();
+  State<CreateSalesOrderPage> createState() => CreateSalesOrderPageState();
 }
 
-class _CreateSalesOrderPageState extends State<CreateSalesOrderPage> {
+class CreateSalesOrderPageState extends State<CreateSalesOrderPage> {
   final _formKey = GlobalKey<FormState>();
   final _orderNumberController = TextEditingController(
     text: 'SO-${DateFormat('yyyyMMdd-HHmm').format(DateTime.now())}',
@@ -37,82 +37,76 @@ class _CreateSalesOrderPageState extends State<CreateSalesOrderPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Create Sales Order')),
-      body: BlocListener<SalesBloc, SalesState>(
-        listener: (context, state) {
-          if (state is SalesOperationSuccess) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
-            Navigator.pop(context);
-          } else if (state is SalesError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: Colors.red,
+    return BlocListener<SalesBloc, SalesState>(
+      listener: (context, state) {
+        if (state is SalesOperationSuccess) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
+          Navigator.pop(context);
+        } else if (state is SalesError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      },
+      child: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            _buildSectionTitle(context, 'General Information'),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _orderNumberController,
+              decoration: const InputDecoration(
+                labelText: 'Order Number',
+                border: OutlineInputBorder(),
               ),
-            );
-          }
-        },
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              _buildSectionTitle(context, 'General Information'),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _orderNumberController,
-                decoration: const InputDecoration(
-                  labelText: 'Order Number',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+              validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+            ),
+            const SizedBox(height: 16),
+            _buildDatePicker(context),
+            const SizedBox(height: 16),
+            _buildCustomerDropdown(context),
+            const SizedBox(height: 32),
+            _buildSectionTitle(context, 'Order Items'),
+            const SizedBox(height: 16),
+            ..._items.asMap().entries.map(
+              (entry) => _buildItemTile(context, entry.key, entry.value),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => _addProductDialog(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Add Product'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
               ),
-              const SizedBox(height: 16),
-              _buildDatePicker(context),
-              const SizedBox(height: 16),
-              _buildCustomerDropdown(context),
-              const SizedBox(height: 32),
-              _buildSectionTitle(context, 'Order Items'),
-              const SizedBox(height: 16),
-              ..._items.asMap().entries.map(
-                (entry) => _buildItemTile(context, entry.key, entry.value),
+            ),
+            const SizedBox(height: 32),
+            _buildOrderSummary(context),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _remarksController,
+              decoration: const InputDecoration(
+                labelText: 'Remarks',
+                border: OutlineInputBorder(),
               ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () => _addProductDialog(context),
-                icon: const Icon(Icons.add),
-                label: const Text('Add Product'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                ),
-              ),
-              const SizedBox(height: 32),
-              _buildOrderSummary(context),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _remarksController,
-                decoration: const InputDecoration(
-                  labelText: 'Remarks',
-                  border: OutlineInputBorder(),
-                ),
-                maxLines: 2,
-              ),
-              const SizedBox(height: 32),
-              ElevatedButton(
-                onPressed: _submitForm,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                ),
-                child: const Text('Save Order'),
-              ),
-            ],
-          ),
+              maxLines: 2,
+            ),
+            const SizedBox(height: 32),
+          ],
         ),
       ),
     );
+  }
+
+  void save() {
+    _submitForm();
   }
 
   Widget _buildSectionTitle(BuildContext context, String title) {

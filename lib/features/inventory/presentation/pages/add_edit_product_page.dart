@@ -30,10 +30,10 @@ class AddEditProductPage extends StatefulWidget {
   });
 
   @override
-  State<AddEditProductPage> createState() => _AddEditProductPageState();
+  State<AddEditProductPage> createState() => AddEditProductPageState();
 }
 
-class _AddEditProductPageState extends State<AddEditProductPage> {
+class AddEditProductPageState extends State<AddEditProductPage> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _descController;
@@ -232,18 +232,14 @@ class _AddEditProductPageState extends State<AddEditProductPage> {
               onChanged: (v) => setState(() => _isPurchaseItem = v),
             ),
             const SizedBox(height: 32),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: _save,
-                child: const Text('Save Product'),
-              ),
-            ),
           ],
         ),
       ),
     );
+  }
+
+  void save() {
+    _save();
   }
 
   Widget _buildSectionTitle(String title) {
@@ -262,7 +258,7 @@ class _AddEditProductPageState extends State<AddEditProductPage> {
     String? Function(T?)? validator,
   }) {
     return DropdownButtonFormField<T>(
-      value: value,
+      initialValue: value,
       decoration: InputDecoration(
         labelText: label,
         border: const OutlineInputBorder(),

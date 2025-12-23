@@ -304,9 +304,9 @@ class Helpers {
   /// Convert Color to hex string
   static String colorToHex(Color color, {bool includeAlpha = false}) {
     if (includeAlpha) {
-      return '#${color.value.toRadixString(16).padLeft(8, '0')}';
+      return '#${color.toARGB32().toRadixString(16).padLeft(8, '0')}';
     }
-    return '#${color.value.toRadixString(16).padLeft(8, '0').substring(2)}';
+    return '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}';
   }
 
   /// Lighten a color by a percentage

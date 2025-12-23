@@ -119,9 +119,11 @@ class PurchasesPage extends StatelessWidget {
   }
 
   void _showCreateOrderDialog(BuildContext context) {
+    final purchaseKey = GlobalKey<CreatePurchaseOrderPageState>();
     PopupEditor.show(
       context: context,
       title: 'Create Purchase Order',
+      onSave: () => purchaseKey.currentState?.save(),
       child: MultiBlocProvider(
         providers: [
           BlocProvider.value(value: context.read<PurchaseBloc>()),
@@ -153,11 +155,14 @@ class PurchasesPage extends StatelessWidget {
                 createUom: CreateUom(inventoryRepo),
                 updateUom: UpdateUom(inventoryRepo),
                 deleteUom: DeleteUom(inventoryRepo),
+                createInventoryGroup: CreateInventoryGroup(inventoryRepo),
+                updateInventoryGroup: UpdateInventoryGroup(inventoryRepo),
+                deleteInventoryGroup: DeleteInventoryGroup(inventoryRepo),
               )..add(const LoadInventoryEvent());
             },
           ),
         ],
-        child: const CreatePurchaseOrderPage(),
+        child: CreatePurchaseOrderPage(key: purchaseKey),
       ),
     );
   }

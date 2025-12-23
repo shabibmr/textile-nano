@@ -58,3 +58,27 @@ class DeleteUomEvent extends InventoryEvent {
   @override
   List<Object> get props => [id];
 }
+
+class AddInventoryGroupEvent extends InventoryEvent {
+  final InventoryGroup group;
+  const AddInventoryGroupEvent(this.group);
+
+  @override
+  List<Object> get props => [group];
+}
+
+class UpdateInventoryGroupEvent extends InventoryEvent {
+  final InventoryGroup group;
+  const UpdateInventoryGroupEvent(this.group);
+
+  @override
+  List<Object> get props => [group];
+}
+
+class DeleteInventoryGroupEvent extends InventoryEvent {
+  final String id;
+  const DeleteInventoryGroupEvent(this.id);
+
+  @override
+  List<Object> get props => [id];
+}

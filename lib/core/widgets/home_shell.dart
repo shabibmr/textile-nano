@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../l10n/app_localizations.dart';
 import '../../features/settings/presentation/bloc/language_cubit.dart';
+import '../../features/settings/presentation/bloc/theme_cubit.dart';
+import '../../features/settings/presentation/bloc/theme_state.dart';
 import '../../features/inventory/presentation/pages/inventory_page.dart';
 import '../../features/contacts/presentation/pages/contacts_page.dart';
 import '../../features/accounts/presentation/pages/accounts_page.dart';
 import '../../features/sales/presentation/pages/sales_page.dart';
 import '../../features/purchases/presentation/pages/purchases_page.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import 'dashboard_tab_content.dart';
 
 /// Main shell widget for the single-page app architecture.
@@ -85,6 +88,29 @@ class _HomeShellState extends State<HomeShell> {
               );
             },
           ),
+          // Theme Switcher
+          BlocBuilder<ThemeCubit, ThemeState>(
+            builder: (context, state) {
+              return IconButton(
+                icon: Icon(
+                  state.themeMode == ThemeMode.light
+                      ? Icons.light_mode
+                      : state.themeMode == ThemeMode.dark
+                          ? Icons.dark_mode
+                          : Icons.brightness_auto,
+                ),
+                tooltip: 'Toggle Theme',
+                onPressed: () {
+                  final newMode = state.themeMode == ThemeMode.light
+                      ? ThemeMode.dark
+                      : state.themeMode == ThemeMode.dark
+                          ? ThemeMode.system
+                          : ThemeMode.light;
+                  context.read<ThemeCubit>().updateTheme(newMode);
+                },
+              );
+            },
+          ),
           // Notifications
           IconButton(
             icon: const Icon(Icons.notifications_outlined),
@@ -94,12 +120,24 @@ class _HomeShellState extends State<HomeShell> {
             },
           ),
           // User Profile
-          IconButton(
+          PopupMenuButton<String>(
             icon: const Icon(Icons.person_outline),
             tooltip: 'Profile',
-            onPressed: () {
-              // TODO: Implement user profile
+            onSelected: (value) {
+              if (value == 'logout') {
+                context.read<AuthBloc>().add(const SignOutEvent());
+              }
             },
+            itemBuilder: (context) => [
+              const PopupMenuItem(
+                value: 'profile',
+                child: Text('Profile'),
+              ),
+              const PopupMenuItem(
+                value: 'logout',
+                child: Text('Logout'),
+              ),
+            ],
           ),
           const SizedBox(width: 8),
         ],

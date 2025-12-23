@@ -16,10 +16,10 @@ class CreatePurchaseOrderPage extends StatefulWidget {
 
   @override
   State<CreatePurchaseOrderPage> createState() =>
-      _CreatePurchaseOrderPageState();
+      CreatePurchaseOrderPageState();
 }
 
-class _CreatePurchaseOrderPageState extends State<CreatePurchaseOrderPage> {
+class CreatePurchaseOrderPageState extends State<CreatePurchaseOrderPage> {
   final _formKey = GlobalKey<FormState>();
   final _poNumberController = TextEditingController(
     text: 'PO-${DateFormat('yyyyMMdd-HHmm').format(DateTime.now())}',
@@ -40,82 +40,76 @@ class _CreatePurchaseOrderPageState extends State<CreatePurchaseOrderPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Create Purchase Order')),
-      body: BlocListener<PurchaseBloc, PurchaseState>(
-        listener: (context, state) {
-          if (state is PurchaseSuccess) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
-            Navigator.pop(context);
-          } else if (state is PurchaseError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: Colors.red,
+    return BlocListener<PurchaseBloc, PurchaseState>(
+      listener: (context, state) {
+        if (state is PurchaseSuccess) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
+          Navigator.pop(context);
+        } else if (state is PurchaseError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      },
+      child: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            _buildSectionTitle(context, 'General Information'),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _poNumberController,
+              decoration: const InputDecoration(
+                labelText: 'PO Number',
+                border: OutlineInputBorder(),
               ),
-            );
-          }
-        },
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(24),
-            children: [
-              _buildSectionTitle(context, 'General Information'),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _poNumberController,
-                decoration: const InputDecoration(
-                  labelText: 'PO Number',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+              validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+            ),
+            const SizedBox(height: 16),
+            _buildDatePicker(context),
+            const SizedBox(height: 16),
+            _buildSupplierDropdown(context),
+            const SizedBox(height: 32),
+            _buildSectionTitle(context, 'Order Items'),
+            const SizedBox(height: 16),
+            ..._items.asMap().entries.map(
+              (entry) => _buildItemTile(context, entry.key, entry.value),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => _addProductDialog(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Add Product'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
               ),
-              const SizedBox(height: 16),
-              _buildDatePicker(context),
-              const SizedBox(height: 16),
-              _buildSupplierDropdown(context),
-              const SizedBox(height: 32),
-              _buildSectionTitle(context, 'Order Items'),
-              const SizedBox(height: 16),
-              ..._items.asMap().entries.map(
-                (entry) => _buildItemTile(context, entry.key, entry.value),
+            ),
+            const SizedBox(height: 32),
+            _buildOrderSummary(context),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _remarksController,
+              decoration: const InputDecoration(
+                labelText: 'Remarks',
+                border: OutlineInputBorder(),
               ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () => _addProductDialog(context),
-                icon: const Icon(Icons.add),
-                label: const Text('Add Product'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                ),
-              ),
-              const SizedBox(height: 32),
-              _buildOrderSummary(context),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _remarksController,
-                decoration: const InputDecoration(
-                  labelText: 'Remarks',
-                  border: OutlineInputBorder(),
-                ),
-                maxLines: 2,
-              ),
-              const SizedBox(height: 32),
-              ElevatedButton(
-                onPressed: _submitForm,
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                ),
-                child: const Text('Save Purchase Order'),
-              ),
-            ],
-          ),
+              maxLines: 2,
+            ),
+            const SizedBox(height: 32),
+          ],
         ),
       ),
     );
+  }
+
+  void save() {
+    _submitForm();
   }
 
   Widget _buildSectionTitle(BuildContext context, String title) {
@@ -155,7 +149,7 @@ class _CreatePurchaseOrderPageState extends State<CreatePurchaseOrderPage> {
         if (state is ContactLoaded) {
           final suppliers = state.suppliers;
           return DropdownButtonFormField<Contact>(
-            value: _selectedSupplier,
+            initialValue: _selectedSupplier,
             decoration: const InputDecoration(
               labelText: 'Select Supplier',
               border: OutlineInputBorder(),
@@ -314,7 +308,7 @@ class _AddProductDialogState extends State<_AddProductDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           DropdownButtonFormField<Product>(
-            value: _selectedProduct,
+            initialValue: _selectedProduct,
             decoration: const InputDecoration(labelText: 'Product'),
             items: widget.products
                 .map((p) => DropdownMenuItem(value: p, child: Text(p.name)))
@@ -322,8 +316,9 @@ class _AddProductDialogState extends State<_AddProductDialog> {
             onChanged: (v) {
               setState(() {
                 _selectedProduct = v;
-                if (v != null)
+                if (v != null) {
                   _costController.text = (v.standardCost ?? 0.0).toString();
+                }
               });
             },
           ),

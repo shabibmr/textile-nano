@@ -2,11 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../domain/repositories/auth_repository.dart';
-import '../../domain/usecases/sign_in_with_email_password.dart';
-import '../../domain/usecases/sign_in_with_google.dart';
-import '../../domain/usecases/sign_out.dart';
-import '../../domain/usecases/select_tenant.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/login_form.dart';
 import '../widgets/oauth_buttons.dart';
@@ -16,18 +11,7 @@ class LoginPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) {
-        final authRepository = context.read<AuthRepository>();
-        return AuthBloc(
-          signInWithEmailPassword: SignInWithEmailPassword(authRepository),
-          signInWithGoogle: SignInWithGoogle(authRepository),
-          signOut: SignOut(authRepository),
-          selectTenant: SelectTenant(authRepository),
-        );
-      },
-      child: const LoginView(),
-    );
+    return const LoginView();
   }
 }
 

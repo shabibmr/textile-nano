@@ -54,6 +54,16 @@ class _LoginFormState extends State<LoginForm> {
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
                   enabled: !isLoading,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your email';
+                    }
+                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                        .hasMatch(value)) {
+                      return 'Please enter a valid email';
+                    }
+                    return null;
+                  },
                 ),
 
                 const SizedBox(height: 16),
@@ -79,6 +89,15 @@ class _LoginFormState extends State<LoginForm> {
                     ),
                   ),
                   enabled: !isLoading,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your password';
+                    }
+                    if (value.length < 6) {
+                      return 'Password must be at least 6 characters';
+                    }
+                    return null;
+                  },
                 ),
 
                 const SizedBox(height: 8),
@@ -123,12 +142,13 @@ class _LoginFormState extends State<LoginForm> {
   }
 
   void _handleLogin() {
-    // Temporary Bypass: Skip form validation
-    context.read<AuthBloc>().add(
-          SignInWithEmailPasswordEvent(
-            email: _emailController.text.trim(),
-            password: _passwordController.text,
-          ),
-        );
+    if (_formKey.currentState?.validate() ?? false) {
+      context.read<AuthBloc>().add(
+            SignInWithEmailPasswordEvent(
+              email: _emailController.text.trim(),
+              password: _passwordController.text,
+            ),
+          );
+    }
   }
 }

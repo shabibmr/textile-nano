@@ -5,6 +5,7 @@ import '../../../../core/models/accounting/ledger.dart' as core;
 import '../../domain/entities/account.dart';
 import '../../domain/repositories/account_repository.dart';
 import '../datasources/account_remote_data_source.dart';
+import '../mappers/account_mapper.dart';
 
 class AccountRepositoryImpl implements AccountRepository {
   final AccountRemoteDataSource remoteDataSource;
@@ -15,7 +16,7 @@ class AccountRepositoryImpl implements AccountRepository {
   Future<Either<Failure, List<Account>>> getAccounts() async {
     try {
       final models = await remoteDataSource.getAccounts();
-      return Right(models.map((m) => m.toEntity()).toList());
+      return Right(models.map((m) => AccountMapper.fromLedger(m)).toList());
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e) {
@@ -27,8 +28,8 @@ class AccountRepositoryImpl implements AccountRepository {
   Future<Either<Failure, Account>> getAccount(String id) async {
     try {
       final accounts = await remoteDataSource.getAccounts();
-      final account = accounts.firstWhere((a) => a.id == id);
-      return Right(account.toEntity());
+      final account = accounts.firstWhere((a) => a.ledgerId?.toString() == id);
+      return Right(AccountMapper.fromLedger(account));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e) {
@@ -39,10 +40,9 @@ class AccountRepositoryImpl implements AccountRepository {
   @override
   Future<Either<Failure, Account>> createAccount(Account account) async {
     try {
-      // Note: Using Ledger from core models - may need entity conversion
-      final model = core.Ledger(ledgerName: account.name); // TODO: Complete mapping
+      final model = AccountMapper.toLedger(account);
       final resultModel = await remoteDataSource.createAccount(model);
-      return Right(resultModel.toEntity());
+      return Right(AccountMapper.fromLedger(resultModel));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e) {
@@ -53,9 +53,9 @@ class AccountRepositoryImpl implements AccountRepository {
   @override
   Future<Either<Failure, Account>> updateAccount(Account account) async {
     try {
-      final model = AccountModel.fromEntity(account);
+      final model = AccountMapper.toLedger(account);
       final resultModel = await remoteDataSource.updateAccount(model);
-      return Right(resultModel.toEntity());
+      return Right(AccountMapper.fromLedger(resultModel));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e) {

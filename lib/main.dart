@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'l10n/app_localizations.dart';
 import 'features/settings/presentation/bloc/language_cubit.dart';
+import 'features/settings/presentation/bloc/theme_cubit.dart';
+import 'features/settings/presentation/bloc/theme_state.dart';
 import 'core/config/firebase_initializer.dart';
 import 'core/di/app_providers.dart';
 import 'core/themes/app_theme.dart';
@@ -29,24 +31,31 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppProviders(
       sharedPreferences: prefs,
-      child: BlocProvider(
-        create: (context) => LanguageCubit(prefs),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (context) => LanguageCubit(prefs)),
+          BlocProvider(create: (context) => ThemeCubit(prefs)),
+        ],
         child: BlocBuilder<LanguageCubit, LanguageState>(
-          builder: (context, state) {
-            return MaterialApp.router(
-              title: 'algoTailor',
-              debugShowCheckedModeBanner: false,
-              locale: state.locale,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, languageState) {
+            return BlocBuilder<ThemeCubit, ThemeState>(
+              builder: (context, themeState) {
+                return MaterialApp.router(
+                  title: 'algoTailor',
+                  debugShowCheckedModeBanner: false,
+                  locale: languageState.locale,
+                  localizationsDelegates: AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
 
-              // Routing
-              routerConfig: router,
+                  // Routing
+                  routerConfig: router,
 
-              // Theme
-              theme: AppTheme.lightTheme(),
-              darkTheme: AppTheme.darkTheme(),
-              themeMode: ThemeMode.system,
+                  // Theme
+                  theme: AppTheme.lightTheme(),
+                  darkTheme: AppTheme.darkTheme(),
+                  themeMode: themeState.themeMode,
+                );
+              },
             );
           },
         ),

@@ -34,6 +34,9 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
   final CreateUom createUom;
   final UpdateUom updateUom;
   final DeleteUom deleteUom;
+  final CreateInventoryGroup createInventoryGroup;
+  final UpdateInventoryGroup updateInventoryGroup;
+  final DeleteInventoryGroup deleteInventoryGroup;
 
   InventoryBloc({
     required this.getItems,
@@ -49,6 +52,9 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     required this.createUom,
     required this.updateUom,
     required this.deleteUom,
+    required this.createInventoryGroup,
+    required this.updateInventoryGroup,
+    required this.deleteInventoryGroup,
   }) : super(InventoryInitial()) {
     on<LoadInventoryEvent>(_onLoadInventory);
     on<AddProductEvent>(_onAddProduct);
@@ -57,6 +63,9 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     on<AddUomEvent>(_onAddUom);
     on<UpdateUomEvent>(_onUpdateUom);
     on<DeleteUomEvent>(_onDeleteUom);
+    on<AddInventoryGroupEvent>(_onAddInventoryGroup);
+    on<UpdateInventoryGroupEvent>(_onUpdateInventoryGroup);
+    on<DeleteInventoryGroupEvent>(_onDeleteInventoryGroup);
   }
 
   Future<void> _onLoadInventory(
@@ -169,6 +178,39 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     Emitter<InventoryState> emit,
   ) async {
     final result = await deleteUom(event.id);
+    result.fold(
+      (failure) => emit(InventoryError(failure.message)),
+      (_) => add(const LoadInventoryEvent()),
+    );
+  }
+
+  Future<void> _onAddInventoryGroup(
+    AddInventoryGroupEvent event,
+    Emitter<InventoryState> emit,
+  ) async {
+    final result = await createInventoryGroup(event.group);
+    result.fold(
+      (failure) => emit(InventoryError(failure.message)),
+      (_) => add(const LoadInventoryEvent()),
+    );
+  }
+
+  Future<void> _onUpdateInventoryGroup(
+    UpdateInventoryGroupEvent event,
+    Emitter<InventoryState> emit,
+  ) async {
+    final result = await updateInventoryGroup(event.group);
+    result.fold(
+      (failure) => emit(InventoryError(failure.message)),
+      (_) => add(const LoadInventoryEvent()),
+    );
+  }
+
+  Future<void> _onDeleteInventoryGroup(
+    DeleteInventoryGroupEvent event,
+    Emitter<InventoryState> emit,
+  ) async {
+    final result = await deleteInventoryGroup(event.id);
     result.fold(
       (failure) => emit(InventoryError(failure.message)),
       (_) => add(const LoadInventoryEvent()),

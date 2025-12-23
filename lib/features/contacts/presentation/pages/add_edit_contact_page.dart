@@ -11,10 +11,10 @@ class AddEditContactPage extends StatefulWidget {
   const AddEditContactPage({super.key, this.contact, this.initialType});
 
   @override
-  State<AddEditContactPage> createState() => _AddEditContactPageState();
+  State<AddEditContactPage> createState() => AddEditContactPageState();
 }
 
-class _AddEditContactPageState extends State<AddEditContactPage> {
+class AddEditContactPageState extends State<AddEditContactPage> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _emailController;
@@ -39,89 +39,81 @@ class _AddEditContactPageState extends State<AddEditContactPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.contact == null ? 'Add Contact' : 'Edit Contact'),
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            SegmentedButton<ContactType>(
-              segments: ContactType.values
-                  .map(
-                    (t) => ButtonSegment(value: t, label: Text(t.displayName)),
-                  )
-                  .toList(),
-              selected: {_selectedType},
-              onSelectionChanged: (set) =>
-                  setState(() => _selectedType = set.first),
+    return Form(
+      key: _formKey,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          SegmentedButton<ContactType>(
+            segments: ContactType.values
+                .map(
+                  (t) => ButtonSegment(value: t, label: Text(t.displayName)),
+                )
+                .toList(),
+            selected: {_selectedType},
+            onSelectionChanged: (set) =>
+                setState(() => _selectedType = set.first),
+          ),
+          const SizedBox(height: 24),
+          TextFormField(
+            controller: _nameController,
+            decoration: const InputDecoration(
+              labelText: 'Full Name',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 24),
-            TextFormField(
-              controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Full Name',
-                border: OutlineInputBorder(),
-              ),
-              validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+            validator: (v) => v?.isEmpty ?? true ? 'Required' : null,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _emailController,
+            decoration: const InputDecoration(
+              labelText: 'Email Address',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _emailController,
-              decoration: const InputDecoration(
-                labelText: 'Email Address',
-                border: OutlineInputBorder(),
-              ),
-              keyboardType: TextInputType.emailAddress,
+            keyboardType: TextInputType.emailAddress,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _phoneController,
+            decoration: const InputDecoration(
+              labelText: 'Phone Number',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _phoneController,
-              decoration: const InputDecoration(
-                labelText: 'Phone Number',
-                border: OutlineInputBorder(),
-              ),
-              keyboardType: TextInputType.phone,
+            keyboardType: TextInputType.phone,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _taxIdController,
+            decoration: const InputDecoration(
+              labelText: 'Tax ID / GSTIN',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _taxIdController,
-              decoration: const InputDecoration(
-                labelText: 'Tax ID / GSTIN',
-                border: OutlineInputBorder(),
-              ),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _addressController,
+            decoration: const InputDecoration(
+              labelText: 'Address',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _addressController,
-              decoration: const InputDecoration(
-                labelText: 'Address',
-                border: OutlineInputBorder(),
-              ),
-              maxLines: 3,
+            maxLines: 3,
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _cityController,
+            decoration: const InputDecoration(
+              labelText: 'City',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _cityController,
-              decoration: const InputDecoration(
-                labelText: 'City',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 32),
-            ElevatedButton(
-              onPressed: _save,
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size.fromHeight(50),
-              ),
-              child: const Text('Save Contact'),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 32),
+        ],
       ),
     );
+  }
+
+  void save() {
+    _save();
   }
 
   void _save() {
