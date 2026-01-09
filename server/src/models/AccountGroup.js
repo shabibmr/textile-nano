@@ -19,7 +19,7 @@ const AccountGroup = sequelize.define('AccountGroup', {
     nature: {
         type: DataTypes.STRING(20),
         validate: {
-            isIn: [['Assets', 'Liabilities', 'Income', 'Expenses']]
+            isIn: [['Assets', 'Liabilities', 'Equities', 'Income', 'Expense']]
         }
     }
 }, {

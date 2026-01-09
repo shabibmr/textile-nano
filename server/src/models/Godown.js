@@ -25,6 +25,10 @@ const Godown = sequelize.define('Godown', {
         type: DataTypes.BOOLEAN,
         defaultValue: false,
         field: 'is_profit_centre'
+    },
+    default: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false
     }
 }, {
     tableName: 'godowns',

@@ -1,11 +1,15 @@
 const createController = require('./genericController');
 const {
+    Company, Branch,
     Department, Designation, Brand, ItemCategory, TaxMaster,
     InventoryGroup, Godown, Project, CostCenter, AccountGroup,
-    PriceList, VoucherConfig, UserGroup
+    PriceList, VoucherConfig, UserGroup,
+    SkuMaster, SkuMapping, ItemSku, BillOfMaterials, UomConversion, ProductionRoute
 } = require('../models');
 
 module.exports = {
+    companyController: createController(Company, 'Company', 'companyId'),
+    branchController: createController(Branch, 'Branch', 'branchId'),
     departmentController: createController(Department, 'Department', 'deptId'),
     designationController: createController(Designation, 'Designation', 'designationId'),
     brandController: createController(Brand, 'Brand', 'brandId'),
@@ -18,5 +22,12 @@ module.exports = {
     accountGroupController: createController(AccountGroup, 'AccountGroup', 'groupId'),
     priceListController: createController(PriceList, 'PriceList', 'priceListId'),
     voucherConfigController: createController(VoucherConfig, 'VoucherConfig', 'voucherTypeId'),
-    userGroupController: createController(UserGroup, 'UserGroup', 'groupId')
+    userGroupController: createController(UserGroup, 'UserGroup', 'groupId'),
+    // New SKU and Production controllers
+    skuMasterController: createController(SkuMaster, 'SkuMaster', 'skuId'),
+    skuMappingController: createController(SkuMapping, 'SkuMapping', 'skuId'),
+    itemSkuController: createController(ItemSku, 'ItemSku', 'itemSkuId'),
+    bomController: createController(BillOfMaterials, 'BillOfMaterials', 'finishedItemId'),
+    uomConversionController: createController(UomConversion, 'UomConversion', 'uomConvId'),
+    productionRouteController: createController(ProductionRoute, 'ProductionRoute', 'prodRouteId')
 };

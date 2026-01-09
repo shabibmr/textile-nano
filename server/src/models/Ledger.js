@@ -21,6 +21,13 @@ const Ledger = sequelize.define('Ledger', {
         type: DataTypes.INTEGER,
         field: 'contact_id'
     },
+    ledgerType: {
+        type: DataTypes.STRING(20),
+        validate: {
+            isIn: [['Customer', 'Vendor', 'Salary']]
+        },
+        field: 'ledger_type'
+    },
     openingBalanceValue: {
         type: DataTypes.DECIMAL(15, 2),
         defaultValue: 0.00,
@@ -46,6 +53,16 @@ const Ledger = sequelize.define('Ledger', {
         type: DataTypes.BOOLEAN,
         defaultValue: false,
         field: 'is_cash_account'
+    },
+    transactionRecord: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: true,
+        field: 'transaction_record'
+    },
+    billwiseRecords: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'billwise_records'
     },
     isActive: {
         type: DataTypes.BOOLEAN,

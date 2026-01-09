@@ -27,6 +27,8 @@ const uomRoutes = require('./routes/uomRoutes');
 
 // Import master routes
 const {
+    companyRoutes,
+    branchRoutes,
     departmentRoutes,
     designationRoutes,
     brandRoutes,
@@ -39,7 +41,13 @@ const {
     accountGroupRoutes,
     priceListRoutes,
     voucherConfigRoutes,
-    userGroupRoutes
+    userGroupRoutes,
+    skuMasterRoutes,
+    skuMappingRoutes,
+    itemSkuRoutes,
+    bomRoutes,
+    uomConversionRoutes,
+    productionRouteRoutes
 } = require('./routes/masterRoutes');
 
 // Core routes
@@ -54,6 +62,8 @@ app.use('/api/attendance', attendanceRoutes);
 app.use('/api/uoms', uomRoutes);
 
 // Master data routes
+app.use('/api/companies', companyRoutes);
+app.use('/api/branches', branchRoutes);
 app.use('/api/departments', departmentRoutes);
 app.use('/api/designations', designationRoutes);
 app.use('/api/brands', brandRoutes);
@@ -67,6 +77,14 @@ app.use('/api/account-groups', accountGroupRoutes);
 app.use('/api/price-lists', priceListRoutes);
 app.use('/api/voucher-configs', voucherConfigRoutes);
 app.use('/api/user-groups', userGroupRoutes);
+
+// Inventory routes
+app.use('/api/sku-masters', skuMasterRoutes);
+app.use('/api/sku-mappings', skuMappingRoutes);
+app.use('/api/item-skus', itemSkuRoutes);
+app.use('/api/bom', bomRoutes);
+app.use('/api/uom-conversions', uomConversionRoutes);
+app.use('/api/production-routes', productionRouteRoutes);
 
 // Backward compatibility (legacy routes - can be removed later)
 app.use('/api/products', itemRoutes); // Redirect old product routes to items

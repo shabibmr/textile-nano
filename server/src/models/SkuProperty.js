@@ -8,18 +8,10 @@ const SkuProperty = sequelize.define('SkuProperty', {
         autoIncrement: true,
         field: 'prop_id'
     },
-    itemId: {
-        type: DataTypes.INTEGER,
+    propName: {
+        type: DataTypes.STRING(100),
         allowNull: false,
-        field: 'item_id'
-    },
-    propertyName: {
-        type: DataTypes.STRING(50),
-        field: 'property_name'
-    },
-    propertyValue: {
-        type: DataTypes.STRING(50),
-        field: 'property_value'
+        field: 'prop_name'
     }
 }, {
     tableName: 'sku_properties',

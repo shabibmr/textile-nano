@@ -1,5 +1,7 @@
 const createRoutes = require('./createRoutes');
 const {
+    companyController,
+    branchController,
     departmentController,
     designationController,
     brandController,
@@ -12,10 +14,18 @@ const {
     accountGroupController,
     priceListController,
     voucherConfigController,
-    userGroupController
+    userGroupController,
+    skuMasterController,
+    skuMappingController,
+    itemSkuController,
+    bomController,
+    uomConversionController,
+    productionRouteController
 } = require('../controllers/masterControllers');
 
 module.exports = {
+    companyRoutes: createRoutes(companyController),
+    branchRoutes: createRoutes(branchController),
     departmentRoutes: createRoutes(departmentController),
     designationRoutes: createRoutes(designationController),
     brandRoutes: createRoutes(brandController),
@@ -28,5 +38,12 @@ module.exports = {
     accountGroupRoutes: createRoutes(accountGroupController),
     priceListRoutes: createRoutes(priceListController),
     voucherConfigRoutes: createRoutes(voucherConfigController),
-    userGroupRoutes: createRoutes(userGroupController)
+    userGroupRoutes: createRoutes(userGroupController),
+    // New inventory routes
+    skuMasterRoutes: createRoutes(skuMasterController),
+    skuMappingRoutes: createRoutes(skuMappingController),
+    itemSkuRoutes: createRoutes(itemSkuController),
+    bomRoutes: createRoutes(bomController),
+    uomConversionRoutes: createRoutes(uomConversionController),
+    productionRouteRoutes: createRoutes(productionRouteController)
 };

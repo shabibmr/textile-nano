@@ -1,0 +1,859 @@
+Table Name|Field Name|Field Type|Primary Key|Foreign Key|FK Table Name|Required
+Inventory Group|group_id|Integer|TRUE|FALSE||TRUE
+Inventory Group|group_name|Text|FALSE|FALSE||TRUE
+Inventory Group|parent_group|**Integer**|FALSE|TRUE|Inventory Group|FALSE
+Inventory Group|sales_group|Text|FALSE|FALSE||FALSE
+Inventory Items|item_id|Integer|TRUE|FALSE||TRUE
+Inventory Items|item_name|Text|FALSE|FALSE||TRUE
+Inventory Items|item_description|Text|FALSE|FALSE||FALSE
+Inventory Items|item_name_local_language|Text|FALSE|FALSE||FALSE
+Inventory Items|Item_group|**Integer**|FALSE|TRUE|Inventory Group|TRUE
+Inventory Items|item_category|**Integer**|FALSE|TRUE|Item Category|TRUE
+Inventory Items|uom|**Integer**|FALSE|TRUE|unit_of_measurement|TRUE
+Inventory Items|rate|Decimal|FALSE|FALSE||TRUE
+Inventory Items|std_cost|Decimal|FALSE|FALSE||TRUE
+Inventory Items|reorder_level|Decimal|FALSE|FALSE||FALSE
+Inventory Items|tax_rate|Decimal|FALSE|FALSE||TRUE
+Inventory Items|shelf_life|Integer|FALSE|FALSE||FALSE
+Inventory Items|warranty_days|Integer|FALSE|FALSE||FALSE
+Inventory Items|weight|Decimal|FALSE|FALSE||FALSE
+Inventory Items|storage_location|Text|FALSE|FALSE||FALSE
+Inventory Items|brand_id|**Integer**|FALSE|TRUE|Brands|FALSE
+Inventory Items|item_code|Text|FALSE|FALSE||TRUE
+Inventory Items|uom_conversions|Text|FALSE|FALSE||FALSE
+Inventory Items|hsn_code|Text|FALSE|FALSE||FALSE
+Inventory Items|tax_class|Text|FALSE|FALSE||FALSE
+Inventory Items|isSalesItem|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isPurchaseItem|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isStockMonitored|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isProduced|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isSemiFinished|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isBatchProcessed|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isSerialNumbered|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isPerishable|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isRawMaterial|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isCustomItem|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isActive|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isWeighed|Boolean|FALSE|FALSE||TRUE
+Inventory Items|isFavourite|Boolean|FALSE|FALSE||TRUE
+Inventory Items|default_vendor|**Integer**|FALSE|TRUE|Contacts|FALSE
+Inventory Items|default_section|Text|FALSE|FALSE||FALSE
+Inventory Items|item_aliases|Text|FALSE|FALSE||FALSE
+Inventory Items|item_barcode|Text|FALSE|FALSE||FALSE
+Inventory Items|item_plu|Text|FALSE|FALSE||FALSE
+Inventory Items|max_discount_allowed|Decimal|FALSE|FALSE||FALSE
+Inventory Items|opening_balance_date|Date|FALSE|FALSE||FALSE
+Inventory Items|opening_balance_quantity|Decimal|FALSE|FALSE||FALSE
+Inventory Items|opening_balaance_value|Decimal|FALSE|FALSE||FALSE
+Inventory Items|godown_wise_batchwise_entries|Text|FALSE|FALSE||FALSE
+Inventory Items|kot_printers|Text|FALSE|FALSE||FALSE
+Sku_Master|sku_id|Integer|TRUE|FALSE||TRUE
+Sku_Master|sku_name|Text|FALSE|FALSE||TRUE
+SKU Properties|prop_id|Integer|TRUE|FALSE||TRUE
+SKU Properties|prop_name|Text|FALSE|FALSE||TRUE
+sku_mapping|sku_id|**Integer**|TRUE|TRUE|Sku_Master|TRUE
+sku_mapping|prop_id|**Integer**|TRUE|TRUE|SKU Properties|TRUE
+item_sku|item_sku_id|Integer|TRUE|FALSE||TRUE
+item_sku|item_id|**Integer**|FALSE|TRUE|Inventory Items|TRUE
+item_sku|sku_id|**Integer**|FALSE|TRUE|Sku_Master|TRUE
+item_sku|sku_code|Text|FALSE|FALSE||TRUE
+item_sku|sku_barcode|Text|FALSE|FALSE||FALSE
+unit_of_measurement|uom_id|Integer|TRUE|FALSE||TRUE
+unit_of_measurement|uom_name|Text|FALSE|FALSE||TRUE
+unit_of_measurement|uom_symbol|Text|FALSE|FALSE||FALSE
+unit_of_measurement|decimal_points|Integer|FALSE|FALSE||TRUE
+uom_conversions|uom_conv_id|Integer|TRUE|FALSE||TRUE
+uom_conversions|base_unit|**Integer**|FALSE|TRUE|unit_of_measurement|TRUE
+uom_conversions|to_unit|**Integer**|FALSE|TRUE|unit_of_measurement|TRUE
+uom_conversions|item_id|**Integer**|FALSE|TRUE|Inventory Items|TRUE
+uom_conversions|conversion_factor|Decimal|FALSE|FALSE||TRUE
+uom_conversions|barcode|Text|FALSE|FALSE||FALSE
+Item Category|category_id|Integer|TRUE|FALSE||TRUE
+Item Category|category_name|Text|FALSE|FALSE||TRUE
+Godown|godown_id|Integer|TRUE|FALSE||TRUE
+Godown|godown_name|Text|FALSE|FALSE||TRUE
+Godown|isProfitCentre|Boolean|FALSE|FALSE||FALSE
+Godown|default|Boolean|FALSE|FALSE||FALSE
+Godown|isProductionUnit|Boolean|FALSE|FALSE||FALSE
+Production_Route|prod_route_id|Integer|TRUE|FALSE||TRUE
+Production_Route|prod_route_name|Text|FALSE|FALSE||TRUE
+Production_Route|prod_unit|**Integer**|FALSE|TRUE|Godown|TRUE
+BOM|prod_item|**Integer**|TRUE|TRUE|Inventory Items|TRUE
+BOM|raw_item|**Integer**|TRUE|TRUE|Inventory Items|TRUE
+BOM|quantity|Decimal|FALSE|FALSE||TRUE
+Brands|brand_id|Integer|TRUE|FALSE||TRUE
+Brands|brand_name|Text|FALSE|FALSE||TRUE
+Accounts Master|group_id|Integer|TRUE|FALSE||TRUE
+Accounts Master|account_name|Text|FALSE|FALSE||TRUE
+Accounts Master|parent_account|**Integer**|FALSE|TRUE|Accounts Master|FALSE
+Accounts Master|account_type|Text|FALSE|FALSE||TRUE
+Account_Types|Assets|Text|TRUE|FALSE||TRUE
+Account_Types|Liabilities|Text|TRUE|FALSE||TRUE
+Account_Types|Equities|Text|TRUE|FALSE||TRUE
+Account_Types|Income|Text|TRUE|FALSE||TRUE
+Account_Types|Expense|Text|TRUE|FALSE||TRUE
+Ledgers|ledger_id|Integer|TRUE|FALSE||TRUE
+Ledgers|ledger_name|Text|FALSE|FALSE||TRUE
+Ledgers|accounts_group|**Integer**|FALSE|TRUE|Accounts Master|TRUE
+Ledgers|ledger_type|Text|FALSE|FALSE||TRUE
+Ledgers|opening_balance_date|Date|FALSE|FALSE||FALSE
+Ledgers|opening_balance_value|Decimal|FALSE|FALSE||FALSE
+Ledgers|transaction_record|Boolean|FALSE|FALSE||TRUE
+Ledgers|billwise_records|Boolean|FALSE|FALSE||TRUE
+Ledger_Type|Customer|Text|TRUE|FALSE||TRUE
+Ledger_Type|Vendor|Text|TRUE|FALSE||TRUE
+Ledger_Type|Salary|Text|TRUE|FALSE||TRUE
+Designation|designation_id|Integer|TRUE|FALSE||TRUE
+Designation|designation_name|Text|FALSE|FALSE||TRUE
+Designation|designation_parent|**Integer**|FALSE|TRUE|Designation|FALSE
+Employees|employee_id|Integer|TRUE|FALSE||TRUE
+Employees|employee_name|Text|FALSE|FALSE||TRUE
+Employees|date_of_joining|Date|FALSE|FALSE||TRUE
+Employees|employee_code|Text|FALSE|FALSE||TRUE
+Employees|contact_details|Text|FALSE|FALSE||FALSE
+Employees|documents|Text|FALSE|FALSE||FALSE
+Employees|biometric_id|Text|FALSE|FALSE||FALSE
+Employees|designation|**Integer**|FALSE|TRUE|Designation|TRUE
+Employees|department|**Integer**|FALSE|TRUE|Accounts Master|TRUE
+Emplyee_Salary_details|emp_sal_id|Integer|TRUE|FALSE||TRUE
+Emplyee_Salary_details|emp_id|**Integer**|FALSE|TRUE|Employees|TRUE
+Emplyee_Salary_details|basic|Decimal|FALSE|FALSE||TRUE
+Emplyee_Salary_details|ta|Decimal|FALSE|FALSE||TRUE
+Emplyee_Salary_details|da|Decimal|FALSE|FALSE||TRUE
+users|user_id|Integer|TRUE|FALSE||TRUE
+users|user_name|Text|FALSE|FALSE||TRUE
+users|user_group|**Integer**|FALSE|TRUE|user_groups|TRUE
+user_groups|user_groupo_id|Integer|TRUE|FALSE||TRUE
+user_groups|user_group_name|Text|FALSE|FALSE||TRUE
+Contacts|contact_id|Integer|TRUE|FALSE||TRUE
+Contacts|name|Text|FALSE|FALSE||TRUE
+Contacts|email|Text|FALSE|FALSE||TRUE
+Contacts|primary_phone|Text|FALSE|FALSE||TRUE
+Contacts|address|Text|FALSE|FALSE||FALSE
+Pricelists|price_list_id|Integer|TRUE|FALSE||TRUE
+Pricelists|price_list_name|Text|FALSE|FALSE||TRUE
+Pricelists|default_price|Decimal|FALSE|FALSE||TRUE
+Pricelists|active_from_date|Date|FALSE|FALSE||TRUE
+Pricelists|active_to_date|Date|FALSE|FALSE||FALSE
+Pricelist Entries|price_list_id|**Integer**|TRUE|TRUE|Pricelists|TRUE
+Pricelist Entries|item_id|**Integer**|TRUE|TRUE|Inventory Items|TRUE
+Pricelist Entries|uom|**Integer**|FALSE|TRUE|unit_of_measurement|TRUE
+Pricelist Entries|rate|Decimal|FALSE|FALSE||TRUE
+Sales Routes|route_id|Integer|TRUE|FALSE||TRUE
+Sales Routes|route_name|Text|FALSE|FALSE||TRUE
+route_mapping|route_map_id|Integer|TRUE|FALSE||TRUE
+route_mapping|route_id|**Integer**|FALSE|TRUE|Sales Routes|TRUE
+route_mapping|emp_id|**Integer**|FALSE|TRUE|Employees|TRUE
+route_mapping|day_of_week|Text|FALSE|FALSE||TRUE
+SALES_ORDER_Main|id|Integer|TRUE|FALSE||TRUE
+SALES_ORDER_Main|voucher_no|Text|FALSE|FALSE||TRUE
+SALES_ORDER_Main|voucher_date|Date|FALSE|FALSE||TRUE
+SALES_ORDER_Main|reference_no|Text|FALSE|FALSE||FALSE
+SALES_ORDER_Main|narration|Text|FALSE|FALSE||FALSE
+SALES_ORDER_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+SALES_ORDER_Main|created_on|DateTime|FALSE|FALSE||TRUE
+SALES_ORDER_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+SALES_ORDER_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+SALES_ORDER_Main|branch_id|Integer|FALSE|FALSE||TRUE
+SALES_ORDER_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+SALES_ORDER_Main|status|Text|FALSE|FALSE||TRUE
+SALES_ORDER_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+SALES_ORDER_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+SALES_ORDER_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+SALES_ORDER_Main|currency_id|Integer|FALSE|FALSE||FALSE
+SALES_ORDER_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+SALES_ORDER_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+SALES_ORDER_Main|sub_total|Decimal|FALSE|FALSE||TRUE
+SALES_ORDER_Main|tax_total|Decimal|FALSE|FALSE||TRUE
+SALES_ORDER_Main|discount_total|Decimal|FALSE|FALSE||FALSE
+SALES_ORDER_Main|round_off|Decimal|FALSE|FALSE||FALSE
+SALES_ORDER_Main|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+SALES_ORDER_Line_Items|id|Integer|TRUE|FALSE||TRUE
+SALES_ORDER_Line_Items|main_id|Integer|FALSE|TRUE|SALES_ORDER_Main|TRUE
+SALES_ORDER_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+SALES_ORDER_Line_Items|description|Text|FALSE|FALSE||FALSE
+SALES_ORDER_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+SALES_ORDER_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+SALES_ORDER_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+SALES_ORDER_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+SALES_ORDER_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+SALES_ORDER_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+SALES_ORDER_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+SALES_ORDER_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+SALES_ORDER_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+SALES_ORDER_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+SALES_ORDER_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+SALES_ORDER_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+SALES_ORDER_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+SALES_ORDER_Line_Ledgers|main_id|Integer|FALSE|TRUE|SALES_ORDER_Main|TRUE
+SALES_ORDER_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+SALES_ORDER_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+SALES_ORDER_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+SALES_ORDER_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+SALES_VOUCHER_Main|id|Integer|TRUE|FALSE||TRUE
+SALES_VOUCHER_Main|voucher_no|Text|FALSE|FALSE||TRUE
+SALES_VOUCHER_Main|voucher_date|Date|FALSE|FALSE||TRUE
+SALES_VOUCHER_Main|reference_no|Text|FALSE|FALSE||FALSE
+SALES_VOUCHER_Main|narration|Text|FALSE|FALSE||FALSE
+SALES_VOUCHER_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+SALES_VOUCHER_Main|created_on|DateTime|FALSE|FALSE||TRUE
+SALES_VOUCHER_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+SALES_VOUCHER_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+SALES_VOUCHER_Main|branch_id|Integer|FALSE|FALSE||TRUE
+SALES_VOUCHER_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+SALES_VOUCHER_Main|status|Text|FALSE|FALSE||TRUE
+SALES_VOUCHER_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+SALES_VOUCHER_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+SALES_VOUCHER_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+SALES_VOUCHER_Main|currency_id|Integer|FALSE|FALSE||FALSE
+SALES_VOUCHER_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+SALES_VOUCHER_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+SALES_VOUCHER_Main|sub_total|Decimal|FALSE|FALSE||TRUE
+SALES_VOUCHER_Main|tax_total|Decimal|FALSE|FALSE||TRUE
+SALES_VOUCHER_Main|discount_total|Decimal|FALSE|FALSE||FALSE
+SALES_VOUCHER_Main|round_off|Decimal|FALSE|FALSE||FALSE
+SALES_VOUCHER_Main|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+SALES_VOUCHER_Line_Items|id|Integer|TRUE|FALSE||TRUE
+SALES_VOUCHER_Line_Items|main_id|Integer|FALSE|TRUE|SALES_VOUCHER_Main|TRUE
+SALES_VOUCHER_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+SALES_VOUCHER_Line_Items|description|Text|FALSE|FALSE||FALSE
+SALES_VOUCHER_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+SALES_VOUCHER_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+SALES_VOUCHER_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+SALES_VOUCHER_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+SALES_VOUCHER_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+SALES_VOUCHER_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+SALES_VOUCHER_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+SALES_VOUCHER_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+SALES_VOUCHER_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+SALES_VOUCHER_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+SALES_VOUCHER_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+SALES_VOUCHER_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+SALES_VOUCHER_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+SALES_VOUCHER_Line_Ledgers|main_id|Integer|FALSE|TRUE|SALES_VOUCHER_Main|TRUE
+SALES_VOUCHER_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+SALES_VOUCHER_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+SALES_VOUCHER_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+SALES_VOUCHER_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Main|id|Integer|TRUE|FALSE||TRUE
+DELIVERY_NOTE_Main|voucher_no|Text|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Main|voucher_date|Date|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Main|reference_no|Text|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Main|narration|Text|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+DELIVERY_NOTE_Main|created_on|DateTime|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+DELIVERY_NOTE_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Main|branch_id|Integer|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Main|status|Text|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+DELIVERY_NOTE_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+DELIVERY_NOTE_Main|currency_id|Integer|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Main|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+DELIVERY_NOTE_Line_Items|id|Integer|TRUE|FALSE||TRUE
+DELIVERY_NOTE_Line_Items|main_id|Integer|FALSE|TRUE|DELIVERY_NOTE_Main|TRUE
+DELIVERY_NOTE_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+DELIVERY_NOTE_Line_Items|description|Text|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+DELIVERY_NOTE_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+DELIVERY_NOTE_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+DELIVERY_NOTE_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+DELIVERY_NOTE_Line_Ledgers|main_id|Integer|FALSE|TRUE|DELIVERY_NOTE_Main|TRUE
+DELIVERY_NOTE_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+DELIVERY_NOTE_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+DELIVERY_NOTE_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Main|id|Integer|TRUE|FALSE||TRUE
+PURCHASE_ORDER_Main|voucher_no|Text|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Main|voucher_date|Date|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Main|reference_no|Text|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Main|narration|Text|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+PURCHASE_ORDER_Main|created_on|DateTime|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+PURCHASE_ORDER_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Main|branch_id|Integer|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Main|status|Text|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+PURCHASE_ORDER_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+PURCHASE_ORDER_Main|currency_id|Integer|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Main|sub_total|Decimal|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Main|tax_total|Decimal|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Main|discount_total|Decimal|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Main|round_off|Decimal|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Main|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+PURCHASE_ORDER_Line_Items|id|Integer|TRUE|FALSE||TRUE
+PURCHASE_ORDER_Line_Items|main_id|Integer|FALSE|TRUE|PURCHASE_ORDER_Main|TRUE
+PURCHASE_ORDER_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+PURCHASE_ORDER_Line_Items|description|Text|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+PURCHASE_ORDER_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+PURCHASE_ORDER_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+PURCHASE_ORDER_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+PURCHASE_ORDER_Line_Ledgers|main_id|Integer|FALSE|TRUE|PURCHASE_ORDER_Main|TRUE
+PURCHASE_ORDER_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+PURCHASE_ORDER_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+PURCHASE_ORDER_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Main|id|Integer|TRUE|FALSE||TRUE
+PURCHASE_VOUCHER_Main|voucher_no|Text|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Main|voucher_date|Date|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Main|reference_no|Text|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Main|narration|Text|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+PURCHASE_VOUCHER_Main|created_on|DateTime|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+PURCHASE_VOUCHER_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Main|branch_id|Integer|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Main|status|Text|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+PURCHASE_VOUCHER_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+PURCHASE_VOUCHER_Main|currency_id|Integer|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Main|sub_total|Decimal|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Main|tax_total|Decimal|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Main|discount_total|Decimal|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Main|round_off|Decimal|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Main|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+PURCHASE_VOUCHER_Line_Items|id|Integer|TRUE|FALSE||TRUE
+PURCHASE_VOUCHER_Line_Items|main_id|Integer|FALSE|TRUE|PURCHASE_VOUCHER_Main|TRUE
+PURCHASE_VOUCHER_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+PURCHASE_VOUCHER_Line_Items|description|Text|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+PURCHASE_VOUCHER_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+PURCHASE_VOUCHER_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+PURCHASE_VOUCHER_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+PURCHASE_VOUCHER_Line_Ledgers|main_id|Integer|FALSE|TRUE|PURCHASE_VOUCHER_Main|TRUE
+PURCHASE_VOUCHER_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+PURCHASE_VOUCHER_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+PURCHASE_VOUCHER_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Main|id|Integer|TRUE|FALSE||TRUE
+RECEIPT_NOTE_Main|voucher_no|Text|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Main|voucher_date|Date|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Main|reference_no|Text|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Main|narration|Text|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+RECEIPT_NOTE_Main|created_on|DateTime|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+RECEIPT_NOTE_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Main|branch_id|Integer|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Main|status|Text|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+RECEIPT_NOTE_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+RECEIPT_NOTE_Main|currency_id|Integer|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Main|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+RECEIPT_NOTE_Line_Items|id|Integer|TRUE|FALSE||TRUE
+RECEIPT_NOTE_Line_Items|main_id|Integer|FALSE|TRUE|RECEIPT_NOTE_Main|TRUE
+RECEIPT_NOTE_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+RECEIPT_NOTE_Line_Items|description|Text|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+RECEIPT_NOTE_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+RECEIPT_NOTE_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+RECEIPT_NOTE_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+RECEIPT_NOTE_Line_Ledgers|main_id|Integer|FALSE|TRUE|RECEIPT_NOTE_Main|TRUE
+RECEIPT_NOTE_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+RECEIPT_NOTE_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+RECEIPT_NOTE_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+CREDIT_NOTE_Main|id|Integer|TRUE|FALSE||TRUE
+CREDIT_NOTE_Main|voucher_no|Text|FALSE|FALSE||TRUE
+CREDIT_NOTE_Main|voucher_date|Date|FALSE|FALSE||TRUE
+CREDIT_NOTE_Main|reference_no|Text|FALSE|FALSE||FALSE
+CREDIT_NOTE_Main|narration|Text|FALSE|FALSE||FALSE
+CREDIT_NOTE_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+CREDIT_NOTE_Main|created_on|DateTime|FALSE|FALSE||TRUE
+CREDIT_NOTE_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+CREDIT_NOTE_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+CREDIT_NOTE_Main|branch_id|Integer|FALSE|FALSE||TRUE
+CREDIT_NOTE_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+CREDIT_NOTE_Main|status|Text|FALSE|FALSE||TRUE
+CREDIT_NOTE_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+CREDIT_NOTE_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+CREDIT_NOTE_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+CREDIT_NOTE_Main|currency_id|Integer|FALSE|FALSE||FALSE
+CREDIT_NOTE_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+CREDIT_NOTE_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+CREDIT_NOTE_Main|sub_total|Decimal|FALSE|FALSE||TRUE
+CREDIT_NOTE_Main|tax_total|Decimal|FALSE|FALSE||TRUE
+CREDIT_NOTE_Main|discount_total|Decimal|FALSE|FALSE||FALSE
+CREDIT_NOTE_Main|round_off|Decimal|FALSE|FALSE||FALSE
+CREDIT_NOTE_Line_Items|id|Integer|TRUE|FALSE||TRUE
+CREDIT_NOTE_Line_Items|main_id|Integer|FALSE|TRUE|CREDIT_NOTE_Main|TRUE
+CREDIT_NOTE_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+CREDIT_NOTE_Line_Items|description|Text|FALSE|FALSE||FALSE
+CREDIT_NOTE_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+CREDIT_NOTE_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+CREDIT_NOTE_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+CREDIT_NOTE_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+CREDIT_NOTE_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+CREDIT_NOTE_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+CREDIT_NOTE_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+CREDIT_NOTE_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+CREDIT_NOTE_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+CREDIT_NOTE_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+CREDIT_NOTE_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+CREDIT_NOTE_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+CREDIT_NOTE_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+CREDIT_NOTE_Line_Ledgers|main_id|Integer|FALSE|TRUE|CREDIT_NOTE_Main|TRUE
+CREDIT_NOTE_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+CREDIT_NOTE_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+CREDIT_NOTE_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+CREDIT_NOTE_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+DEBIT_NOTE_Main|id|Integer|TRUE|FALSE||TRUE
+DEBIT_NOTE_Main|voucher_no|Text|FALSE|FALSE||TRUE
+DEBIT_NOTE_Main|voucher_date|Date|FALSE|FALSE||TRUE
+DEBIT_NOTE_Main|reference_no|Text|FALSE|FALSE||FALSE
+DEBIT_NOTE_Main|narration|Text|FALSE|FALSE||FALSE
+DEBIT_NOTE_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+DEBIT_NOTE_Main|created_on|DateTime|FALSE|FALSE||TRUE
+DEBIT_NOTE_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+DEBIT_NOTE_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+DEBIT_NOTE_Main|branch_id|Integer|FALSE|FALSE||TRUE
+DEBIT_NOTE_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+DEBIT_NOTE_Main|status|Text|FALSE|FALSE||TRUE
+DEBIT_NOTE_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+DEBIT_NOTE_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+DEBIT_NOTE_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+DEBIT_NOTE_Main|currency_id|Integer|FALSE|FALSE||FALSE
+DEBIT_NOTE_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+DEBIT_NOTE_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+DEBIT_NOTE_Main|sub_total|Decimal|FALSE|FALSE||TRUE
+DEBIT_NOTE_Main|tax_total|Decimal|FALSE|FALSE||TRUE
+DEBIT_NOTE_Main|discount_total|Decimal|FALSE|FALSE||FALSE
+DEBIT_NOTE_Main|round_off|Decimal|FALSE|FALSE||FALSE
+DEBIT_NOTE_Line_Items|id|Integer|TRUE|FALSE||TRUE
+DEBIT_NOTE_Line_Items|main_id|Integer|FALSE|TRUE|DEBIT_NOTE_Main|TRUE
+DEBIT_NOTE_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+DEBIT_NOTE_Line_Items|description|Text|FALSE|FALSE||FALSE
+DEBIT_NOTE_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+DEBIT_NOTE_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+DEBIT_NOTE_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+DEBIT_NOTE_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+DEBIT_NOTE_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+DEBIT_NOTE_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+DEBIT_NOTE_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+DEBIT_NOTE_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+DEBIT_NOTE_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+DEBIT_NOTE_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+DEBIT_NOTE_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+DEBIT_NOTE_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+DEBIT_NOTE_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+DEBIT_NOTE_Line_Ledgers|main_id|Integer|FALSE|TRUE|DEBIT_NOTE_Main|TRUE
+DEBIT_NOTE_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+DEBIT_NOTE_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+DEBIT_NOTE_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+DEBIT_NOTE_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+PROFORMA_Main|id|Integer|TRUE|FALSE||TRUE
+PROFORMA_Main|voucher_no|Text|FALSE|FALSE||TRUE
+PROFORMA_Main|voucher_date|Date|FALSE|FALSE||TRUE
+PROFORMA_Main|reference_no|Text|FALSE|FALSE||FALSE
+PROFORMA_Main|narration|Text|FALSE|FALSE||FALSE
+PROFORMA_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+PROFORMA_Main|created_on|DateTime|FALSE|FALSE||TRUE
+PROFORMA_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+PROFORMA_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+PROFORMA_Main|branch_id|Integer|FALSE|FALSE||TRUE
+PROFORMA_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+PROFORMA_Main|status|Text|FALSE|FALSE||TRUE
+PROFORMA_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+PROFORMA_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+PROFORMA_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+PROFORMA_Main|currency_id|Integer|FALSE|FALSE||FALSE
+PROFORMA_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+PROFORMA_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+PROFORMA_Main|sub_total|Decimal|FALSE|FALSE||TRUE
+PROFORMA_Main|tax_total|Decimal|FALSE|FALSE||TRUE
+PROFORMA_Main|discount_total|Decimal|FALSE|FALSE||FALSE
+PROFORMA_Main|round_off|Decimal|FALSE|FALSE||FALSE
+PROFORMA_Line_Items|id|Integer|TRUE|FALSE||TRUE
+PROFORMA_Line_Items|main_id|Integer|FALSE|TRUE|PROFORMA_Main|TRUE
+PROFORMA_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+PROFORMA_Line_Items|description|Text|FALSE|FALSE||FALSE
+PROFORMA_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+PROFORMA_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+PROFORMA_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+PROFORMA_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+PROFORMA_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+PROFORMA_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+PROFORMA_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+PROFORMA_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+PROFORMA_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+PROFORMA_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+PROFORMA_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+PROFORMA_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+PROFORMA_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+PROFORMA_Line_Ledgers|main_id|Integer|FALSE|TRUE|PROFORMA_Main|TRUE
+PROFORMA_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+PROFORMA_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+PROFORMA_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+PROFORMA_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+QUOTATIONS_Main|id|Integer|TRUE|FALSE||TRUE
+QUOTATIONS_Main|voucher_no|Text|FALSE|FALSE||TRUE
+QUOTATIONS_Main|voucher_date|Date|FALSE|FALSE||TRUE
+QUOTATIONS_Main|reference_no|Text|FALSE|FALSE||FALSE
+QUOTATIONS_Main|narration|Text|FALSE|FALSE||FALSE
+QUOTATIONS_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+QUOTATIONS_Main|created_on|DateTime|FALSE|FALSE||TRUE
+QUOTATIONS_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+QUOTATIONS_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+QUOTATIONS_Main|branch_id|Integer|FALSE|FALSE||TRUE
+QUOTATIONS_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+QUOTATIONS_Main|status|Text|FALSE|FALSE||TRUE
+QUOTATIONS_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+QUOTATIONS_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+QUOTATIONS_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+QUOTATIONS_Main|currency_id|Integer|FALSE|FALSE||FALSE
+QUOTATIONS_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+QUOTATIONS_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+QUOTATIONS_Main|sub_total|Decimal|FALSE|FALSE||TRUE
+QUOTATIONS_Main|tax_total|Decimal|FALSE|FALSE||TRUE
+QUOTATIONS_Main|discount_total|Decimal|FALSE|FALSE||FALSE
+QUOTATIONS_Main|round_off|Decimal|FALSE|FALSE||FALSE
+QUOTATIONS_Line_Items|id|Integer|TRUE|FALSE||TRUE
+QUOTATIONS_Line_Items|main_id|Integer|FALSE|TRUE|QUOTATIONS_Main|TRUE
+QUOTATIONS_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+QUOTATIONS_Line_Items|description|Text|FALSE|FALSE||FALSE
+QUOTATIONS_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+QUOTATIONS_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+QUOTATIONS_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+QUOTATIONS_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+QUOTATIONS_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+QUOTATIONS_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+QUOTATIONS_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+QUOTATIONS_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+QUOTATIONS_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+QUOTATIONS_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+QUOTATIONS_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+QUOTATIONS_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+QUOTATIONS_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+QUOTATIONS_Line_Ledgers|main_id|Integer|FALSE|TRUE|QUOTATIONS_Main|TRUE
+QUOTATIONS_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+QUOTATIONS_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+QUOTATIONS_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+QUOTATIONS_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+RECEIPT_VOUCHER_Main|id|Integer|TRUE|FALSE||TRUE
+RECEIPT_VOUCHER_Main|voucher_no|Text|FALSE|FALSE||TRUE
+RECEIPT_VOUCHER_Main|voucher_date|Date|FALSE|FALSE||TRUE
+RECEIPT_VOUCHER_Main|reference_no|Text|FALSE|FALSE||FALSE
+RECEIPT_VOUCHER_Main|narration|Text|FALSE|FALSE||FALSE
+RECEIPT_VOUCHER_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+RECEIPT_VOUCHER_Main|created_on|DateTime|FALSE|FALSE||TRUE
+RECEIPT_VOUCHER_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+RECEIPT_VOUCHER_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+RECEIPT_VOUCHER_Main|branch_id|Integer|FALSE|FALSE||TRUE
+RECEIPT_VOUCHER_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+RECEIPT_VOUCHER_Main|status|Text|FALSE|FALSE||TRUE
+RECEIPT_VOUCHER_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+RECEIPT_VOUCHER_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+RECEIPT_VOUCHER_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+RECEIPT_VOUCHER_Main|currency_id|Integer|FALSE|FALSE||FALSE
+RECEIPT_VOUCHER_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+RECEIPT_VOUCHER_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+RECEIPT_VOUCHER_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+RECEIPT_VOUCHER_Line_Ledgers|main_id|Integer|FALSE|TRUE|RECEIPT_VOUCHER_Main|TRUE
+RECEIPT_VOUCHER_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+RECEIPT_VOUCHER_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+RECEIPT_VOUCHER_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+RECEIPT_VOUCHER_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+PAYMENT_VOUCHER_Main|id|Integer|TRUE|FALSE||TRUE
+PAYMENT_VOUCHER_Main|voucher_no|Text|FALSE|FALSE||TRUE
+PAYMENT_VOUCHER_Main|voucher_date|Date|FALSE|FALSE||TRUE
+PAYMENT_VOUCHER_Main|reference_no|Text|FALSE|FALSE||FALSE
+PAYMENT_VOUCHER_Main|narration|Text|FALSE|FALSE||FALSE
+PAYMENT_VOUCHER_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+PAYMENT_VOUCHER_Main|created_on|DateTime|FALSE|FALSE||TRUE
+PAYMENT_VOUCHER_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+PAYMENT_VOUCHER_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+PAYMENT_VOUCHER_Main|branch_id|Integer|FALSE|FALSE||TRUE
+PAYMENT_VOUCHER_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+PAYMENT_VOUCHER_Main|status|Text|FALSE|FALSE||TRUE
+PAYMENT_VOUCHER_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+PAYMENT_VOUCHER_Main|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+PAYMENT_VOUCHER_Main|contact_id|Integer|FALSE|TRUE|Contacts|FALSE
+PAYMENT_VOUCHER_Main|currency_id|Integer|FALSE|FALSE||FALSE
+PAYMENT_VOUCHER_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+PAYMENT_VOUCHER_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+PAYMENT_VOUCHER_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+PAYMENT_VOUCHER_Line_Ledgers|main_id|Integer|FALSE|TRUE|PAYMENT_VOUCHER_Main|TRUE
+PAYMENT_VOUCHER_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+PAYMENT_VOUCHER_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+PAYMENT_VOUCHER_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+PAYMENT_VOUCHER_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+CONTRA_VOUCHER_Main|id|Integer|TRUE|FALSE||TRUE
+CONTRA_VOUCHER_Main|voucher_no|Text|FALSE|FALSE||TRUE
+CONTRA_VOUCHER_Main|voucher_date|Date|FALSE|FALSE||TRUE
+CONTRA_VOUCHER_Main|reference_no|Text|FALSE|FALSE||FALSE
+CONTRA_VOUCHER_Main|narration|Text|FALSE|FALSE||FALSE
+CONTRA_VOUCHER_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+CONTRA_VOUCHER_Main|created_on|DateTime|FALSE|FALSE||TRUE
+CONTRA_VOUCHER_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+CONTRA_VOUCHER_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+CONTRA_VOUCHER_Main|branch_id|Integer|FALSE|FALSE||TRUE
+CONTRA_VOUCHER_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+CONTRA_VOUCHER_Main|status|Text|FALSE|FALSE||TRUE
+CONTRA_VOUCHER_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+CONTRA_VOUCHER_Main|currency_id|Integer|FALSE|FALSE||FALSE
+CONTRA_VOUCHER_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+CONTRA_VOUCHER_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+CONTRA_VOUCHER_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+CONTRA_VOUCHER_Line_Ledgers|main_id|Integer|FALSE|TRUE|CONTRA_VOUCHER_Main|TRUE
+CONTRA_VOUCHER_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+CONTRA_VOUCHER_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+CONTRA_VOUCHER_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+CONTRA_VOUCHER_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+JOURNAL_REGISTER_Main|id|Integer|TRUE|FALSE||TRUE
+JOURNAL_REGISTER_Main|voucher_no|Text|FALSE|FALSE||TRUE
+JOURNAL_REGISTER_Main|voucher_date|Date|FALSE|FALSE||TRUE
+JOURNAL_REGISTER_Main|reference_no|Text|FALSE|FALSE||FALSE
+JOURNAL_REGISTER_Main|narration|Text|FALSE|FALSE||FALSE
+JOURNAL_REGISTER_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+JOURNAL_REGISTER_Main|created_on|DateTime|FALSE|FALSE||TRUE
+JOURNAL_REGISTER_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+JOURNAL_REGISTER_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+JOURNAL_REGISTER_Main|branch_id|Integer|FALSE|FALSE||TRUE
+JOURNAL_REGISTER_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+JOURNAL_REGISTER_Main|status|Text|FALSE|FALSE||TRUE
+JOURNAL_REGISTER_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+JOURNAL_REGISTER_Main|currency_id|Integer|FALSE|FALSE||FALSE
+JOURNAL_REGISTER_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+JOURNAL_REGISTER_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+JOURNAL_REGISTER_Line_Ledgers|id|Integer|TRUE|FALSE||TRUE
+JOURNAL_REGISTER_Line_Ledgers|main_id|Integer|FALSE|TRUE|JOURNAL_REGISTER_Main|TRUE
+JOURNAL_REGISTER_Line_Ledgers|ledger_id|Integer|FALSE|TRUE|Ledgers|TRUE
+JOURNAL_REGISTER_Line_Ledgers|debit_amount|Decimal|FALSE|FALSE||FALSE
+JOURNAL_REGISTER_Line_Ledgers|credit_amount|Decimal|FALSE|FALSE||FALSE
+JOURNAL_REGISTER_Line_Ledgers|narration|Text|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Main|id|Integer|TRUE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Main|voucher_no|Text|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Main|voucher_date|Date|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Main|reference_no|Text|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Main|narration|Text|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+CURRENT_STOCK_ENTRY_Main|created_on|DateTime|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+CURRENT_STOCK_ENTRY_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Main|branch_id|Integer|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Main|status|Text|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Main|currency_id|Integer|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Main|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+CURRENT_STOCK_ENTRY_Line_Items|id|Integer|TRUE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Line_Items|main_id|Integer|FALSE|TRUE|CURRENT_STOCK_ENTRY_Main|TRUE
+CURRENT_STOCK_ENTRY_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+CURRENT_STOCK_ENTRY_Line_Items|description|Text|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+CURRENT_STOCK_ENTRY_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+CURRENT_STOCK_ENTRY_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+CURRENT_STOCK_ENTRY_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+CURRENT_STOCK_ENTRY_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Main|id|Integer|TRUE|FALSE||TRUE
+STOCK_JOURNAL_Main|voucher_no|Text|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Main|voucher_date|Date|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Main|reference_no|Text|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Main|narration|Text|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+STOCK_JOURNAL_Main|created_on|DateTime|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+STOCK_JOURNAL_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Main|branch_id|Integer|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Main|status|Text|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Main|currency_id|Integer|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Main|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+STOCK_JOURNAL_Line_Items|id|Integer|TRUE|FALSE||TRUE
+STOCK_JOURNAL_Line_Items|main_id|Integer|FALSE|TRUE|STOCK_JOURNAL_Main|TRUE
+STOCK_JOURNAL_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+STOCK_JOURNAL_Line_Items|description|Text|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+STOCK_JOURNAL_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+STOCK_JOURNAL_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+STOCK_JOURNAL_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+STOCK_JOURNAL_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Main|id|Integer|TRUE|FALSE||TRUE
+WASTAGE_ENTRIES_Main|voucher_no|Text|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Main|voucher_date|Date|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Main|reference_no|Text|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Main|narration|Text|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+WASTAGE_ENTRIES_Main|created_on|DateTime|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+WASTAGE_ENTRIES_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Main|branch_id|Integer|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Main|status|Text|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Main|currency_id|Integer|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Main|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+WASTAGE_ENTRIES_Line_Items|id|Integer|TRUE|FALSE||TRUE
+WASTAGE_ENTRIES_Line_Items|main_id|Integer|FALSE|TRUE|WASTAGE_ENTRIES_Main|TRUE
+WASTAGE_ENTRIES_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+WASTAGE_ENTRIES_Line_Items|description|Text|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+WASTAGE_ENTRIES_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+WASTAGE_ENTRIES_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+WASTAGE_ENTRIES_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+WASTAGE_ENTRIES_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+STOCK_ISSUE_REQUEST_Main|id|Integer|TRUE|FALSE||TRUE
+STOCK_ISSUE_REQUEST_Main|voucher_no|Text|FALSE|FALSE||TRUE
+STOCK_ISSUE_REQUEST_Main|voucher_date|Date|FALSE|FALSE||TRUE
+STOCK_ISSUE_REQUEST_Main|reference_no|Text|FALSE|FALSE||FALSE
+STOCK_ISSUE_REQUEST_Main|narration|Text|FALSE|FALSE||FALSE
+STOCK_ISSUE_REQUEST_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+STOCK_ISSUE_REQUEST_Main|created_on|DateTime|FALSE|FALSE||TRUE
+STOCK_ISSUE_REQUEST_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+STOCK_ISSUE_REQUEST_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+STOCK_ISSUE_REQUEST_Main|branch_id|Integer|FALSE|FALSE||TRUE
+STOCK_ISSUE_REQUEST_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+STOCK_ISSUE_REQUEST_Main|status|Text|FALSE|FALSE||TRUE
+STOCK_ISSUE_REQUEST_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+STOCK_ISSUE_REQUEST_Main|currency_id|Integer|FALSE|FALSE||FALSE
+STOCK_ISSUE_REQUEST_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+STOCK_ISSUE_REQUEST_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+STOCK_ISSUE_REQUEST_Main|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+STOCK_ISSUE_REQUEST_Line_Items|id|Integer|TRUE|FALSE||TRUE
+STOCK_ISSUE_REQUEST_Line_Items|main_id|Integer|FALSE|TRUE|STOCK_ISSUE_REQUEST_Main|TRUE
+STOCK_ISSUE_REQUEST_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+STOCK_ISSUE_REQUEST_Line_Items|description|Text|FALSE|FALSE||FALSE
+STOCK_ISSUE_REQUEST_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+STOCK_ISSUE_REQUEST_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+STOCK_ISSUE_REQUEST_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+STOCK_ISSUE_REQUEST_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+WORK_ORDER_Main|id|Integer|TRUE|FALSE||TRUE
+WORK_ORDER_Main|voucher_no|Text|FALSE|FALSE||TRUE
+WORK_ORDER_Main|voucher_date|Date|FALSE|FALSE||TRUE
+WORK_ORDER_Main|reference_no|Text|FALSE|FALSE||FALSE
+WORK_ORDER_Main|narration|Text|FALSE|FALSE||FALSE
+WORK_ORDER_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+WORK_ORDER_Main|created_on|DateTime|FALSE|FALSE||TRUE
+WORK_ORDER_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+WORK_ORDER_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+WORK_ORDER_Main|branch_id|Integer|FALSE|FALSE||TRUE
+WORK_ORDER_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+WORK_ORDER_Main|status|Text|FALSE|FALSE||TRUE
+WORK_ORDER_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+WORK_ORDER_Main|currency_id|Integer|FALSE|FALSE||FALSE
+WORK_ORDER_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+WORK_ORDER_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+WORK_ORDER_Line_Items|id|Integer|TRUE|FALSE||TRUE
+WORK_ORDER_Line_Items|main_id|Integer|FALSE|TRUE|WORK_ORDER_Main|TRUE
+WORK_ORDER_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+WORK_ORDER_Line_Items|description|Text|FALSE|FALSE||FALSE
+WORK_ORDER_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+WORK_ORDER_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+WORK_ORDER_Line_Items|rate|Decimal|FALSE|FALSE||TRUE
+WORK_ORDER_Line_Items|gross_amount|Decimal|FALSE|FALSE||TRUE
+WORK_ORDER_Line_Items|discount_percent|Decimal|FALSE|FALSE||FALSE
+WORK_ORDER_Line_Items|discount_amount|Decimal|FALSE|FALSE||FALSE
+WORK_ORDER_Line_Items|tax_id|Integer|FALSE|FALSE||FALSE
+WORK_ORDER_Line_Items|tax_percent|Decimal|FALSE|FALSE||FALSE
+WORK_ORDER_Line_Items|tax_amount|Decimal|FALSE|FALSE||FALSE
+WORK_ORDER_Line_Items|net_amount|Decimal|FALSE|FALSE||TRUE
+WORK_ORDER_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+WORK_ORDER_Line_Items|batch_no|Text|FALSE|FALSE||FALSE
+GODOWN_TRANSFER_Main|id|Integer|TRUE|FALSE||TRUE
+GODOWN_TRANSFER_Main|voucher_no|Text|FALSE|FALSE||TRUE
+GODOWN_TRANSFER_Main|voucher_date|Date|FALSE|FALSE||TRUE
+GODOWN_TRANSFER_Main|reference_no|Text|FALSE|FALSE||FALSE
+GODOWN_TRANSFER_Main|narration|Text|FALSE|FALSE||FALSE
+GODOWN_TRANSFER_Main|created_by|Integer|FALSE|TRUE|users|TRUE
+GODOWN_TRANSFER_Main|created_on|DateTime|FALSE|FALSE||TRUE
+GODOWN_TRANSFER_Main|modified_by|Integer|FALSE|TRUE|users|FALSE
+GODOWN_TRANSFER_Main|modified_on|DateTime|FALSE|FALSE||FALSE
+GODOWN_TRANSFER_Main|branch_id|Integer|FALSE|FALSE||TRUE
+GODOWN_TRANSFER_Main|fiscal_year|Text|FALSE|FALSE||TRUE
+GODOWN_TRANSFER_Main|status|Text|FALSE|FALSE||TRUE
+GODOWN_TRANSFER_Main|is_cancelled|Boolean|FALSE|FALSE||TRUE
+GODOWN_TRANSFER_Main|currency_id|Integer|FALSE|FALSE||FALSE
+GODOWN_TRANSFER_Main|exchange_rate|Decimal|FALSE|FALSE||FALSE
+GODOWN_TRANSFER_Main|total_amount|Decimal|FALSE|FALSE||TRUE
+GODOWN_TRANSFER_Main|from_godown_id|Integer|FALSE|TRUE|Godown|TRUE
+GODOWN_TRANSFER_Main|to_godown_id|Integer|FALSE|TRUE|Godown|TRUE
+GODOWN_TRANSFER_Line_Items|id|Integer|TRUE|FALSE||TRUE
+GODOWN_TRANSFER_Line_Items|main_id|Integer|FALSE|TRUE|GODOWN_TRANSFER_Main|TRUE
+GODOWN_TRANSFER_Line_Items|item_id|Integer|FALSE|TRUE|Inventory Items|TRUE
+GODOWN_TRANSFER_Line_Items|description|Text|FALSE|FALSE||FALSE
+GODOWN_TRANSFER_Line_Items|uom_id|Integer|FALSE|TRUE|unit_of_measurement|TRUE
+GODOWN_TRANSFER_Line_Items|quantity|Decimal|FALSE|FALSE||TRUE
+GODOWN_TRANSFER_Line_Items|godown_id|Integer|FALSE|TRUE|Godown|FALSE
+GODOWN_TRANSFER_Line_Items|batch_no|Text|FALSE|FALSE||FALSE

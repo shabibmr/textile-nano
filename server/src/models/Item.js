@@ -104,6 +104,98 @@ const Item = sequelize.define('Item', {
         defaultValue: false,
         field: 'is_serial_numbered'
     },
+    isProduced: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_produced'
+    },
+    isSemiFinished: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_semi_finished'
+    },
+    isPerishable: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_perishable'
+    },
+    isRawMaterial: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_raw_material'
+    },
+    isCustomItem: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_custom_item'
+    },
+    isWeighed: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_weighed'
+    },
+    isFavourite: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false,
+        field: 'is_favourite'
+    },
+    taxRate: {
+        type: DataTypes.DECIMAL(5, 2),
+        defaultValue: 0,
+        field: 'tax_rate'
+    },
+    storageLocation: {
+        type: DataTypes.STRING(100),
+        field: 'storage_location'
+    },
+    uomConversions: {
+        type: DataTypes.TEXT,
+        field: 'uom_conversions'
+    },
+    taxClass: {
+        type: DataTypes.STRING(50),
+        field: 'tax_class'
+    },
+    defaultVendor: {
+        type: DataTypes.INTEGER,
+        field: 'default_vendor'
+    },
+    defaultSection: {
+        type: DataTypes.STRING(100),
+        field: 'default_section'
+    },
+    itemAliases: {
+        type: DataTypes.TEXT,
+        field: 'item_aliases'
+    },
+    itemPlu: {
+        type: DataTypes.STRING(50),
+        field: 'item_plu'
+    },
+    maxDiscountAllowed: {
+        type: DataTypes.DECIMAL(5, 2),
+        field: 'max_discount_allowed'
+    },
+    openingBalanceDate: {
+        type: DataTypes.DATE,
+        field: 'opening_balance_date'
+    },
+    openingBalanceQuantity: {
+        type: DataTypes.DECIMAL(15, 4),
+        field: 'opening_balance_quantity'
+    },
+    openingBalanceValue: {
+        type: DataTypes.DECIMAL(15, 2),
+        field: 'opening_balance_value'
+    },
+    godownWiseBatchwiseEntries: {
+        type: DataTypes.TEXT,
+        field: 'godown_wise_batchwise_entries'
+    },
+    kotPrinters: {
+        type: DataTypes.TEXT,
+        field: 'kot_printers'
+    },
     displayImageUrl: {
         type: DataTypes.STRING(255),
         field: 'display_image_url'

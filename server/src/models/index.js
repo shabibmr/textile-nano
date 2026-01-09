@@ -1,4 +1,6 @@
 // Import all models
+const Company = require('./Company');
+const Branch = require('./Branch');
 const FiscalYear = require('./FiscalYear');
 const UserGroup = require('./UserGroup');
 const Department = require('./Department');
@@ -22,7 +24,11 @@ const UomConversion = require('./UomConversion');
 const Item = require('./Item');
 const ItemBatch = require('./ItemBatch');
 const SkuProperty = require('./SkuProperty');
+const SkuMaster = require('./SkuMaster');
+const SkuMapping = require('./SkuMapping');
+const ItemSku = require('./ItemSku');
 const BillOfMaterials = require('./BillOfMaterials');
+const ProductionRoute = require('./ProductionRoute');
 const Contact = require('./Contact');
 const Ledger = require('./Ledger');
 const Address = require('./Address');
@@ -35,6 +41,76 @@ const VoucherLedger = require('./VoucherLedger');
 const VoucherShippingDetail = require('./VoucherShippingDetail');
 const VoucherPaymentDetail = require('./VoucherPaymentDetail');
 
+// Supporting Transaction Tables
+const TransactionItems = require('./TransactionItems');
+const BatchesMain = require('./BatchesMain');
+const TransactionLedgers = require('./TransactionLedgers');
+const BillToBillMapping = require('./BillToBillMapping');
+const PaymentTransferDetails = require('./PaymentTransferDetails');
+const VoucherExportMapping = require('./VoucherExportMapping');
+const ItemMapping = require('./ItemMapping');
+const ShippingDetails = require('./ShippingDetails');
+
+// Sales Cycle Transactions
+const SalesOrderMain = require('./transactions/SalesOrderMain');
+const SalesOrderLineItems = require('./transactions/SalesOrderLineItems');
+const SalesOrderLineLedgers = require('./transactions/SalesOrderLineLedgers');
+const SalesVoucherMain = require('./transactions/SalesVoucherMain');
+const SalesVoucherLineItems = require('./transactions/SalesVoucherLineItems');
+const SalesVoucherLineLedgers = require('./transactions/SalesVoucherLineLedgers');
+const DeliveryNoteMain = require('./transactions/DeliveryNoteMain');
+const DeliveryNoteLineItems = require('./transactions/DeliveryNoteLineItems');
+const DeliveryNoteLineLedgers = require('./transactions/DeliveryNoteLineLedgers');
+const CreditNoteMain = require('./transactions/CreditNoteMain');
+const CreditNoteLineItems = require('./transactions/CreditNoteLineItems');
+const CreditNoteLineLedgers = require('./transactions/CreditNoteLineLedgers');
+
+// Purchase Cycle Transactions
+const PurchaseOrderMain = require('./transactions/PurchaseOrderMain');
+const PurchaseOrderLineItems = require('./transactions/PurchaseOrderLineItems');
+const PurchaseOrderLineLedgers = require('./transactions/PurchaseOrderLineLedgers');
+const PurchaseVoucherMain = require('./transactions/PurchaseVoucherMain');
+const PurchaseVoucherLineItems = require('./transactions/PurchaseVoucherLineItems');
+const PurchaseVoucherLineLedgers = require('./transactions/PurchaseVoucherLineLedgers');
+const ReceiptNoteMain = require('./transactions/ReceiptNoteMain');
+const ReceiptNoteLineItems = require('./transactions/ReceiptNoteLineItems');
+const ReceiptNoteLineLedgers = require('./transactions/ReceiptNoteLineLedgers');
+const DebitNoteMain = require('./transactions/DebitNoteMain');
+const DebitNoteLineItems = require('./transactions/DebitNoteLineItems');
+const DebitNoteLineLedgers = require('./transactions/DebitNoteLineLedgers');
+
+// Financial Vouchers
+const PaymentVoucherMain = require('./transactions/PaymentVoucherMain');
+const PaymentVoucherLineLedgers = require('./transactions/PaymentVoucherLineLedgers');
+const ReceiptVoucherMain = require('./transactions/ReceiptVoucherMain');
+const ReceiptVoucherLineLedgers = require('./transactions/ReceiptVoucherLineLedgers');
+const JournalRegisterMain = require('./transactions/JournalRegisterMain');
+const JournalRegisterLineLedgers = require('./transactions/JournalRegisterLineLedgers');
+const ContraVoucherMain = require('./transactions/ContraVoucherMain');
+const ContraVoucherLineLedgers = require('./transactions/ContraVoucherLineLedgers');
+
+// Stock Management Transactions
+const CurrentStockEntryMain = require('./transactions/CurrentStockEntryMain');
+const CurrentStockEntryLineItems = require('./transactions/CurrentStockEntryLineItems');
+const StockJournalMain = require('./transactions/StockJournalMain');
+const StockJournalLineItems = require('./transactions/StockJournalLineItems');
+const GodownTransferMain = require('./transactions/GodownTransferMain');
+const GodownTransferLineItems = require('./transactions/GodownTransferLineItems');
+const WastageEntriesMain = require('./transactions/WastageEntriesMain');
+const WastageEntriesLineItems = require('./transactions/WastageEntriesLineItems');
+const StockIssueRequestMain = require('./transactions/StockIssueRequestMain');
+const StockIssueRequestLineItems = require('./transactions/StockIssueRequestLineItems');
+
+// Production & Others
+const WorkOrderMain = require('./transactions/WorkOrderMain');
+const WorkOrderLineItems = require('./transactions/WorkOrderLineItems');
+const QuotationsMain = require('./transactions/QuotationsMain');
+const QuotationsLineItems = require('./transactions/QuotationsLineItems');
+const QuotationsLineLedgers = require('./transactions/QuotationsLineLedgers');
+const ProformaMain = require('./transactions/ProformaMain');
+const ProformaLineItems = require('./transactions/ProformaLineItems');
+const ProformaLineLedgers = require('./transactions/ProformaLineLedgers');
+
 const Attendance = require('./Attendance');
 const Leave = require('./Leave');
 const PayrollTransaction = require('./PayrollTransaction');
@@ -45,6 +121,10 @@ const BillWiseRecord = require('./BillWiseRecord');
 // =================================================================
 // LEVEL 1: INDEPENDENT MASTER ASSOCIATIONS
 // =================================================================
+
+// Branch → Company
+Branch.belongsTo(Company, { foreignKey: 'companyId', as: 'company' });
+Company.hasMany(Branch, { foreignKey: 'companyId', as: 'branches' });
 
 // Designation self-reference (hierarchy)
 Designation.belongsTo(Designation, { foreignKey: 'parentDesignationId', as: 'parentDesignation' });
@@ -93,11 +173,13 @@ Department.belongsTo(Employee, { foreignKey: 'headEmployeeId', as: 'head' });
 EmployeeSalaryDetail.belongsTo(Employee, { foreignKey: 'employeeId' });
 Employee.hasMany(EmployeeSalaryDetail, { foreignKey: 'employeeId', as: 'salaryDetails' });
 
-// UomConversion → Uom (from and to)
-UomConversion.belongsTo(Uom, { foreignKey: 'fromUomId', as: 'fromUom' });
-UomConversion.belongsTo(Uom, { foreignKey: 'toUomId', as: 'toUom' });
-Uom.hasMany(UomConversion, { foreignKey: 'fromUomId', as: 'conversionsFrom' });
-Uom.hasMany(UomConversion, { foreignKey: 'toUomId', as: 'conversionsTo' });
+// UomConversion → Uom (base and to units) and Item
+UomConversion.belongsTo(Uom, { foreignKey: 'baseUnit', as: 'baseUom' });
+UomConversion.belongsTo(Uom, { foreignKey: 'toUnit', as: 'toUom' });
+UomConversion.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+Uom.hasMany(UomConversion, { foreignKey: 'baseUnit', as: 'conversionsFrom' });
+Uom.hasMany(UomConversion, { foreignKey: 'toUnit', as: 'conversionsTo' });
+Item.hasMany(UomConversion, { foreignKey: 'itemId', as: 'uomConversions' });
 
 // Item → InventoryGroup
 Item.belongsTo(InventoryGroup, { foreignKey: 'groupId', as: 'group' });
@@ -119,19 +201,36 @@ Uom.hasMany(Item, { foreignKey: 'defaultUomId' });
 Item.belongsTo(TaxMaster, { foreignKey: 'taxId', as: 'tax' });
 TaxMaster.hasMany(Item, { foreignKey: 'taxId' });
 
+// Item → Contact (default vendor)
+Item.belongsTo(Contact, { foreignKey: 'defaultVendor', as: 'vendor' });
+
 // ItemBatch → Item
 ItemBatch.belongsTo(Item, { foreignKey: 'itemId' });
 Item.hasMany(ItemBatch, { foreignKey: 'itemId', as: 'batches' });
 
-// SkuProperty → Item
-SkuProperty.belongsTo(Item, { foreignKey: 'itemId' });
-Item.hasMany(SkuProperty, { foreignKey: 'itemId', as: 'properties' });
+// SkuProperty (no associations - standalone property definitions)
+
+// SkuMapping → SkuMaster and SkuProperty
+SkuMapping.belongsTo(SkuMaster, { foreignKey: 'skuId', as: 'sku' });
+SkuMapping.belongsTo(SkuProperty, { foreignKey: 'propId', as: 'property' });
+SkuMaster.hasMany(SkuMapping, { foreignKey: 'skuId', as: 'mappings' });
+SkuProperty.hasMany(SkuMapping, { foreignKey: 'propId', as: 'mappings' });
+
+// ItemSku → Item and SkuMaster
+ItemSku.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+ItemSku.belongsTo(SkuMaster, { foreignKey: 'skuId', as: 'sku' });
+Item.hasMany(ItemSku, { foreignKey: 'itemId', as: 'skuVariants' });
+SkuMaster.hasMany(ItemSku, { foreignKey: 'skuId', as: 'items' });
 
 // BillOfMaterials → Item (finished and raw)
-BillOfMaterials.belongsTo(Item, { foreignKey: 'finishedItemId', as: 'finishedItem' });
-BillOfMaterials.belongsTo(Item, { foreignKey: 'rawItemId', as: 'rawItem' });
-Item.hasMany(BillOfMaterials, { foreignKey: 'finishedItemId', as: 'bomAsFinished' });
-Item.hasMany(BillOfMaterials, { foreignKey: 'rawItemId', as: 'bomAsRaw' });
+BillOfMaterials.belongsTo(Item, { foreignKey: 'prodItem', as: 'finishedItem' });
+BillOfMaterials.belongsTo(Item, { foreignKey: 'rawItem', as: 'rawMaterial' });
+Item.hasMany(BillOfMaterials, { foreignKey: 'prodItem', as: 'bomAsFinished' });
+Item.hasMany(BillOfMaterials, { foreignKey: 'rawItem', as: 'bomAsRaw' });
+
+// ProductionRoute → Godown
+ProductionRoute.belongsTo(Godown, { foreignKey: 'prodUnit', as: 'productionUnit' });
+Godown.hasMany(ProductionRoute, { foreignKey: 'prodUnit', as: 'productionRoutes' });
 
 // Contact → PriceList
 Contact.belongsTo(PriceList, { foreignKey: 'priceListId' });
@@ -274,11 +373,279 @@ BillWiseRecord.belongsTo(Voucher, { foreignKey: 'voucherId', as: 'voucher' });
 Voucher.hasMany(BillWiseRecord, { foreignKey: 'voucherId', as: 'billWiseRecords' });
 
 // =================================================================
+// NEW TRANSACTION ENTITIES ASSOCIATIONS
+// =================================================================
+
+// ============ SUPPORTING TABLES ASSOCIATIONS ============
+
+// TransactionItems → Item, Godown, BatchesMain
+TransactionItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+TransactionItems.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+TransactionItems.belongsTo(BatchesMain, { foreignKey: 'batchId', as: 'batch' });
+TransactionItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+Item.hasMany(TransactionItems, { foreignKey: 'itemId', as: 'transactionItems' });
+
+// BatchesMain → Item, Godown
+BatchesMain.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+BatchesMain.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+Item.hasMany(BatchesMain, { foreignKey: 'itemId', as: 'batches' });
+
+// TransactionLedgers → Ledger
+TransactionLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+Ledger.hasMany(TransactionLedgers, { foreignKey: 'ledgerId', as: 'transactionLedgers' });
+
+// BillToBillMapping → Ledger
+BillToBillMapping.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+Ledger.hasMany(BillToBillMapping, { foreignKey: 'ledgerId', as: 'billMappings' });
+
+// ItemMapping → Item (source and target)
+ItemMapping.belongsTo(Item, { foreignKey: 'sourceItemId', as: 'sourceItem' });
+ItemMapping.belongsTo(Item, { foreignKey: 'targetItemId', as: 'targetItem' });
+Item.hasMany(ItemMapping, { foreignKey: 'sourceItemId', as: 'mappingsAsSource' });
+Item.hasMany(ItemMapping, { foreignKey: 'targetItemId', as: 'mappingsAsTarget' });
+
+// ============ SALES CYCLE ASSOCIATIONS ============
+
+// Sales Order: Main → LineItems, LineLedgers
+SalesOrderMain.hasMany(SalesOrderLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+SalesOrderLineItems.belongsTo(SalesOrderMain, { foreignKey: 'mainId', as: 'main' });
+SalesOrderMain.hasMany(SalesOrderLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+SalesOrderLineLedgers.belongsTo(SalesOrderMain, { foreignKey: 'mainId', as: 'main' });
+
+// Sales Order: Foreign Keys
+SalesOrderMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+SalesOrderMain.belongsTo(User, { foreignKey: 'modifiedBy', as: 'modifier' });
+SalesOrderMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+SalesOrderMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+SalesOrderMain.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+SalesOrderMain.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+SalesOrderLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+SalesOrderLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+SalesOrderLineItems.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+SalesOrderLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// Sales Voucher (Invoice): Main → LineItems, LineLedgers
+SalesVoucherMain.hasMany(SalesVoucherLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+SalesVoucherLineItems.belongsTo(SalesVoucherMain, { foreignKey: 'mainId', as: 'main' });
+SalesVoucherMain.hasMany(SalesVoucherLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+SalesVoucherLineLedgers.belongsTo(SalesVoucherMain, { foreignKey: 'mainId', as: 'main' });
+SalesVoucherMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+SalesVoucherMain.belongsTo(User, { foreignKey: 'modifiedBy', as: 'modifier' });
+SalesVoucherMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+SalesVoucherMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+SalesVoucherMain.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+SalesVoucherMain.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+SalesVoucherLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+SalesVoucherLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+SalesVoucherLineItems.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+SalesVoucherLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// Delivery Note: Main → LineItems, LineLedgers
+DeliveryNoteMain.hasMany(DeliveryNoteLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+DeliveryNoteLineItems.belongsTo(DeliveryNoteMain, { foreignKey: 'mainId', as: 'main' });
+DeliveryNoteMain.hasMany(DeliveryNoteLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+DeliveryNoteLineLedgers.belongsTo(DeliveryNoteMain, { foreignKey: 'mainId', as: 'main' });
+DeliveryNoteMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+DeliveryNoteMain.belongsTo(User, { foreignKey: 'modifiedBy', as: 'modifier' });
+DeliveryNoteMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+DeliveryNoteMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+DeliveryNoteMain.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+DeliveryNoteMain.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+DeliveryNoteLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+DeliveryNoteLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+DeliveryNoteLineItems.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+DeliveryNoteLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// Credit Note: Main → LineItems, LineLedgers
+CreditNoteMain.hasMany(CreditNoteLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+CreditNoteLineItems.belongsTo(CreditNoteMain, { foreignKey: 'mainId', as: 'main' });
+CreditNoteMain.hasMany(CreditNoteLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+CreditNoteLineLedgers.belongsTo(CreditNoteMain, { foreignKey: 'mainId', as: 'main' });
+CreditNoteMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+CreditNoteMain.belongsTo(User, { foreignKey: 'modifiedBy', as: 'modifier' });
+CreditNoteMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+CreditNoteMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+CreditNoteMain.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+CreditNoteLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+CreditNoteLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+CreditNoteLineItems.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+CreditNoteLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// ============ PURCHASE CYCLE ASSOCIATIONS ============
+
+// Purchase Order: Main → LineItems, LineLedgers
+PurchaseOrderMain.hasMany(PurchaseOrderLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+PurchaseOrderLineItems.belongsTo(PurchaseOrderMain, { foreignKey: 'mainId', as: 'main' });
+PurchaseOrderMain.hasMany(PurchaseOrderLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+PurchaseOrderLineLedgers.belongsTo(PurchaseOrderMain, { foreignKey: 'mainId', as: 'main' });
+PurchaseOrderMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+PurchaseOrderMain.belongsTo(User, { foreignKey: 'modifiedBy', as: 'modifier' });
+PurchaseOrderMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+PurchaseOrderMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+PurchaseOrderMain.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+PurchaseOrderMain.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+PurchaseOrderLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+PurchaseOrderLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+PurchaseOrderLineItems.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+PurchaseOrderLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// Purchase Voucher (Invoice): Similar pattern
+PurchaseVoucherMain.hasMany(PurchaseVoucherLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+PurchaseVoucherLineItems.belongsTo(PurchaseVoucherMain, { foreignKey: 'mainId', as: 'main' });
+PurchaseVoucherMain.hasMany(PurchaseVoucherLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+PurchaseVoucherLineLedgers.belongsTo(PurchaseVoucherMain, { foreignKey: 'mainId', as: 'main' });
+PurchaseVoucherMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+PurchaseVoucherMain.belongsTo(User, { foreignKey: 'modifiedBy', as: 'modifier' });
+PurchaseVoucherMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+PurchaseVoucherMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+PurchaseVoucherMain.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+PurchaseVoucherMain.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+PurchaseVoucherLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+PurchaseVoucherLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+PurchaseVoucherLineItems.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+PurchaseVoucherLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// Receipt Note, Debit Note (similar patterns - abbreviated for brevity)
+ReceiptNoteMain.hasMany(ReceiptNoteLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+ReceiptNoteLineItems.belongsTo(ReceiptNoteMain, { foreignKey: 'mainId', as: 'main' });
+ReceiptNoteMain.hasMany(ReceiptNoteLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+ReceiptNoteLineLedgers.belongsTo(ReceiptNoteMain, { foreignKey: 'mainId', as: 'main' });
+ReceiptNoteMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+ReceiptNoteMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+ReceiptNoteMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+ReceiptNoteLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+ReceiptNoteLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+ReceiptNoteLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+DebitNoteMain.hasMany(DebitNoteLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+DebitNoteLineItems.belongsTo(DebitNoteMain, { foreignKey: 'mainId', as: 'main' });
+DebitNoteMain.hasMany(DebitNoteLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+DebitNoteLineLedgers.belongsTo(DebitNoteMain, { foreignKey: 'mainId', as: 'main' });
+DebitNoteMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+DebitNoteMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+DebitNoteMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+DebitNoteLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+DebitNoteLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+DebitNoteLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// ============ FINANCIAL VOUCHERS ASSOCIATIONS ============
+
+// Payment Voucher: Main → LineLedgers (no LineItems)
+PaymentVoucherMain.hasMany(PaymentVoucherLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+PaymentVoucherLineLedgers.belongsTo(PaymentVoucherMain, { foreignKey: 'mainId', as: 'main' });
+PaymentVoucherMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+PaymentVoucherMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+PaymentVoucherMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+PaymentVoucherMain.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+PaymentVoucherLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// Receipt Voucher
+ReceiptVoucherMain.hasMany(ReceiptVoucherLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+ReceiptVoucherLineLedgers.belongsTo(ReceiptVoucherMain, { foreignKey: 'mainId', as: 'main' });
+ReceiptVoucherMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+ReceiptVoucherMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+ReceiptVoucherMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+ReceiptVoucherMain.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+ReceiptVoucherLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// Journal Register (no contact)
+JournalRegisterMain.hasMany(JournalRegisterLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+JournalRegisterLineLedgers.belongsTo(JournalRegisterMain, { foreignKey: 'mainId', as: 'main' });
+JournalRegisterMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+JournalRegisterMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+JournalRegisterLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// Contra Voucher (no contact, no ledger)
+ContraVoucherMain.hasMany(ContraVoucherLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+ContraVoucherLineLedgers.belongsTo(ContraVoucherMain, { foreignKey: 'mainId', as: 'main' });
+ContraVoucherMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+ContraVoucherMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+ContraVoucherLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// ============ STOCK MANAGEMENT ASSOCIATIONS ============
+
+// Current Stock Entry, Stock Journal, etc (no ledgers, only line items)
+CurrentStockEntryMain.hasMany(CurrentStockEntryLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+CurrentStockEntryLineItems.belongsTo(CurrentStockEntryMain, { foreignKey: 'mainId', as: 'main' });
+CurrentStockEntryMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+CurrentStockEntryMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+CurrentStockEntryMain.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+CurrentStockEntryLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+CurrentStockEntryLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+CurrentStockEntryLineItems.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
+
+StockJournalMain.hasMany(StockJournalLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+StockJournalLineItems.belongsTo(StockJournalMain, { foreignKey: 'mainId', as: 'main' });
+StockJournalMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+StockJournalMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+StockJournalLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+StockJournalLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+
+// Godown Transfer (special: has from_godown_id and to_godown_id)
+GodownTransferMain.hasMany(GodownTransferLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+GodownTransferLineItems.belongsTo(GodownTransferMain, { foreignKey: 'mainId', as: 'main' });
+GodownTransferMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+GodownTransferMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+GodownTransferMain.belongsTo(Godown, { foreignKey: 'fromGodownId', as: 'fromGodown' });
+GodownTransferMain.belongsTo(Godown, { foreignKey: 'toGodownId', as: 'toGodown' });
+GodownTransferLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+GodownTransferLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+
+WastageEntriesMain.hasMany(WastageEntriesLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+WastageEntriesLineItems.belongsTo(WastageEntriesMain, { foreignKey: 'mainId', as: 'main' });
+WastageEntriesMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+WastageEntriesMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+WastageEntriesLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+WastageEntriesLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+
+StockIssueRequestMain.hasMany(StockIssueRequestLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+StockIssueRequestLineItems.belongsTo(StockIssueRequestMain, { foreignKey: 'mainId', as: 'main' });
+StockIssueRequestMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+StockIssueRequestMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+StockIssueRequestLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+StockIssueRequestLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+
+// ============ PRODUCTION & OTHERS ASSOCIATIONS ============
+
+WorkOrderMain.hasMany(WorkOrderLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+WorkOrderLineItems.belongsTo(WorkOrderMain, { foreignKey: 'mainId', as: 'main' });
+WorkOrderMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+WorkOrderMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+WorkOrderLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+WorkOrderLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+
+QuotationsMain.hasMany(QuotationsLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+QuotationsLineItems.belongsTo(QuotationsMain, { foreignKey: 'mainId', as: 'main' });
+QuotationsMain.hasMany(QuotationsLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+QuotationsLineLedgers.belongsTo(QuotationsMain, { foreignKey: 'mainId', as: 'main' });
+QuotationsMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+QuotationsMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+QuotationsMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+QuotationsMain.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+QuotationsLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+QuotationsLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+QuotationsLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+ProformaMain.hasMany(ProformaLineItems, { foreignKey: 'mainId', as: 'lineItems', onDelete: 'CASCADE' });
+ProformaLineItems.belongsTo(ProformaMain, { foreignKey: 'mainId', as: 'main' });
+ProformaMain.hasMany(ProformaLineLedgers, { foreignKey: 'mainId', as: 'ledgerEntries', onDelete: 'CASCADE' });
+ProformaLineLedgers.belongsTo(ProformaMain, { foreignKey: 'mainId', as: 'main' });
+ProformaMain.belongsTo(User, { foreignKey: 'createdBy', as: 'creator' });
+ProformaMain.belongsTo(Branch, { foreignKey: 'branchId', as: 'branch' });
+ProformaMain.belongsTo(Contact, { foreignKey: 'contactId', as: 'contact' });
+ProformaMain.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+ProformaLineItems.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
+ProformaLineItems.belongsTo(Uom, { foreignKey: 'uomId', as: 'uom' });
+ProformaLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
+
+// =================================================================
 // EXPORTS
 // =================================================================
 
 module.exports = {
     // Level 1: Independent Masters
+    Company,
+    Branch,
     FiscalYear,
     UserGroup,
     Department,
@@ -303,19 +670,93 @@ module.exports = {
     Item,
     ItemBatch,
     SkuProperty,
+    SkuMaster,
+    SkuMapping,
+    ItemSku,
     BillOfMaterials,
+    ProductionRoute,
     Contact,
     Ledger,
     Address,
     SalesRoute,
     PriceListEntry,
 
-    // Level 3: Transactions
+    // Level 3: Legacy Transactions
     Voucher,
     VoucherItem,
     VoucherLedger,
     VoucherShippingDetail,
     VoucherPaymentDetail,
+
+    // Supporting Transaction Tables
+    TransactionItems,
+    BatchesMain,
+    TransactionLedgers,
+    BillToBillMapping,
+    PaymentTransferDetails,
+    VoucherExportMapping,
+    ItemMapping,
+    ShippingDetails,
+
+    // Sales Cycle Transactions
+    SalesOrderMain,
+    SalesOrderLineItems,
+    SalesOrderLineLedgers,
+    SalesVoucherMain,
+    SalesVoucherLineItems,
+    SalesVoucherLineLedgers,
+    DeliveryNoteMain,
+    DeliveryNoteLineItems,
+    DeliveryNoteLineLedgers,
+    CreditNoteMain,
+    CreditNoteLineItems,
+    CreditNoteLineLedgers,
+
+    // Purchase Cycle Transactions
+    PurchaseOrderMain,
+    PurchaseOrderLineItems,
+    PurchaseOrderLineLedgers,
+    PurchaseVoucherMain,
+    PurchaseVoucherLineItems,
+    PurchaseVoucherLineLedgers,
+    ReceiptNoteMain,
+    ReceiptNoteLineItems,
+    ReceiptNoteLineLedgers,
+    DebitNoteMain,
+    DebitNoteLineItems,
+    DebitNoteLineLedgers,
+
+    // Financial Vouchers
+    PaymentVoucherMain,
+    PaymentVoucherLineLedgers,
+    ReceiptVoucherMain,
+    ReceiptVoucherLineLedgers,
+    JournalRegisterMain,
+    JournalRegisterLineLedgers,
+    ContraVoucherMain,
+    ContraVoucherLineLedgers,
+
+    // Stock Management Transactions
+    CurrentStockEntryMain,
+    CurrentStockEntryLineItems,
+    StockJournalMain,
+    StockJournalLineItems,
+    GodownTransferMain,
+    GodownTransferLineItems,
+    WastageEntriesMain,
+    WastageEntriesLineItems,
+    StockIssueRequestMain,
+    StockIssueRequestLineItems,
+
+    // Production & Others
+    WorkOrderMain,
+    WorkOrderLineItems,
+    QuotationsMain,
+    QuotationsLineItems,
+    QuotationsLineLedgers,
+    ProformaMain,
+    ProformaLineItems,
+    ProformaLineLedgers,
 
     // HR Transactions
     Attendance,

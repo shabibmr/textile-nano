@@ -2,23 +2,35 @@ const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
 const UomConversion = sequelize.define('UomConversion', {
-    conversionId: {
+    uomConvId: {
         type: DataTypes.INTEGER,
         primaryKey: true,
         autoIncrement: true,
-        field: 'conversion_id'
+        field: 'uom_conv_id'
     },
-    fromUomId: {
+    baseUnit: {
         type: DataTypes.INTEGER,
-        field: 'from_uom_id'
+        allowNull: false,
+        field: 'base_unit'
     },
-    toUomId: {
+    toUnit: {
         type: DataTypes.INTEGER,
-        field: 'to_uom_id'
+        allowNull: false,
+        field: 'to_unit'
+    },
+    itemId: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        field: 'item_id'
     },
     conversionFactor: {
         type: DataTypes.DECIMAL(15, 6),
+        allowNull: false,
         field: 'conversion_factor'
+    },
+    barcode: {
+        type: DataTypes.STRING(100),
+        allowNull: true
     }
 }, {
     tableName: 'uom_conversions',
