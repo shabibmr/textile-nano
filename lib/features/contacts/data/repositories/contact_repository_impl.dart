@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failures.dart';
-import '../../../../core/models/accounting/contact.dart' as core;
 import '../../domain/entities/contact.dart';
 import '../../domain/repositories/contact_repository.dart';
 import '../datasources/contact_remote_data_source.dart';

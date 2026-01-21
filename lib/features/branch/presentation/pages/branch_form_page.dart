@@ -31,12 +31,15 @@ class _BranchFormPageState extends State<BranchFormPage> {
   @override
   void initState() {
     super.initState();
-    _branchNameController =
-        TextEditingController(text: widget.branch?.branchName ?? '');
-    _branchCodeController =
-        TextEditingController(text: widget.branch?.branchCode ?? '');
-    _addressController =
-        TextEditingController(text: widget.branch?.address ?? '');
+    _branchNameController = TextEditingController(
+      text: widget.branch?.branchName ?? '',
+    );
+    _branchCodeController = TextEditingController(
+      text: widget.branch?.branchCode ?? '',
+    );
+    _addressController = TextEditingController(
+      text: widget.branch?.address ?? '',
+    );
     _gstinController = TextEditingController(text: widget.branch?.gstin ?? '');
     _selectedCompanyId = widget.branch?.companyId;
     _isActive = widget.branch?.isActive ?? true;
@@ -59,9 +62,7 @@ class _BranchFormPageState extends State<BranchFormPage> {
     final isEditing = widget.branch != null;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? 'Edit Branch' : 'New Branch'),
-      ),
+      appBar: AppBar(title: Text(isEditing ? 'Edit Branch' : 'New Branch')),
       body: MultiBlocListener(
         listeners: [
           BlocListener<BranchBloc, BranchState>(
@@ -106,7 +107,7 @@ class _BranchFormPageState extends State<BranchFormPage> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   DropdownButtonFormField<int>(
-                    value: _selectedCompanyId,
+                    initialValue: _selectedCompanyId,
                     decoration: const InputDecoration(
                       labelText: 'Company',
                       hintText: 'Select company',
@@ -211,8 +212,9 @@ class _BranchFormPageState extends State<BranchFormPage> {
         branchCode: _branchCodeController.text.isNotEmpty
             ? _branchCodeController.text
             : null,
-        address:
-            _addressController.text.isNotEmpty ? _addressController.text : null,
+        address: _addressController.text.isNotEmpty
+            ? _addressController.text
+            : null,
         gstin: _gstinController.text.isNotEmpty ? _gstinController.text : null,
         isActive: _isActive,
       );

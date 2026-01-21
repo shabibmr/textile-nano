@@ -19,98 +19,168 @@ import '../../domain/repositories/sales_repository.dart';
 import '../../domain/usecases/sales_usecases.dart';
 import '../bloc/sales_bloc.dart';
 import 'create_sales_order_page.dart';
+import 'sales_invoices_page.dart'; // Import the new page
 
 /// Sales tab content for the home shell
-class SalesPage extends StatelessWidget {
+class SalesPage extends StatefulWidget {
   const SalesPage({super.key});
+
+  @override
+  State<SalesPage> createState() => _SalesPageState();
+}
+
+class _SalesPageState extends State<SalesPage>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  SalesBloc? _salesBloc;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(_handleTabSelection);
+  }
+
+  void _handleTabSelection() {
+    if (_tabController.indexIsChanging ||
+        _tabController.index == _tabController.animation?.value) {
+      if (_salesBloc != null) {
+        if (_tabController.index == 0) {
+          _salesBloc!.add(const LoadSalesOrdersEvent());
+        } else {
+          _salesBloc!.add(const LoadSalesInvoicesEvent());
+        }
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabController.removeListener(_handleTabSelection);
+    _tabController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) {
         final repository = context.read<SalesRepository>();
-        return SalesBloc(
+        _salesBloc = SalesBloc(
           getSalesOrders: GetSalesOrders(repository),
           createSalesOrderUseCase: CreateSalesOrder(repository),
           updateSalesOrderUseCase: UpdateSalesOrder(repository),
           deleteSalesOrderUseCase: DeleteSalesOrder(repository),
-        )..add(const LoadSalesOrdersEvent());
+          // Sales Invoice use cases
+          getSalesInvoices: GetSalesInvoices(repository),
+          getSalesInvoice: GetSalesInvoice(repository),
+          createSalesInvoice: CreateSalesInvoice(repository),
+          updateSalesInvoice: UpdateSalesInvoice(repository),
+          deleteSalesInvoice: DeleteSalesInvoice(repository),
+          postSalesInvoice: PostSalesInvoice(repository),
+        )..add(const LoadSalesOrdersEvent()); // Initial load order
+        return _salesBloc!;
       },
       child: Column(
         children: [
           Container(
             color: Theme.of(context).colorScheme.surface,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
               children: [
-                Text(
-                  'Sales Orders',
-                  style: Theme.of(context).textTheme.titleLarge,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Sales',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ],
+                  ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.refresh),
-                  onPressed: () {
-                    context.read<SalesBloc>().add(const LoadSalesOrdersEvent());
-                  },
+                TabBar(
+                  controller: _tabController,
+                  tabs: const [
+                    Tab(text: 'Orders'),
+                    Tab(text: 'Invoices'),
+                  ],
                 ),
               ],
             ),
           ),
           Expanded(
-            child: BlocBuilder<SalesBloc, SalesState>(
-              builder: (context, state) {
-                if (state is SalesLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (state is SalesError) {
-                  return Center(child: Text(state.message));
-                } else if (state is SalesLoaded) {
-                  if (state.orders.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.receipt_long_outlined,
-                            size: 64,
-                            color: Colors.grey[400],
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'No Sales Orders found',
-                            style: TextStyle(color: Colors.grey[600]),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                  return ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: state.orders.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      return SalesOrderListItem(order: state.orders[index]);
-                    },
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Align(
-              alignment: Alignment.bottomRight,
-              child: FloatingActionButton.extended(
-                onPressed: () => _showCreateOrderDialog(context),
-                icon: const Icon(Icons.add),
-                label: const Text('New Order'),
-              ),
+            child: TabBarView(
+              controller: _tabController,
+              children: const [_SalesOrdersView(), SalesInvoicesPage()],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SalesOrdersView extends StatelessWidget {
+  const _SalesOrdersView();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        // Refresh button inside the view?
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: () {
+                context.read<SalesBloc>().add(const LoadSalesOrdersEvent());
+              },
+            ),
+          ),
+        ),
+        Expanded(
+          child: BlocBuilder<SalesBloc, SalesState>(
+            builder: (context, state) {
+              if (state is SalesLoading) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (state is SalesError) {
+                return Center(child: Text(state.message));
+              } else if (state is SalesLoaded) {
+                if (state.orders.isEmpty) {
+                  return const Center(child: Text('No Sales Orders found'));
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: state.orders.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    return SalesOrderListItem(order: state.orders[index]);
+                  },
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Align(
+            alignment: Alignment.bottomRight,
+            child: FloatingActionButton.extended(
+              onPressed: () => _showCreateOrderDialog(context),
+              icon: const Icon(Icons.add),
+              label: const Text('New Order'),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

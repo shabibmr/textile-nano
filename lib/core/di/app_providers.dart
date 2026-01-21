@@ -26,6 +26,15 @@ import '../../features/purchases/data/repositories/mock_purchase_repository.dart
 import '../../features/purchases/domain/repositories/purchase_repository.dart';
 import '../../features/sales/data/repositories/mock_sales_repository.dart';
 import '../../features/sales/domain/repositories/sales_repository.dart';
+import '../../features/users/data/datasources/user_group_remote_data_source.dart';
+import '../../features/users/data/repositories/user_group_repository_impl.dart';
+import '../../features/users/domain/repositories/user_group_repository.dart';
+import '../../features/hr/data/datasources/department_remote_data_source.dart';
+import '../../features/hr/data/repositories/department_repository_impl.dart';
+import '../../features/hr/domain/repositories/department_repository.dart';
+import '../../features/hr/data/datasources/designation_remote_data_source.dart';
+import '../../features/hr/data/repositories/designation_repository_impl.dart';
+import '../../features/hr/domain/repositories/designation_repository.dart';
 import '../services/tenant_provider.dart';
 
 class AppProviders extends StatelessWidget {
@@ -70,6 +79,27 @@ class AppProviders extends StatelessWidget {
     final accountRepository = MockAccountRepository();
     final purchaseRepository = MockPurchaseRepository();
 
+    final userGroupRemoteDataSource = UserGroupRemoteDataSourceImpl(
+      client: dio,
+    );
+    final userGroupRepository = UserGroupRepositoryImpl(
+      remoteDataSource: userGroupRemoteDataSource,
+    );
+
+    final departmentRemoteDataSource = DepartmentRemoteDataSourceImpl(
+      client: dio,
+    );
+    final departmentRepository = DepartmentRepositoryImpl(
+      remoteDataSource: departmentRemoteDataSource,
+    );
+
+    final designationRemoteDataSource = DesignationRemoteDataSourceImpl(
+      client: dio,
+    );
+    final designationRepository = DesignationRepositoryImpl(
+      remoteDataSource: designationRemoteDataSource,
+    );
+
     return MultiRepositoryProvider(
       providers: [
         // Services
@@ -89,6 +119,15 @@ class AppProviders extends StatelessWidget {
         RepositoryProvider<ContactRepository>.value(value: contactRepository),
         RepositoryProvider<AccountRepository>.value(value: accountRepository),
         RepositoryProvider<PurchaseRepository>.value(value: purchaseRepository),
+        RepositoryProvider<UserGroupRepository>.value(
+          value: userGroupRepository,
+        ),
+        RepositoryProvider<DepartmentRepository>.value(
+          value: departmentRepository,
+        ),
+        RepositoryProvider<DesignationRepository>.value(
+          value: designationRepository,
+        ),
       ],
       child: BlocProvider(
         create: (context) => AuthBloc(

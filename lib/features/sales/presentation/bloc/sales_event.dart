@@ -7,6 +7,10 @@ abstract class SalesEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+// ======================================================================
+// SALES ORDER EVENTS
+// ======================================================================
+
 class LoadSalesOrdersEvent extends SalesEvent {
   const LoadSalesOrdersEvent();
 }
@@ -30,6 +34,54 @@ class UpdateSalesOrderStatusEvent extends SalesEvent {
 class DeleteSalesOrderEvent extends SalesEvent {
   final String id;
   const DeleteSalesOrderEvent(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}
+
+// ======================================================================
+// SALES INVOICE EVENTS
+// ======================================================================
+
+class LoadSalesInvoicesEvent extends SalesEvent {
+  const LoadSalesInvoicesEvent();
+}
+
+class LoadSalesInvoiceEvent extends SalesEvent {
+  final String id;
+  const LoadSalesInvoiceEvent(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}
+
+class CreateSalesInvoiceEvent extends SalesEvent {
+  final SalesInvoice invoice;
+  const CreateSalesInvoiceEvent(this.invoice);
+
+  @override
+  List<Object?> get props => [invoice];
+}
+
+class UpdateSalesInvoiceEvent extends SalesEvent {
+  final SalesInvoice invoice;
+  const UpdateSalesInvoiceEvent(this.invoice);
+
+  @override
+  List<Object?> get props => [invoice];
+}
+
+class DeleteSalesInvoiceEvent extends SalesEvent {
+  final String id;
+  const DeleteSalesInvoiceEvent(this.id);
+
+  @override
+  List<Object?> get props => [id];
+}
+
+class PostSalesInvoiceEvent extends SalesEvent {
+  final String id;
+  const PostSalesInvoiceEvent(this.id);
 
   @override
   List<Object?> get props => [id];

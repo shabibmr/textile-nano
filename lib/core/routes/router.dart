@@ -6,6 +6,7 @@ import '../../../features/auth/presentation/pages/dashboard_page.dart';
 import '../../../features/auth/presentation/pages/tenant_selection_page.dart';
 import '../../../features/auth/domain/entities/user.dart';
 import '../../../features/auth/domain/repositories/auth_repository.dart';
+import '../../../features/users/presentation/pages/user_groups_page.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -25,6 +26,10 @@ final router = GoRouter(
     GoRoute(
       path: '/dashboard',
       builder: (context, state) => const DashboardPage(),
+    ),
+    GoRoute(
+      path: '/user-groups',
+      builder: (context, state) => const UserGroupsPage(),
     ),
   ],
   redirect: (context, state) async {

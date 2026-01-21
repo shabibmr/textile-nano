@@ -62,13 +62,13 @@ class PopupEditor extends StatelessWidget {
           fullscreenDialog: true,
           builder: (context) => PopupEditor(
             title: title,
-            child: child,
             onSave: onSave,
             onCancel: onCancel,
             saveButtonText: saveButtonText,
             cancelButtonText: cancelButtonText,
             canSave: canSave,
             actions: actions,
+            child: child,
           ),
         ),
       );
@@ -78,7 +78,9 @@ class PopupEditor extends StatelessWidget {
       return showDialog<T>(
         context: context,
         builder: (context) => Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           clipBehavior: Clip.antiAlias,
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -87,13 +89,13 @@ class PopupEditor extends StatelessWidget {
             ),
             child: PopupEditor(
               title: title,
-              child: child,
               onSave: onSave,
               onCancel: onCancel,
               saveButtonText: saveButtonText,
               cancelButtonText: cancelButtonText,
               canSave: canSave,
               actions: actions,
+              child: child,
             ),
           ),
         ),
@@ -123,7 +125,9 @@ class PopupEditor extends StatelessWidget {
               backgroundColor: canSave ? null : theme.disabledColor,
             )
           : null,
-      bottomNavigationBar: onCancel != null ? _buildCancelBar(context, theme) : null,
+      bottomNavigationBar: onCancel != null
+          ? _buildCancelBar(context, theme)
+          : null,
     );
   }
 

@@ -39,15 +39,14 @@ class AddEditAccountPageState extends State<AddEditAccountPage> {
         padding: const EdgeInsets.all(24),
         children: [
           DropdownButtonFormField<AccountType>(
-            value: _selectedType, // Changed initialValue to value
+            initialValue: _selectedType,
             decoration: const InputDecoration(
               labelText: 'Type',
               border: OutlineInputBorder(),
             ),
             items: AccountType.values
                 .map(
-                  (t) =>
-                      DropdownMenuItem(value: t, child: Text(t.displayName)),
+                  (t) => DropdownMenuItem(value: t, child: Text(t.displayName)),
                 )
                 .toList(),
             onChanged: (v) => setState(() => _selectedType = v!),

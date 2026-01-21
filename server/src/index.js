@@ -90,6 +90,10 @@ app.use('/api/production-routes', productionRouteRoutes);
 app.use('/api/products', itemRoutes); // Redirect old product routes to items
 app.use('/api/accounts', ledgerRoutes); // Redirect old account routes to ledgers
 
+// NEW: Transaction routes (all 17+ transaction endpoints)
+const transactionRoutes = require('./routes/transactionRoutes');
+app.use('/api/transactions', transactionRoutes);
+
 // Basic route
 app.get('/', (req, res) => {
     res.json({

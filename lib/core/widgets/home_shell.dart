@@ -10,6 +10,10 @@ import '../../features/accounts/presentation/pages/accounts_page.dart';
 import '../../features/sales/presentation/pages/sales_page.dart';
 import '../../features/purchases/presentation/pages/purchases_page.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+
+import '../../features/users/presentation/pages/user_groups_page.dart';
+import '../../features/hr/presentation/pages/departments_page.dart';
+import '../../features/hr/presentation/pages/designations_page.dart';
 import 'dashboard_tab_content.dart';
 
 /// Main shell widget for the single-page app architecture.
@@ -56,6 +60,21 @@ class _HomeShellState extends State<HomeShell> {
       icon: Icons.receipt_outlined,
       selectedIcon: Icons.receipt,
     ),
+    _TabConfig(
+      label: 'Groups',
+      icon: Icons.group_outlined,
+      selectedIcon: Icons.group,
+    ),
+    _TabConfig(
+      label: 'Departments',
+      icon: Icons.business_outlined,
+      selectedIcon: Icons.business,
+    ),
+    _TabConfig(
+      label: 'Designations',
+      icon: Icons.badge_outlined,
+      selectedIcon: Icons.badge,
+    ),
   ];
 
   @override
@@ -96,16 +115,16 @@ class _HomeShellState extends State<HomeShell> {
                   state.themeMode == ThemeMode.light
                       ? Icons.light_mode
                       : state.themeMode == ThemeMode.dark
-                          ? Icons.dark_mode
-                          : Icons.brightness_auto,
+                      ? Icons.dark_mode
+                      : Icons.brightness_auto,
                 ),
                 tooltip: 'Toggle Theme',
                 onPressed: () {
                   final newMode = state.themeMode == ThemeMode.light
                       ? ThemeMode.dark
                       : state.themeMode == ThemeMode.dark
-                          ? ThemeMode.system
-                          : ThemeMode.light;
+                      ? ThemeMode.system
+                      : ThemeMode.light;
                   context.read<ThemeCubit>().updateTheme(newMode);
                 },
               );
@@ -129,14 +148,8 @@ class _HomeShellState extends State<HomeShell> {
               }
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'profile',
-                child: Text('Profile'),
-              ),
-              const PopupMenuItem(
-                value: 'logout',
-                child: Text('Logout'),
-              ),
+              const PopupMenuItem(value: 'profile', child: Text('Profile')),
+              const PopupMenuItem(value: 'logout', child: Text('Logout')),
             ],
           ),
           const SizedBox(width: 8),
@@ -177,6 +190,9 @@ class _HomeShellState extends State<HomeShell> {
                 AccountsPage(),
                 SalesPage(),
                 PurchasesPage(),
+                UserGroupsPage(),
+                DepartmentsPage(),
+                DesignationsPage(),
               ],
             ),
           ),

@@ -7,11 +7,7 @@ class InventoryGroupEditor extends StatefulWidget {
   final InventoryGroup? group;
   final List<InventoryGroup> allGroups;
 
-  const InventoryGroupEditor({
-    super.key,
-    this.group,
-    required this.allGroups,
-  });
+  const InventoryGroupEditor({super.key, this.group, required this.allGroups});
 
   @override
   State<InventoryGroupEditor> createState() => InventoryGroupEditorState();
@@ -34,7 +30,7 @@ class InventoryGroupEditorState extends State<InventoryGroupEditor> {
         );
       } catch (_) {
         // Parent might not be in the list or deleted
-        _selectedParent = null; 
+        _selectedParent = null;
         // Or if we have the object but not in list, might want to keep it?
         // For now, if not in list, we reset.
       }
@@ -69,8 +65,8 @@ class InventoryGroupEditorState extends State<InventoryGroupEditor> {
   Widget build(BuildContext context) {
     // Filter out self from parent options to avoid cycles (simple check)
     final parentOptions = widget.allGroups.where((g) {
-        if (widget.group == null) return true;
-        return g.id != widget.group!.id;
+      if (widget.group == null) return true;
+      return g.id != widget.group!.id;
     }).toList();
 
     return Form(
@@ -93,7 +89,7 @@ class InventoryGroupEditorState extends State<InventoryGroupEditor> {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<InventoryGroup>(
-            value: _selectedParent,
+            initialValue: _selectedParent,
             decoration: const InputDecoration(
               labelText: 'Parent Group (Optional)',
               border: OutlineInputBorder(),
