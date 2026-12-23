@@ -1,4 +1,5 @@
 import 'kandoora_style.dart';
+import 'stitching_service.dart';
 
 /// The units displayed to the operator. Canonical storage is integer micrometres.
 enum MeasurementUnit {
@@ -142,6 +143,7 @@ class MeasurementRevision {
     required Map<String, int> values,
     required this.notes,
     this.style = const KandooraStyle.empty(),
+    this.stitching = const StitchingSelection(services: []),
   }) : values = Map.unmodifiable(values);
 
   final String id;
@@ -154,6 +156,7 @@ class MeasurementRevision {
   final Map<String, int> values;
   final String notes;
   final KandooraStyle style;
+  final StitchingSelection stitching;
 }
 
 abstract interface class TailoringRepository {
