@@ -2,10 +2,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 import '../domain/measurements.dart';
 import '../domain/kandoora_style.dart';
+import '../domain/style_catalogue.dart';
 
 class MeasurementState {
   const MeasurementState({
     this.template,
+    this.catalogue = kandooraCatalogue,
     this.history = const [],
     this.draft = const {},
     this.unit = MeasurementUnit.inch,
@@ -18,6 +20,7 @@ class MeasurementState {
   });
 
   final GarmentTemplate? template;
+  final StyleCatalogue catalogue;
   final List<MeasurementRevision> history;
   final Map<String, String> draft;
   final MeasurementUnit unit;
@@ -30,6 +33,7 @@ class MeasurementState {
 
   MeasurementState copyWith({
     GarmentTemplate? template,
+    StyleCatalogue? catalogue,
     List<MeasurementRevision>? history,
     Map<String, String>? draft,
     MeasurementUnit? unit,
@@ -41,6 +45,7 @@ class MeasurementState {
     String? message,
   }) => MeasurementState(
     template: template ?? this.template,
+    catalogue: catalogue ?? this.catalogue,
     history: List.unmodifiable(history ?? this.history),
     draft: Map.unmodifiable(draft ?? this.draft),
     unit: unit ?? this.unit,
@@ -57,7 +62,8 @@ class MeasurementCubit extends Cubit<MeasurementState> {
   MeasurementCubit(this.repository, {
     required this.tenantId,
     required this.customerId,
-  }) : super(const MeasurementState());
+    StyleCatalogue? catalogue,
+  }) : super(MeasurementState(catalogue: catalogue ?? kandooraCatalogue));
 
   final TailoringRepository repository;
   final String tenantId;
@@ -86,13 +92,23 @@ class MeasurementCubit extends Cubit<MeasurementState> {
     if (!state.busy) emit(state.copyWith(notes: value, dirty: true));
   }
 
-  void editStyle(KandooraStyleGroup group, KandooraStyleOption? option) {
-    if (state.busy || state.template == null ||
-        state.style.selectionFor(group) == option) return;
-    emit(state.copyWith(
-      style: state.style.withSelection(group, option),
-      dirty: true,
-    ));
+  /// Accepts catalogue group/option IDs. Unknown IDs are rejected.
+  void editStyle(String groupId, String? optionId) {
+    if (state.busy || state.template == null) return;
+    try {
+      final group = KandooraStyleGroup.values.firstWhere((g) => g.id == groupId);
+      KandooraStyleOption? option;
+      if (optionId != null) {
+        option = group.options.firstWhere((o) => o.id == optionId);
+      }
+      if (state.style.selectionFor(group) == option) return;
+      emit(state.copyWith(
+        style: state.style.withSelection(group, option),
+        dirty: true,
+      ));
+    } catch (_) {
+      // Unknown group or option — ignore to keep the draft valid.
+    }
   }
 
   void changeUnit(MeasurementUnit unit) {
@@ -129,7 +145,6 @@ class MeasurementCubit extends Cubit<MeasurementState> {
       revision.templateId == state.template?.id &&
       revision.basis == MeasurementBasis.finishedGarment;
 
-  /// Reuse styles independently so current measurements and notes are retained.
   void usePreviousStyle(MeasurementRevision revision) {
     if (state.busy || !_matchesScope(revision) ||
         state.style.sameAs(revision.style)) return;
@@ -183,6 +198,8 @@ class MeasurementCubit extends Cubit<MeasurementState> {
     }
     emit(state.copyWith(busy: true, errors: const {}));
     try {
+      // Validate style against the active catalogue before saving.
+      state.catalogue.validate(state.style.toValues());
       final revision = await repository.save(MeasurementRevision(
         id: const Uuid().v4(), tenantId: tenantId, customerId: customerId,
         templateId: template.id, templateVersion: template.version,
