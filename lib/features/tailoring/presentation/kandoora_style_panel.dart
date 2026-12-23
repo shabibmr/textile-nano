@@ -1,0 +1,299 @@
+import 'package:flutter/material.dart';
+import '../domain/kandoora_style.dart';
+
+/// Four compact controls. The selected style is visible next to the garment;
+/// each menu shows close-up technical drawings rather than text-only options.
+class KandooraStylePanel extends StatelessWidget {
+  const KandooraStylePanel({
+    super.key,
+    required this.style,
+    required this.enabled,
+    required this.onChanged,
+    this.onReuseStyle,
+  });
+
+  final KandooraStyle style;
+  final bool enabled;
+  final void Function(KandooraStyleGroup, KandooraStyleOption?) onChanged;
+  final VoidCallback? onReuseStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('Kandoora styles', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        for (final group in KandooraStyleGroup.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: _StylePicker(
+              group: group,
+              selection: style.selectionFor(group),
+              enabled: enabled,
+              onChanged: (option) => onChanged(group, option),
+            ),
+          ),
+        if (onReuseStyle != null)
+          TextButton.icon(
+            key: const ValueKey('reuse-style'),
+            onPressed: enabled ? onReuseStyle : null,
+            icon: const Icon(Icons.history, size: 17),
+            label: const Text('Use previous style'),
+          ),
+      ],
+    );
+  }
+}
+
+class _StylePicker extends StatelessWidget {
+  const _StylePicker({
+    required this.group,
+    required this.selection,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final KandooraStyleGroup group;
+  final KandooraStyleOption? selection;
+  final bool enabled;
+  final ValueChanged<KandooraStyleOption?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return PopupMenuButton<String>(
+      key: ValueKey('style-${group.id}'),
+      tooltip: 'Choose ${group.label.toLowerCase()} style',
+      enabled: enabled,
+      initialValue: selection?.id ?? 'unspecified',
+      onSelected: (id) => onChanged(id == 'unspecified' ? null :
+        group.options.firstWhere((option) => option.id == id)),
+      itemBuilder: (context) => [
+        for (final option in group.options)
+          PopupMenuItem(
+            key: ValueKey('style-${group.id}-${option.id}'),
+            value: option.id,
+            height: 62,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                KandooraStyleThumbnail(group: group, option: option),
+                const SizedBox(width: 10),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 132),
+                  child: Text(option.label),
+                ),
+                if (option == selection) const Icon(Icons.check, size: 18),
+              ],
+            ),
+          ),
+        const PopupMenuDivider(),
+        const PopupMenuItem(value: 'unspecified', child: Text('Not specified')),
+      ],
+      child: Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          border: Border.all(color: theme.colorScheme.outlineVariant),
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            KandooraStyleThumbnail(group: group, option: selection, compact: true),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(group.label, style: theme.textTheme.labelSmall),
+                  Text(
+                    selection?.label ?? 'Not specified',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: selection == null ? theme.colorScheme.onSurfaceVariant : null,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_drop_down, size: 18, color: theme.colorScheme.onSurfaceVariant),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A real close-up schematic for each option, drawn at a fixed logical size.
+/// No raster image strings or decorative icons are used for style previews.
+class KandooraStyleThumbnail extends StatelessWidget {
+  const KandooraStyleThumbnail({
+    super.key,
+    required this.group,
+    required this.option,
+    this.compact = false,
+  });
+
+  final KandooraStyleGroup group;
+  final KandooraStyleOption? option;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          border: Border.all(color: scheme.outlineVariant),
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: CustomPaint(
+          size: compact ? const Size(43, 38) : const Size(66, 52),
+          painter: _StyleThumbnailPainter(
+            group, option, scheme.onSurfaceVariant, scheme.primary, scheme.surface,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StyleThumbnailPainter extends CustomPainter {
+  const _StyleThumbnailPainter(
+    this.group, this.option, this.outline, this.accent, this.fabric,
+  );
+  final KandooraStyleGroup group;
+  final KandooraStyleOption? option;
+  final Color outline;
+  final Color accent;
+  final Color fabric;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 66, size.height / 52);
+    final line = Paint()
+      ..color = outline
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.25
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final selected = Paint()
+      ..color = accent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final fill = Paint()..color = fabric;
+
+    switch (group) {
+      case KandooraStyleGroup.neck:
+      case KandooraStyleGroup.tassel:
+        final yoke = Path()
+          ..moveTo(7, 46)
+          ..lineTo(10, 19)
+          ..lineTo(23, 11)
+          ..quadraticBezierTo(33, 21, 43, 11)
+          ..lineTo(56, 19)
+          ..lineTo(59, 46)
+          ..close();
+        canvas.drawPath(yoke, fill);
+        canvas.drawPath(yoke, line);
+        canvas.drawPath(Path()
+          ..moveTo(23, 11)
+          ..quadraticBezierTo(33, 26, 43, 11), selected);
+        canvas.drawLine(const Offset(33, 21), const Offset(33, 32), selected);
+        if (option == KandooraStyleOption.standCollar) {
+          canvas.drawPath(Path()
+            ..moveTo(23, 11)
+            ..lineTo(23, 5)
+            ..quadraticBezierTo(33, 10, 43, 5)
+            ..lineTo(43, 11), selected);
+        } else if (option == KandooraStyleOption.roundButtons) {
+          for (final y in [24.0, 29.0, 34.0]) {
+            canvas.drawCircle(Offset(35, y), 1.35, selected);
+          }
+        } else if (option == KandooraStyleOption.removableTassel ||
+                   option == KandooraStyleOption.fixedTassel) {
+          if (option == KandooraStyleOption.removableTassel) {
+            canvas.drawCircle(const Offset(33, 23), 2.5, selected);
+          }
+          canvas.drawPath(Path()
+            ..moveTo(33, 26)
+            ..quadraticBezierTo(40, 35, 38, 41)
+            ..lineTo(38, 46), selected);
+          canvas.drawPath(Path()
+            ..moveTo(38, 41)
+            ..lineTo(35, 48)
+            ..lineTo(41, 48)
+            ..close(), selected);
+        }
+        break;
+      case KandooraStyleGroup.sleeve:
+        final open = option == KandooraStyleOption.openSleeve;
+        final sleeve = Path()
+          ..moveTo(21, 5)
+          ..lineTo(43, 5)
+          ..lineTo(open ? 54 : 45, 43)
+          ..quadraticBezierTo(33, open ? 49 : 46, open ? 11 : 21, 43)
+          ..close();
+        canvas.drawPath(sleeve, fill);
+        canvas.drawPath(sleeve, line);
+        if (option == KandooraStyleOption.buttonCuff) {
+          canvas.drawLine(const Offset(20, 33), const Offset(44, 33), selected);
+          canvas.drawCircle(const Offset(39, 40), 2, selected);
+        } else if (open) {
+          canvas.drawPath(Path()
+            ..moveTo(12, 40)
+            ..quadraticBezierTo(33, 46, 53, 40), selected);
+        } else {
+          canvas.drawPath(Path()
+            ..moveTo(21, 39)
+            ..quadraticBezierTo(33, 42, 45, 39), selected);
+        }
+        break;
+      case KandooraStyleGroup.pocket:
+        final torso = Path()
+          ..moveTo(13, 48)
+          ..lineTo(17, 14)
+          ..lineTo(25, 7)
+          ..quadraticBezierTo(33, 16, 41, 7)
+          ..lineTo(49, 14)
+          ..lineTo(53, 48)
+          ..close();
+        canvas.drawPath(torso, fill);
+        canvas.drawPath(torso, line);
+        canvas.drawLine(const Offset(33, 15), const Offset(33, 26), line);
+        if (option == KandooraStyleOption.chestPocket ||
+            option == KandooraStyleOption.bothPockets) {
+          canvas.drawPath(Path()
+            ..moveTo(37, 21)
+            ..lineTo(46, 21)
+            ..lineTo(46, 30)
+            ..lineTo(42, 33)
+            ..lineTo(37, 30)
+            ..close(), selected);
+        }
+        if (option == KandooraStyleOption.sidePocket ||
+            option == KandooraStyleOption.bothPockets) {
+          canvas.drawLine(const Offset(17, 35), const Offset(19, 44), selected);
+          canvas.drawLine(const Offset(49, 35), const Offset(47, 44), selected);
+        }
+        break;
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _StyleThumbnailPainter oldDelegate) =>
+      group != oldDelegate.group || option != oldDelegate.option ||
+      outline != oldDelegate.outline || accent != oldDelegate.accent ||
+      fabric != oldDelegate.fabric;
+}

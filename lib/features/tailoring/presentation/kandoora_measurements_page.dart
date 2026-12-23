@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../domain/measurements.dart';
 import 'kandoora_diagram.dart';
+import 'kandoora_style_panel.dart';
 import 'measurement_cubit.dart';
 
 class KandooraMeasurementsPage extends StatelessWidget {
@@ -72,9 +73,18 @@ class _WorkspaceState extends State<_Workspace> {
   Future<void> _reuse(MeasurementRevision revision) async {
     final cubit = context.read<MeasurementCubit>();
     if (cubit.state.dirty && !await _confirm(
-      'Replace current entries?', 'This loads a previous record into the editable workspace. The old record is not changed.',
+      'Replace current entries?', 'This loads previous measurements, styles and instructions. The old record is not changed.',
     )) return;
     if (mounted) cubit.usePrevious(revision);
+  }
+
+  Future<void> _reuseStyle(MeasurementRevision revision) async {
+    final cubit = context.read<MeasurementCubit>();
+    if (cubit.state.style.selections.isNotEmpty && !await _confirm(
+      'Replace current styles?',
+      'Your measurement values and special instructions will stay unchanged.',
+    )) return;
+    if (mounted) cubit.usePreviousStyle(revision);
   }
 
   Future<void> _showHistory(MeasurementState state) async {
@@ -93,7 +103,7 @@ class _WorkspaceState extends State<_Workspace> {
               final l10n = MaterialLocalizations.of(context);
               return ListTile(
                 title: Text('${l10n.formatMediumDate(local)} · ${l10n.formatTimeOfDay(TimeOfDay.fromDateTime(local))}'),
-                subtitle: Text('${revision.values.length} measurements · Template v${revision.templateVersion}${revision.notes.isEmpty ? '' : '\n${revision.notes}'}'),
+                subtitle: Text('${revision.values.length} measurements · ${revision.style.selections.length} styles · Template v${revision.templateVersion}${revision.notes.isEmpty ? '' : '\n${revision.notes}'}'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.pop(context, revision),
               );
@@ -230,7 +240,7 @@ class _WorkspaceState extends State<_Workspace> {
                               OutlinedButton.icon(
                                 onPressed: state.history.isEmpty || state.busy ? null : () => _reuse(state.history.first),
                                 icon: const Icon(Icons.history),
-                                label: const Text('Use previous measurements'),
+                                label: const Text('Use previous measurements & styles'),
                               ),
                               TextButton.icon(
                                 onPressed: state.history.isEmpty || state.busy ? null : () => _showHistory(state),
@@ -270,6 +280,23 @@ class _WorkspaceState extends State<_Workspace> {
                                 onChanged: cubit.editNotes, lines: 4,
                                 label: 'Special instructions',
                               );
+                              final last = state.history.isEmpty ? null : state.history.first;
+                              final sidePanel = Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  KandooraStylePanel(
+                                    style: state.style,
+                                    enabled: !state.busy,
+                                    onChanged: cubit.editStyle,
+                                    onReuseStyle: last == null || last.style.selections.isEmpty ||
+                                      state.style.sameAs(last.style)
+                                        ? null : () => _reuseStyle(last),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  notes,
+                                ],
+                              );
                               return SingleChildScrollView(
                                 padding: const EdgeInsets.all(12),
                                 child: wide
@@ -278,14 +305,17 @@ class _WorkspaceState extends State<_Workspace> {
                                     children: [
                                       Expanded(child: diagram),
                                       const SizedBox(width: 12),
-                                      SizedBox(width: 200, child: notes),
+                                      SizedBox(width: 200, child: sidePanel),
                                     ],
                                   )
                                   : Column(
                                     children: [
                                       diagram,
                                       const SizedBox(height: 12),
-                                      notes,
+                                      ConstrainedBox(
+                                        constraints: const BoxConstraints(maxWidth: 440),
+                                        child: sidePanel,
+                                      ),
                                     ],
                                   ),
                               );
@@ -356,6 +386,7 @@ class _WorkspaceState extends State<_Workspace> {
                       outline: theme.brightness == Brightness.light ? const Color(0xff607476) : const Color(0xff9eaeaf),
                       fabric: theme.brightness == Brightness.light ? Colors.white : const Color(0xffdce5e5),
                       highlight: accent,
+                      style: state.style,
                     ),
                   )),
                   const Positioned(left: 160, top: 12, child: Text('FRONT', style: TextStyle(fontWeight: FontWeight.w700))),

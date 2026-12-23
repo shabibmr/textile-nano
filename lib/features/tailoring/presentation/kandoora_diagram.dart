@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../domain/measurements.dart';
+import '../domain/kandoora_style.dart';
 
 /// These coordinates are in a fixed 1040 × 550 canvas. The text inputs and
 /// dimension guides use that same coordinate system; no values are baked in.
@@ -33,6 +34,7 @@ class KandooraDiagramPainter extends CustomPainter {
     required this.outline,
     required this.fabric,
     required this.highlight,
+    this.style = const KandooraStyle.empty(),
   });
 
   final List<MeasurementField> fields;
@@ -40,6 +42,7 @@ class KandooraDiagramPainter extends CustomPainter {
   final Color outline;
   final Color fabric;
   final Color highlight;
+  final KandooraStyle style;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -106,9 +109,33 @@ class KandooraDiagramPainter extends CustomPainter {
     ).createShader(const Rect.fromLTWH(-145, 55, 290, 465)));
     final seam = Paint()..color = outline..strokeWidth = 1.5..style = PaintingStyle.stroke;
     canvas.drawPath(path, seam);
-    canvas.drawLine(const Offset(-139, 278), const Offset(-101, 288), seam);
-    canvas.drawLine(const Offset(139, 278), const Offset(101, 288), seam);
+    final sleeve = style.selectionFor(KandooraStyleGroup.sleeve);
+    final neck = style.selectionFor(KandooraStyleGroup.neck);
+    final pocket = style.selectionFor(KandooraStyleGroup.pocket);
+    final tassel = style.selectionFor(KandooraStyleGroup.tassel);
+    // The style layers alter the garment preview only; measurement guide
+    // anchors retain the same coordinates and values.
+    if (sleeve != KandooraStyleOption.openSleeve) {
+      final y = sleeve == KandooraStyleOption.buttonCuff ? 269.0 : 278.0;
+      canvas.drawLine(Offset(-139, y), Offset(-101, y + 10), seam);
+      canvas.drawLine(Offset(139, y), Offset(101, y + 10), seam);
+    } else {
+      canvas.drawLine(const Offset(-143, 288), const Offset(-99, 299), seam);
+      canvas.drawLine(const Offset(143, 288), const Offset(99, 299), seam);
+    }
+    if (sleeve == KandooraStyleOption.buttonCuff) {
+      canvas.drawCircle(const Offset(-122, 286), 3, seam);
+      canvas.drawCircle(const Offset(122, 286), 3, seam);
+    }
     canvas.drawPath(Path()..moveTo(-31, 57)..quadraticBezierTo(0, 82, 31, 57), seam);
+    if (neck == KandooraStyleOption.standCollar) {
+      final collar = Path()
+        ..moveTo(-31, 57)..lineTo(-31, 45)
+        ..quadraticBezierTo(0, 57, 31, 45)
+        ..lineTo(31, 57);
+      canvas.drawPath(collar, Paint()..color = fabric);
+      canvas.drawPath(collar, seam);
+    }
     final soft = Paint()..color = outline.withValues(alpha: .22)..strokeWidth = 1..style = PaintingStyle.stroke;
     for (final fold in [-48.0, -20.0, 29.0, 56.0]) {
       canvas.drawPath(Path()..moveTo(fold * .6, 221)
@@ -116,8 +143,34 @@ class KandooraDiagramPainter extends CustomPainter {
     }
     if (!back) {
       canvas.drawLine(const Offset(0, 71), const Offset(0, 125), seam);
-      canvas.drawLine(const Offset(0, 124), const Offset(0, 146), seam);
-      canvas.drawOval(const Rect.fromLTWH(-3, 143, 6, 12), seam);
+      if (neck == KandooraStyleOption.roundButtons) {
+        for (final y in [84.0, 97.0, 110.0]) {
+          canvas.drawCircle(Offset(4, y), 2.3, seam);
+        }
+      }
+      if (pocket == KandooraStyleOption.chestPocket ||
+          pocket == KandooraStyleOption.bothPockets) {
+        canvas.drawPath(Path()
+          ..moveTo(27, 133)..lineTo(62, 133)
+          ..lineTo(61, 164)..lineTo(44, 174)
+          ..lineTo(28, 164)..close(), seam);
+      }
+      if (pocket == KandooraStyleOption.sidePocket ||
+          pocket == KandooraStyleOption.bothPockets) {
+        canvas.drawLine(const Offset(-84, 303), const Offset(-78, 344), seam);
+        canvas.drawLine(const Offset(84, 303), const Offset(78, 344), seam);
+      }
+      if (tassel == KandooraStyleOption.removableTassel ||
+          tassel == KandooraStyleOption.fixedTassel) {
+        if (tassel == KandooraStyleOption.removableTassel) {
+          canvas.drawCircle(const Offset(0, 82), 4, seam);
+        }
+        canvas.drawPath(Path()..moveTo(0, 88)
+          ..quadraticBezierTo(10, 115, 8, 145), seam);
+        canvas.drawPath(Path()
+          ..moveTo(8, 143)..lineTo(4, 157)
+          ..lineTo(12, 157)..close(), seam);
+      }
     }
     canvas.restore();
   }
@@ -142,5 +195,5 @@ class KandooraDiagramPainter extends CustomPainter {
   bool shouldRepaint(covariant KandooraDiagramPainter oldDelegate) =>
       active != oldDelegate.active || fields != oldDelegate.fields ||
       outline != oldDelegate.outline || fabric != oldDelegate.fabric ||
-      highlight != oldDelegate.highlight;
+      highlight != oldDelegate.highlight || style != oldDelegate.style;
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 import '../domain/measurements.dart';
+import '../domain/kandoora_style.dart';
 
 class MeasurementState {
   const MeasurementState({
@@ -9,6 +10,7 @@ class MeasurementState {
     this.draft = const {},
     this.unit = MeasurementUnit.inch,
     this.notes = '',
+    this.style = const KandooraStyle.empty(),
     this.errors = const {},
     this.busy = false,
     this.dirty = false,
@@ -20,6 +22,7 @@ class MeasurementState {
   final Map<String, String> draft;
   final MeasurementUnit unit;
   final String notes;
+  final KandooraStyle style;
   final Map<String, String> errors;
   final bool busy;
   final bool dirty;
@@ -31,16 +34,18 @@ class MeasurementState {
     Map<String, String>? draft,
     MeasurementUnit? unit,
     String? notes,
+    KandooraStyle? style,
     Map<String, String>? errors,
     bool? busy,
     bool? dirty,
     String? message,
   }) => MeasurementState(
     template: template ?? this.template,
-    history: history ?? this.history,
+    history: List.unmodifiable(history ?? this.history),
     draft: Map.unmodifiable(draft ?? this.draft),
     unit: unit ?? this.unit,
     notes: notes ?? this.notes,
+    style: style ?? this.style,
     errors: Map.unmodifiable(errors ?? this.errors),
     busy: busy ?? this.busy,
     dirty: dirty ?? this.dirty,
@@ -81,6 +86,15 @@ class MeasurementCubit extends Cubit<MeasurementState> {
     if (!state.busy) emit(state.copyWith(notes: value, dirty: true));
   }
 
+  void editStyle(KandooraStyleGroup group, KandooraStyleOption? option) {
+    if (state.busy || state.template == null ||
+        state.style.selectionFor(group) == option) return;
+    emit(state.copyWith(
+      style: state.style.withSelection(group, option),
+      dirty: true,
+    ));
+  }
+
   void changeUnit(MeasurementUnit unit) {
     if (state.busy || unit == state.unit) return;
     final converted = <String, String>{};
@@ -98,18 +112,28 @@ class MeasurementCubit extends Cubit<MeasurementState> {
 
   void usePrevious(MeasurementRevision revision) {
     final template = state.template;
-    if (state.busy || template == null ||
-        revision.tenantId != tenantId || revision.customerId != customerId ||
-        revision.templateId != template.id ||
-        revision.basis != MeasurementBasis.finishedGarment) return;
+    if (state.busy || template == null || !_matchesScope(revision)) return;
     emit(state.copyWith(
       draft: {
         for (final field in template.activeFields)
           if (revision.values.containsKey(field.id))
             field.id: formatMeasurement(revision.values[field.id]!, state.unit),
       },
-      notes: revision.notes, errors: const {}, dirty: true,
+      notes: revision.notes, style: revision.style,
+      errors: const {}, dirty: true,
     ));
+  }
+
+  bool _matchesScope(MeasurementRevision revision) =>
+      revision.tenantId == tenantId && revision.customerId == customerId &&
+      revision.templateId == state.template?.id &&
+      revision.basis == MeasurementBasis.finishedGarment;
+
+  /// Reuse styles independently so current measurements and notes are retained.
+  void usePreviousStyle(MeasurementRevision revision) {
+    if (state.busy || !_matchesScope(revision) ||
+        state.style.sameAs(revision.style)) return;
+    emit(state.copyWith(style: revision.style, dirty: true));
   }
 
   Future<void> updateTemplate(List<MeasurementField> fields) async {
@@ -163,7 +187,7 @@ class MeasurementCubit extends Cubit<MeasurementState> {
         id: const Uuid().v4(), tenantId: tenantId, customerId: customerId,
         templateId: template.id, templateVersion: template.version,
         basis: MeasurementBasis.finishedGarment, createdAt: DateTime.now().toUtc(),
-        values: values, notes: state.notes.trim(),
+        values: values, notes: state.notes.trim(), style: state.style,
       ));
       if (isClosed) return;
       emit(state.copyWith(

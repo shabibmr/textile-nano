@@ -1,3 +1,5 @@
+import 'kandoora_style.dart';
+
 /// The units displayed to the operator. Canonical storage is integer micrometres.
 enum MeasurementUnit {
   inch(25400, 'in'),
@@ -139,6 +141,7 @@ class MeasurementRevision {
     required this.createdAt,
     required Map<String, int> values,
     required this.notes,
+    this.style = const KandooraStyle.empty(),
   }) : values = Map.unmodifiable(values);
 
   final String id;
@@ -150,6 +153,7 @@ class MeasurementRevision {
   final DateTime createdAt;
   final Map<String, int> values;
   final String notes;
+  final KandooraStyle style;
 }
 
 abstract interface class TailoringRepository {
