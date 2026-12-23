@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../domain/measurements.dart';
 import '../domain/kandoora_style.dart';
 import '../domain/style_catalogue.dart';
+import '../domain/stitching_service.dart';
 
 class MeasurementState {
   const MeasurementState({
@@ -13,6 +14,7 @@ class MeasurementState {
     this.unit = MeasurementUnit.inch,
     this.notes = '',
     this.style = const KandooraStyle.empty(),
+    this.stitching = const StitchingSelection(services: []),
     this.errors = const {},
     this.busy = false,
     this.dirty = false,
@@ -26,6 +28,7 @@ class MeasurementState {
   final MeasurementUnit unit;
   final String notes;
   final KandooraStyle style;
+  final StitchingSelection stitching;
   final Map<String, String> errors;
   final bool busy;
   final bool dirty;
@@ -39,6 +42,7 @@ class MeasurementState {
     MeasurementUnit? unit,
     String? notes,
     KandooraStyle? style,
+    StitchingSelection? stitching,
     Map<String, String>? errors,
     bool? busy,
     bool? dirty,
@@ -51,6 +55,7 @@ class MeasurementState {
     unit: unit ?? this.unit,
     notes: notes ?? this.notes,
     style: style ?? this.style,
+    stitching: stitching ?? this.stitching,
     errors: Map.unmodifiable(errors ?? this.errors),
     busy: busy ?? this.busy,
     dirty: dirty ?? this.dirty,
@@ -92,7 +97,6 @@ class MeasurementCubit extends Cubit<MeasurementState> {
     if (!state.busy) emit(state.copyWith(notes: value, dirty: true));
   }
 
-  /// Accepts catalogue group/option IDs. Unknown IDs are rejected.
   void editStyle(String groupId, String? optionId) {
     if (state.busy || state.template == null) return;
     try {
@@ -109,6 +113,23 @@ class MeasurementCubit extends Cubit<MeasurementState> {
     } catch (_) {
       // Unknown group or option — ignore to keep the draft valid.
     }
+  }
+
+  void addStitching(StitchingService service) {
+    if (state.busy) return;
+    if (state.stitching.services.any((s) => s.id == service.id)) return;
+    emit(state.copyWith(
+      stitching: state.stitching.withAdded(service),
+      dirty: true,
+    ));
+  }
+
+  void removeStitching(String id) {
+    if (state.busy) return;
+    emit(state.copyWith(
+      stitching: state.stitching.without(id),
+      dirty: true,
+    ));
   }
 
   void changeUnit(MeasurementUnit unit) {
@@ -136,6 +157,7 @@ class MeasurementCubit extends Cubit<MeasurementState> {
             field.id: formatMeasurement(revision.values[field.id]!, state.unit),
       },
       notes: revision.notes, style: revision.style,
+      stitching: revision.stitching,
       errors: const {}, dirty: true,
     ));
   }
@@ -198,13 +220,13 @@ class MeasurementCubit extends Cubit<MeasurementState> {
     }
     emit(state.copyWith(busy: true, errors: const {}));
     try {
-      // Validate style against the active catalogue before saving.
       state.catalogue.validate(state.style.toValues());
       final revision = await repository.save(MeasurementRevision(
         id: const Uuid().v4(), tenantId: tenantId, customerId: customerId,
         templateId: template.id, templateVersion: template.version,
         basis: MeasurementBasis.finishedGarment, createdAt: DateTime.now().toUtc(),
         values: values, notes: state.notes.trim(), style: state.style,
+        stitching: state.stitching,
       ));
       if (isClosed) return;
       emit(state.copyWith(
