@@ -5,6 +5,7 @@ import '../domain/measurements.dart';
 import 'kandoora_diagram.dart';
 import 'kandoora_style_panel.dart';
 import 'measurement_cubit.dart';
+import '../domain/style_catalogue.dart';
 
 class KandooraMeasurementsPage extends StatelessWidget {
   const KandooraMeasurementsPage({
@@ -287,6 +288,7 @@ class _WorkspaceState extends State<_Workspace> {
                                 children: [
                                   KandooraStylePanel(
                                     style: state.style,
+                                    catalogue: state.catalogue,
                                     enabled: !state.busy,
                                     onChanged: cubit.editStyle,
                                     onReuseStyle: last == null || last.style.selections.isEmpty ||
@@ -408,7 +410,8 @@ class _WorkspaceState extends State<_Workspace> {
                             enabled: !state.busy,
                             active: _active == field.id,
                             onFocus: (focused) {
-                              if (focused && mounted) setState(() => _active = field.id);
+                              if (focused) setState(() => _active = field.id);
+                              else if (_active == field.id) setState(() => _active = null);
                             },
                             onChanged: (value) => cubit.edit(field.id, value),
                           ),
@@ -427,68 +430,62 @@ class _WorkspaceState extends State<_Workspace> {
 class _MeasurementInput extends StatelessWidget {
   const _MeasurementInput({
     super.key,
-    required this.field, required this.value, required this.error,
-    required this.enabled, required this.active, required this.accent,
-    required this.onFocus, required this.onChanged,
+    required this.field,
+    required this.value,
+    required this.error,
+    required this.accent,
+    required this.enabled,
+    required this.active,
+    required this.onFocus,
+    required this.onChanged,
   });
+
   final MeasurementField field;
   final String value;
   final String? error;
+  final Color accent;
   final bool enabled;
   final bool active;
-  final Color accent;
   final ValueChanged<bool> onFocus;
   final ValueChanged<String> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(5, 3, 5, 4),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border.all(color: error != null ? theme.colorScheme.error : active ? accent : theme.colorScheme.outline),
-        borderRadius: BorderRadius.circular(7),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            error == null ? '${field.label}${field.required ? ' *' : ''}' : '${field.label}: $error',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: error != null ? theme.colorScheme.error : active ? accent : null,
-            ),
-          ),
-          Tooltip(
-            message: '${field.label} · ${field.kind == MeasurementKind.circumference ? 'Full circumference' : 'Length'}${error == null ? '' : ' · $error'}',
-            child: SizedBox(
-              height: 31,
-              child: _SyncedInput(
-                value: value, enabled: enabled, onChanged: onChanged,
-                onFocus: onFocus, compact: true, label: field.label,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _SyncedInput(
+    value: value,
+    enabled: enabled,
+    onChanged: onChanged,
+    onFocus: onFocus,
+    label: field.label,
+    error: error,
+    accent: accent,
+    active: active,
+    compact: true,
+  );
 }
 
-/// Keep controllers stable while editing; refresh on explicit reuse/unit change.
 class _SyncedInput extends StatefulWidget {
   const _SyncedInput({
-    super.key, required this.value, required this.enabled, required this.onChanged,
-    required this.label, this.onFocus, this.compact = false, this.lines = 1,
+    super.key,
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+    this.onFocus,
+    this.label,
+    this.error,
+    this.accent,
+    this.active = false,
+    this.compact = false,
+    this.lines = 1,
   });
+
   final String value;
-  final String label;
   final bool enabled;
   final ValueChanged<String> onChanged;
   final ValueChanged<bool>? onFocus;
+  final String? label;
+  final String? error;
+  final Color? accent;
+  final bool active;
   final bool compact;
   final int lines;
 
