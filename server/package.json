@@ -6,7 +6,8 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "test": "node --test test/*.test.js",
-    "db:init-empty": "node scripts/init-empty-db.js"
+    "db:init-empty": "node scripts/init-empty-db.js",
+    "db:check": "node scripts/check-schema.js"
   },
   "keywords": [],
   "author": "",

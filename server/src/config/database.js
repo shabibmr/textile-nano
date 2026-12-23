@@ -1,22 +1,8 @@
+'use strict';
+
 const { Sequelize } = require('sequelize');
+const { readDatabaseOptions } = require('./databaseOptions');
 require('dotenv').config();
 
-const sequelize = new Sequelize(
-    process.env.DB_NAME || 'textile_nano',
-    process.env.DB_USER || 'root',
-    process.env.DB_PASSWORD || '',
-    {
-        host: process.env.DB_HOST || 'localhost',
-        port: process.env.DB_PORT || 3306,
-        dialect: 'mysql',
-        logging: process.env.NODE_ENV === 'development' ? console.log : false,
-        pool: {
-            max: 5,
-            min: 0,
-            acquire: 30000,
-            idle: 10000
-        }
-    }
-);
-
-module.exports = sequelize;
+const { database, username, password, options } = readDatabaseOptions(process.env);
+module.exports = new Sequelize(database, username, password, options);

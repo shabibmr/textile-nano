@@ -50,6 +50,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run db:init-empty
+      - run: npm run db:check
       - run: node --test test/database-integration.test.js
         env:
           RUN_DATABASE_INTEGRATION: 'true'
