@@ -388,7 +388,7 @@ Item.hasMany(TransactionItems, { foreignKey: 'itemId', as: 'transactionItems' })
 // BatchesMain → Item, Godown
 BatchesMain.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
 BatchesMain.belongsTo(Godown, { foreignKey: 'godownId', as: 'godown' });
-Item.hasMany(BatchesMain, { foreignKey: 'itemId', as: 'batches' });
+Item.hasMany(BatchesMain, { foreignKey: 'itemId', as: 'stockBatches' });
 
 // TransactionLedgers → Ledger
 TransactionLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
@@ -643,6 +643,8 @@ ProformaLineLedgers.belongsTo(Ledger, { foreignKey: 'ledgerId', as: 'ledger' });
 // =================================================================
 
 module.exports = {
+    // Shared transaction connection used by the transaction controllers.
+    sequelize: require('../config/database'),
     // Level 1: Independent Masters
     Company,
     Branch,

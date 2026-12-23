@@ -1,0 +1,55 @@
+name: Database foundation
+
+on:
+  pull_request:
+    paths:
+      - 'server/**'
+      - '.github/workflows/database-foundation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mysql-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: isolated-test-root
+          MYSQL_DATABASE: algo_tailor_test
+          MYSQL_USER: tailor_test
+          MYSQL_PASSWORD: isolated-test-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    defaults:
+      run:
+        working-directory: server
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: algo_tailor_test
+      DB_USER: tailor_test
+      DB_PASSWORD: isolated-test-password
+      NODE_ENV: test
+      DB_ALLOW_SCHEMA_INIT: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run db:init-empty
+      - run: node --test test/database-integration.test.js
+        env:
+          RUN_DATABASE_INTEGRATION: 'true'

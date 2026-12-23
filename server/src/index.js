@@ -2,7 +2,8 @@ const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
 const sequelize = require('./config/database');
-const models = require('./models'); // Ensure all models are registered
+require('./models'); // Ensure all models are registered
+const { checkDatabase, readinessHandler } = require('./services/databaseLifecycle');
 
 // Load environment variables
 dotenv.config();
@@ -94,6 +95,10 @@ app.use('/api/accounts', ledgerRoutes); // Redirect old account routes to ledger
 const transactionRoutes = require('./routes/transactionRoutes');
 app.use('/api/transactions', transactionRoutes);
 
+// Health endpoints: readiness confirms that the configured database is reachable.
+app.get('/health/live', (_req, res) => res.json({ status: 'alive' }));
+app.get('/health/ready', readinessHandler(sequelize));
+
 // Basic route
 app.get('/', (req, res) => {
     res.json({
@@ -106,36 +111,24 @@ app.get('/', (req, res) => {
 // Port configuration
 const PORT = process.env.PORT || 5000;
 
-// Database connection and server start
+// Database connection and server start. Runtime never changes the schema.
 async function startServer() {
-    try {
-        await sequelize.authenticate();
-        console.log('Database connection has been established successfully.');
-
-        // Sync models (in development)
-        if (process.env.NODE_ENV === 'development') {
-            await sequelize.sync({ alter: true });
-            console.log('Database synced successfully.');
-        }
-
-        app.listen(PORT, () => {
-            console.log(`Server is running on port ${PORT}`);
-            console.log(`Available routes:`);
-            console.log(`  - POST   /api/auth/register`);
-            console.log(`  - POST   /api/auth/login`);
-            console.log(`  - GET    /api/items`);
-            console.log(`  - GET    /api/ledgers`);
-            console.log(`  - GET    /api/vouchers`);
-            console.log(`  - GET    /api/contacts`);
-            console.log(`  - GET    /api/employees`);
-            console.log(`  - GET    /api/fiscal-years`);
-            console.log(`  - GET    /api/attendance`);
-            console.log(`  - GET    /api/departments`);
-            console.log(`  - ...and 20+ more endpoints`);
-        });
-    } catch (error) {
-        console.error('Unable to connect to the database:', error);
-    }
+    await checkDatabase(sequelize);
+    console.log('Database connection established.');
+    return app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
 }
 
-startServer();
+if (require.main === module) {
+    startServer().catch(async () => {
+        console.error('Unable to start: database connection failed.');
+        try {
+            await sequelize.close();
+        } finally {
+            process.exitCode = 1;
+        }
+    });
+}
+
+module.exports = { app, startServer };
