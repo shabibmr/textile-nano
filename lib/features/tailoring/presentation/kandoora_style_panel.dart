@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import '../domain/kandoora_style.dart';
+import '../domain/style_catalogue.dart';
 
-/// Four compact controls. The selected style is visible next to the garment;
-/// each menu shows close-up technical drawings rather than text-only options.
+/// Compact style controls driven by a [StyleCatalogue].
+/// Missing selection is distinct from an explicit 'none' option.
 class KandooraStylePanel extends StatelessWidget {
   const KandooraStylePanel({
     super.key,
     required this.style,
+    required this.catalogue,
     required this.enabled,
     required this.onChanged,
     this.onReuseStyle,
   });
 
   final KandooraStyle style;
+  final StyleCatalogue catalogue;
   final bool enabled;
-  final void Function(KandooraStyleGroup, KandooraStyleOption?) onChanged;
+  final void Function(String groupId, String? optionId) onChanged;
   final VoidCallback? onReuseStyle;
 
   @override
@@ -24,16 +27,16 @@ class KandooraStylePanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Kandoora styles', style: theme.textTheme.titleMedium),
+        Text('${catalogue.name} styles', style: theme.textTheme.titleMedium),
         const SizedBox(height: 4),
-        for (final group in KandooraStyleGroup.values)
+        for (final group in catalogue.groups)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: _StylePicker(
               group: group,
-              selection: style.selectionFor(group),
+              selectionId: style.toValues()[group.id],
               enabled: enabled,
-              onChanged: (option) => onChanged(group, option),
+              onChanged: (optionId) => onChanged(group.id, optionId),
             ),
           ),
         if (onReuseStyle != null)
@@ -51,15 +54,18 @@ class KandooraStylePanel extends StatelessWidget {
 class _StylePicker extends StatelessWidget {
   const _StylePicker({
     required this.group,
-    required this.selection,
+    required this.selectionId,
     required this.enabled,
     required this.onChanged,
   });
 
-  final KandooraStyleGroup group;
-  final KandooraStyleOption? selection;
+  final StyleGroup group;
+  final String? selectionId;
   final bool enabled;
-  final ValueChanged<KandooraStyleOption?> onChanged;
+  final ValueChanged<String?> onChanged;
+
+  StyleOption? get selection =>
+      selectionId == null ? null : group.optionById(selectionId!);
 
   @override
   Widget build(BuildContext context) {
@@ -68,9 +74,8 @@ class _StylePicker extends StatelessWidget {
       key: ValueKey('style-${group.id}'),
       tooltip: 'Choose ${group.label.toLowerCase()} style',
       enabled: enabled,
-      initialValue: selection?.id ?? 'unspecified',
-      onSelected: (id) => onChanged(id == 'unspecified' ? null :
-        group.options.firstWhere((option) => option.id == id)),
+      initialValue: selectionId ?? 'unspecified',
+      onSelected: (id) => onChanged(id == 'unspecified' ? null : id),
       itemBuilder: (context) => [
         for (final option in group.options)
           PopupMenuItem(
@@ -80,13 +85,13 @@ class _StylePicker extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                KandooraStyleThumbnail(group: group, option: option),
+                KandooraStyleThumbnail(groupId: group.id, optionId: option.id),
                 const SizedBox(width: 10),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 132),
                   child: Text(option.label),
                 ),
-                if (option == selection) const Icon(Icons.check, size: 18),
+                if (option.id == selectionId) const Icon(Icons.check, size: 18),
               ],
             ),
           ),
@@ -102,7 +107,7 @@ class _StylePicker extends StatelessWidget {
         ),
         child: Row(
           children: [
-            KandooraStyleThumbnail(group: group, option: selection, compact: true),
+            KandooraStyleThumbnail(groupId: group.id, optionId: selectionId, compact: true),
             const SizedBox(width: 7),
             Expanded(
               child: Column(
@@ -130,18 +135,18 @@ class _StylePicker extends StatelessWidget {
   }
 }
 
-/// A real close-up schematic for each option, drawn at a fixed logical size.
-/// No raster image strings or decorative icons are used for style previews.
+/// Thumbnail painter. Known option IDs still use the original close-up drawings.
+/// Unknown IDs fall back to a neutral outline so new catalogue entries remain usable.
 class KandooraStyleThumbnail extends StatelessWidget {
   const KandooraStyleThumbnail({
     super.key,
-    required this.group,
-    required this.option,
+    required this.groupId,
+    required this.optionId,
     this.compact = false,
   });
 
-  final KandooraStyleGroup group;
-  final KandooraStyleOption? option;
+  final String groupId;
+  final String? optionId;
   final bool compact;
 
   @override
@@ -157,7 +162,7 @@ class KandooraStyleThumbnail extends StatelessWidget {
         child: CustomPaint(
           size: compact ? const Size(43, 38) : const Size(66, 52),
           painter: _StyleThumbnailPainter(
-            group, option, scheme.onSurfaceVariant, scheme.primary, scheme.surface,
+            groupId, optionId, scheme.onSurfaceVariant, scheme.primary, scheme.surface,
           ),
         ),
       ),
@@ -167,10 +172,10 @@ class KandooraStyleThumbnail extends StatelessWidget {
 
 class _StyleThumbnailPainter extends CustomPainter {
   const _StyleThumbnailPainter(
-    this.group, this.option, this.outline, this.accent, this.fabric,
+    this.groupId, this.optionId, this.outline, this.accent, this.fabric,
   );
-  final KandooraStyleGroup group;
-  final KandooraStyleOption? option;
+  final String groupId;
+  final String? optionId;
   final Color outline;
   final Color accent;
   final Color fabric;
@@ -193,9 +198,12 @@ class _StyleThumbnailPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
     final fill = Paint()..color = fabric;
 
-    switch (group) {
-      case KandooraStyleGroup.neck:
-      case KandooraStyleGroup.tassel:
+    // Map known IDs back to the original drawing logic.
+    final option = _optionFromId(groupId, optionId);
+
+    switch (groupId) {
+      case 'neck':
+      case 'tassel':
         final yoke = Path()
           ..moveTo(7, 46)
           ..lineTo(10, 19)
@@ -236,7 +244,7 @@ class _StyleThumbnailPainter extends CustomPainter {
             ..close(), selected);
         }
         break;
-      case KandooraStyleGroup.sleeve:
+      case 'sleeve':
         final open = option == KandooraStyleOption.openSleeve;
         final sleeve = Path()
           ..moveTo(21, 5)
@@ -259,7 +267,7 @@ class _StyleThumbnailPainter extends CustomPainter {
             ..quadraticBezierTo(33, 42, 45, 39), selected);
         }
         break;
-      case KandooraStyleGroup.pocket:
+      case 'pocket':
         final torso = Path()
           ..moveTo(13, 48)
           ..lineTo(17, 14)
@@ -287,13 +295,30 @@ class _StyleThumbnailPainter extends CustomPainter {
           canvas.drawLine(const Offset(49, 35), const Offset(47, 44), selected);
         }
         break;
+      default:
+        // Neutral fallback for future catalogue entries.
+        canvas.drawRect(const Rect.fromLTWH(8, 8, 50, 36), fill);
+        canvas.drawRect(const Rect.fromLTWH(8, 8, 50, 36), line);
+        canvas.drawLine(const Offset(8, 26), const Offset(58, 26), selected);
     }
     canvas.restore();
   }
 
+  KandooraStyleOption? _optionFromId(String groupId, String? id) {
+    if (id == null) return null;
+    try {
+      return KandooraStyleGroup.values
+          .firstWhere((g) => g.id == groupId)
+          .options
+          .firstWhere((o) => o.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   bool shouldRepaint(covariant _StyleThumbnailPainter oldDelegate) =>
-      group != oldDelegate.group || option != oldDelegate.option ||
+      groupId != oldDelegate.groupId || optionId != oldDelegate.optionId ||
       outline != oldDelegate.outline || accent != oldDelegate.accent ||
       fabric != oldDelegate.fabric;
 }
