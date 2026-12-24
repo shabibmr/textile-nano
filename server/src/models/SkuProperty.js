@@ -11,6 +11,7 @@ const SkuProperty = sequelize.define('SkuProperty', {
     propName: {
         type: DataTypes.STRING(100),
         allowNull: false,
+        unique: true,
         field: 'prop_name'
     }
 }, {

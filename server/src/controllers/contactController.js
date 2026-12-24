@@ -1,9 +1,10 @@
-const { Contact, PriceList } = require('../models');
+const { Contact } = require('../models');
+const { fromSchemaBody, schemaJson } = require('./genericController');
 
 exports.create = async (req, res) => {
     try {
-        const contact = await Contact.create(req.body);
-        res.status(201).send(contact);
+        const contact = await Contact.create(fromSchemaBody(Contact, req.body));
+        res.status(201).send(schemaJson(contact));
     } catch (error) {
         res.status(400).send({ error: error.message });
     }
@@ -15,11 +16,8 @@ exports.findAll = async (req, res) => {
         const where = {};
         if (contactType) where.contactType = contactType;
 
-        const contacts = await Contact.findAll({
-            where,
-            include: [{ model: PriceList }]
-        });
-        res.send(contacts);
+        const contacts = await Contact.findAll({ where });
+        res.send(contacts.map(schemaJson));
     } catch (error) {
         res.status(500).send({ error: error.message });
     }
@@ -27,11 +25,9 @@ exports.findAll = async (req, res) => {
 
 exports.findOne = async (req, res) => {
     try {
-        const contact = await Contact.findByPk(req.params.id, {
-            include: [{ model: PriceList }]
-        });
+        const contact = await Contact.findByPk(req.params.id);
         if (!contact) return res.status(404).send({ error: 'Contact not found' });
-        res.send(contact);
+        res.send(schemaJson(contact));
     } catch (error) {
         res.status(500).send({ error: error.message });
     }
@@ -42,8 +38,8 @@ exports.update = async (req, res) => {
         const contact = await Contact.findByPk(req.params.id);
         if (!contact) return res.status(404).send({ error: 'Contact not found' });
 
-        await contact.update(req.body);
-        res.send(contact);
+        await contact.update(fromSchemaBody(Contact, req.body));
+        res.send(schemaJson(contact));
     } catch (error) {
         res.status(400).send({ error: error.message });
     }
@@ -66,7 +62,7 @@ exports.findCustomers = async (req, res) => {
         const contacts = await Contact.findAll({
             where: { contactType: ['Customer', 'Both'] }
         });
-        res.send(contacts);
+        res.send(contacts.map(schemaJson));
     } catch (error) {
         res.status(500).send({ error: error.message });
     }
@@ -77,7 +73,7 @@ exports.findVendors = async (req, res) => {
         const contacts = await Contact.findAll({
             where: { contactType: ['Vendor', 'Both'] }
         });
-        res.send(contacts);
+        res.send(contacts.map(schemaJson));
     } catch (error) {
         res.status(500).send({ error: error.message });
     }

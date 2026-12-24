@@ -20,6 +20,7 @@ const stockJournalRoutes = require('./transactions/stockJournalRoutes');
 const wastageEntriesRoutes = require('./transactions/wastageEntriesRoutes');
 const stockIssueRequestRoutes = require('./transactions/stockIssueRequestRoutes');
 const workOrderRoutes = require('./transactions/workOrderRoutes');
+const tailorWorkOrderRoutes = require('./transactions/tailorWorkOrderRoutes');
 const quotationsRoutes = require('./transactions/quotationsRoutes');
 const proformaRoutes = require('./transactions/proformaRoutes');
 
@@ -50,6 +51,7 @@ router.use('/stock-issue-requests', stockIssueRequestRoutes);
 
 // Production & Others
 router.use('/work-orders', workOrderRoutes);
+router.use('/tailor-work-orders', tailorWorkOrderRoutes);
 router.use('/quotations', quotationsRoutes);
 router.use('/proformas', proformaRoutes);
 

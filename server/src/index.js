@@ -53,6 +53,12 @@ const {
 
 // Core routes
 app.use('/api/auth', authRoutes);
+const itemPropertyRoutes = require('./routes/itemPropertyRoutes');
+const measurementPointRoutes = require('./routes/measurementPointRoutes');
+const measurementPointItemRoutes = require('./routes/measurementPointItemRoutes');
+app.use('/api/item-properties', itemPropertyRoutes);
+app.use('/api/items/:itemId/measurement-points', measurementPointRoutes);
+app.use('/api/measurement-points', measurementPointItemRoutes);
 app.use('/api/items', itemRoutes);
 app.use('/api/ledgers', ledgerRoutes);
 app.use('/api/vouchers', voucherRoutes);

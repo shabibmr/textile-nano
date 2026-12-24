@@ -1,9 +1,14 @@
-const { Item, ItemBatch, InventoryGroup, ItemCategory, Brand, Uom, TaxMaster, SkuProperty } = require('../models');
+const { fromSchemaBody, schemaJson } = require('./genericController');
+
+function presentItem(item) {
+    return schemaJson(item, 'both');
+}
+const { Item, ItemBatch, InventoryGroup, ItemCategory, Brand, Uom, TaxMaster } = require('../models');
 
 exports.create = async (req, res) => {
     try {
-        const item = await Item.create(req.body);
-        res.status(201).send(item);
+        const item = await Item.create(fromSchemaBody(Item, req.body));
+        res.status(201).send(presentItem(item));
     } catch (error) {
         res.status(400).send({ error: error.message });
     }
@@ -20,7 +25,7 @@ exports.findAll = async (req, res) => {
                 { model: TaxMaster, as: 'tax' }
             ]
         });
-        res.send(items);
+        res.send(items.map(presentItem));
     } catch (error) {
         res.status(500).send({ error: error.message });
     }
@@ -35,12 +40,11 @@ exports.findOne = async (req, res) => {
                 { model: Brand, as: 'brand' },
                 { model: Uom, as: 'defaultUom' },
                 { model: TaxMaster, as: 'tax' },
-                { model: ItemBatch, as: 'batches' },
-                { model: SkuProperty, as: 'properties' }
+                { model: ItemBatch, as: 'batches' }
             ]
         });
         if (!item) return res.status(404).send({ error: 'Item not found' });
-        res.send(item);
+        res.send(presentItem(item));
     } catch (error) {
         res.status(500).send({ error: error.message });
     }
@@ -51,8 +55,8 @@ exports.update = async (req, res) => {
         const item = await Item.findByPk(req.params.id);
         if (!item) return res.status(404).send({ error: 'Item not found' });
 
-        await item.update(req.body);
-        res.send(item);
+        await item.update(fromSchemaBody(Item, req.body));
+        res.send(presentItem(item));
     } catch (error) {
         res.status(400).send({ error: error.message });
     }
@@ -79,7 +83,7 @@ exports.findByCategory = async (req, res) => {
                 { model: Uom, as: 'defaultUom' }
             ]
         });
-        res.send(items);
+        res.send(items.map(presentItem));
     } catch (error) {
         res.status(500).send({ error: error.message });
     }
@@ -96,7 +100,7 @@ exports.searchByName = async (req, res) => {
             },
             limit: 20
         });
-        res.send(items);
+        res.send(items.map(presentItem));
     } catch (error) {
         res.status(500).send({ error: error.message });
     }

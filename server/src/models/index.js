@@ -24,6 +24,9 @@ const UomConversion = require('./UomConversion');
 const Item = require('./Item');
 const ItemBatch = require('./ItemBatch');
 const SkuProperty = require('./SkuProperty');
+const MeasurementPoint = require('./MeasurementPoint');
+const BranchVoucherConfig = require('./BranchVoucherConfig');
+const TailorWorkOrder = require('./TailorWorkOrder');
 const SkuMaster = require('./SkuMaster');
 const SkuMapping = require('./SkuMapping');
 const ItemSku = require('./ItemSku');
@@ -672,6 +675,9 @@ module.exports = {
     Item,
     ItemBatch,
     SkuProperty,
+    MeasurementPoint,
+    BranchVoucherConfig,
+    TailorWorkOrder,
     SkuMaster,
     SkuMapping,
     ItemSku,
