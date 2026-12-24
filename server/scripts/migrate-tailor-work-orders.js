@@ -25,6 +25,37 @@ async function main() {
                 number_padding: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 4 }
             });
         }
+        if (!tables.has('tailor_work_order_measurements')) {
+            await queryInterface.createTable('tailor_work_order_measurements', {
+                id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+                order_id: { type: DataTypes.INTEGER, allowNull: false },
+                point_id: { type: DataTypes.INTEGER, allowNull: false },
+                measured_length: { type: DataTypes.DECIMAL(15, 2), allowNull: false }
+            });
+        }
+        if (!tables.has('tailor_work_order_materials')) {
+            await queryInterface.createTable('tailor_work_order_materials', {
+                id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+                order_id: { type: DataTypes.INTEGER, allowNull: false },
+                item_id: { type: DataTypes.INTEGER, allowNull: false },
+                uom_id: { type: DataTypes.INTEGER, allowNull: false },
+                quantity: { type: DataTypes.DECIMAL(15, 4), allowNull: false }
+            });
+        }
+        if (!tables.has('tailor_work_order_receipts')) {
+            await queryInterface.createTable('tailor_work_order_receipts', {
+                id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+                order_id: { type: DataTypes.INTEGER, allowNull: false },
+                receipt_voucher_id: { type: DataTypes.INTEGER, allowNull: false }
+            });
+        }
+        if (!tables.has('tailor_work_order_payments')) {
+            await queryInterface.createTable('tailor_work_order_payments', {
+                id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+                order_id: { type: DataTypes.INTEGER, allowNull: false },
+                payment_voucher_id: { type: DataTypes.INTEGER, allowNull: false }
+            });
+        }
         if (!tables.has('tailor_work_orders')) {
             await queryInterface.createTable('tailor_work_orders', {
                 id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
@@ -69,6 +100,13 @@ async function main() {
             VALUES (
                 '002_tailor_work_orders',
                 'Added measurement points, branch voucher configs, and tailor work orders.'
+            )
+        `);
+        await sequelize.query(`
+            INSERT IGNORE INTO schema_migrations (id, note)
+            VALUES (
+                '003_tailor_work_order_lines',
+                'Added tailor measurements, raw materials, receipt links, and payment links.'
             )
         `);
         console.log('Tailor work order migration applied.');

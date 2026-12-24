@@ -27,6 +27,10 @@ const SkuProperty = require('./SkuProperty');
 const MeasurementPoint = require('./MeasurementPoint');
 const BranchVoucherConfig = require('./BranchVoucherConfig');
 const TailorWorkOrder = require('./TailorWorkOrder');
+const TailorWorkOrderMeasurement = require('./TailorWorkOrderMeasurement');
+const TailorWorkOrderMaterial = require('./TailorWorkOrderMaterial');
+const TailorWorkOrderReceipt = require('./TailorWorkOrderReceipt');
+const TailorWorkOrderPayment = require('./TailorWorkOrderPayment');
 const SkuMaster = require('./SkuMaster');
 const SkuMapping = require('./SkuMapping');
 const ItemSku = require('./ItemSku');
@@ -212,6 +216,19 @@ ItemBatch.belongsTo(Item, { foreignKey: 'itemId' });
 Item.hasMany(ItemBatch, { foreignKey: 'itemId', as: 'batches' });
 
 // SkuProperty (no associations - standalone property definitions)
+
+TailorWorkOrder.hasMany(TailorWorkOrderMeasurement, { foreignKey: 'orderId', as: 'measurements' });
+TailorWorkOrderMeasurement.belongsTo(TailorWorkOrder, { foreignKey: 'orderId', as: 'order' });
+TailorWorkOrderMeasurement.belongsTo(MeasurementPoint, { foreignKey: 'pointId', as: 'point' });
+MeasurementPoint.hasMany(TailorWorkOrderMeasurement, { foreignKey: 'pointId', as: 'orderMeasurements' });
+TailorWorkOrder.hasMany(TailorWorkOrderMaterial, { foreignKey: 'orderId', as: 'materials' });
+TailorWorkOrderMaterial.belongsTo(TailorWorkOrder, { foreignKey: 'orderId', as: 'order' });
+TailorWorkOrder.hasMany(TailorWorkOrderReceipt, { foreignKey: 'orderId', as: 'receiptLinks' });
+TailorWorkOrderReceipt.belongsTo(TailorWorkOrder, { foreignKey: 'orderId', as: 'order' });
+TailorWorkOrderReceipt.belongsTo(ReceiptVoucherMain, { foreignKey: 'receiptVoucherId', as: 'receipt' });
+TailorWorkOrder.hasMany(TailorWorkOrderPayment, { foreignKey: 'orderId', as: 'paymentLinks' });
+TailorWorkOrderPayment.belongsTo(TailorWorkOrder, { foreignKey: 'orderId', as: 'order' });
+TailorWorkOrderPayment.belongsTo(PaymentVoucherMain, { foreignKey: 'paymentVoucherId', as: 'payment' });
 
 // SkuMapping → SkuMaster and SkuProperty
 SkuMapping.belongsTo(SkuMaster, { foreignKey: 'skuId', as: 'sku' });
@@ -678,6 +695,10 @@ module.exports = {
     MeasurementPoint,
     BranchVoucherConfig,
     TailorWorkOrder,
+    TailorWorkOrderMeasurement,
+    TailorWorkOrderMaterial,
+    TailorWorkOrderReceipt,
+    TailorWorkOrderPayment,
     SkuMaster,
     SkuMapping,
     ItemSku,

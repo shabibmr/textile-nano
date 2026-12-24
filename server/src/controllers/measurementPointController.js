@@ -1,4 +1,4 @@
-const { Item, MeasurementPoint } = require('../models');
+const { Item, MeasurementPoint, TailorWorkOrderMeasurement } = require('../models');
 
 function present(record) {
     return {
@@ -50,8 +50,13 @@ exports.update = async (req, res) => {
 
 exports.delete = async (req, res) => {
     try {
-        const deleted = await MeasurementPoint.destroy({ where: { pointId: req.params.id } });
-        if (!deleted) return res.status(404).send({ error: 'Measurement point not found' });
+        const record = await MeasurementPoint.findByPk(req.params.id);
+        if (!record) return res.status(404).send({ error: 'Measurement point not found' });
+        const used = await TailorWorkOrderMeasurement.count({ where: { pointId: record.pointId } });
+        if (used > 0) {
+            return res.status(409).send({ error: 'A measurement point that a tailor work order uses cannot be deleted.' });
+        }
+        await record.destroy();
         res.send({ message: 'Measurement point deleted successfully' });
     } catch (error) {
         res.status(500).send({ error: error.message });
