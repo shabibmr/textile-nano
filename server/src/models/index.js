@@ -186,7 +186,7 @@ UomConversion.belongsTo(Uom, { foreignKey: 'toUnit', as: 'toUom' });
 UomConversion.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
 Uom.hasMany(UomConversion, { foreignKey: 'baseUnit', as: 'conversionsFrom' });
 Uom.hasMany(UomConversion, { foreignKey: 'toUnit', as: 'conversionsTo' });
-Item.hasMany(UomConversion, { foreignKey: 'itemId', as: 'uomConversions' });
+Item.hasMany(UomConversion, { foreignKey: 'itemId', as: 'uomConversionRecords' });
 
 // Item → InventoryGroup
 Item.belongsTo(InventoryGroup, { foreignKey: 'groupId', as: 'group' });
