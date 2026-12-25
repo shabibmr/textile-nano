@@ -1,3 +1,4 @@
+const accountingService = require('../../services/accountingService');
 const {
     ReceiptVoucherMain,
     ReceiptVoucherLineLedgers,
@@ -22,7 +23,7 @@ exports.create = async (req, res) => {
         const receiptVoucher = await ReceiptVoucherMain.create(
             {
                 ...mainData,
-                createdBy: req.user?.id || mainData.createdBy,
+                createdBy: req.user?.userId || mainData.createdBy,
                 createdOn: new Date()
             },
             { transaction }
@@ -34,7 +35,12 @@ exports.create = async (req, res) => {
                 mainId: receiptVoucher.id
             }));
             await ReceiptVoucherLineLedgers.bulkCreate(ledgers, { transaction });
-            // TODO: Post to accounting ledgers
+            await accountingService.postVoucherLedgers(
+                receiptVoucher,
+                ledgers,
+                'RECEIPT_VOUCHER',
+                { transaction }
+            );
         }
 
         await transaction.commit();

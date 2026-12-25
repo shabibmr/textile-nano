@@ -22,15 +22,18 @@ async function inspectSchema(sequelize) {
     const expected = registeredSchema(sequelize);
     await sequelize.authenticate();
     const queryInterface = sequelize.getQueryInterface();
-    const actual = new Set(await queryInterface.showAllTables());
+    const actualNames = await queryInterface.showAllTables();
+    const actualByLower = new Map(actualNames.map((name) => [String(name).toLowerCase(), name]));
     const missingTables = [];
     const missingColumns = [];
     for (const [table, columns] of expected) {
-        if (!actual.has(table)) {
+        // MySQL on this host stores the canonical mixed-case voucher names in lowercase.
+        const actualTable = actualByLower.get(String(table).toLowerCase());
+        if (!actualTable) {
             missingTables.push(table);
             continue;
         }
-        const description = await queryInterface.describeTable(table);
+        const description = await queryInterface.describeTable(actualTable);
         for (const column of columns) {
             if (!Object.prototype.hasOwnProperty.call(description, column)) {
                 missingColumns.push({ table, column });
@@ -39,7 +42,7 @@ async function inspectSchema(sequelize) {
     }
     return {
         expectedTableCount: expected.size,
-        existingTableCount: actual.size,
+        existingTableCount: actualNames.length,
         missingTables,
         missingColumns,
         compatible: missingTables.length === 0 && missingColumns.length === 0

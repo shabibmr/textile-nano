@@ -12,6 +12,7 @@ const {
     sequelize
 } = require('../../models');
 const stockService = require('../../services/stockService');
+const accountingService = require('../../services/accountingService');
 const { STOCK_MOVEMENT_TYPES } = require('../../constants');
 
 /**
@@ -30,7 +31,7 @@ exports.create = async (req, res) => {
         const salesVoucher = await SalesVoucherMain.create(
             {
                 ...mainData,
-                createdBy: req.user?.id || mainData.createdBy,
+                createdBy: req.user?.userId || mainData.createdBy,
                 createdOn: new Date()
             },
             { transaction }
@@ -64,9 +65,12 @@ exports.create = async (req, res) => {
                 mainId: salesVoucher.id
             }));
             await SalesVoucherLineLedgers.bulkCreate(ledgers, { transaction });
-
-            // TODO: Post to accounting ledgers
-            // This will be handled by accountingService once implemented
+            await accountingService.postVoucherLedgers(
+                salesVoucher,
+                ledgers,
+                'SALES_VOUCHER',
+                { transaction }
+            );
         }
 
         await transaction.commit();

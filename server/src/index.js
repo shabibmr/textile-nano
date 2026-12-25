@@ -4,6 +4,7 @@ const dotenv = require('dotenv');
 const sequelize = require('./config/database');
 require('./models'); // Ensure all models are registered
 const { checkDatabase, readinessHandler } = require('./services/databaseLifecycle');
+const auth = require('./middleware/auth');
 
 // Load environment variables
 dotenv.config();
@@ -50,6 +51,14 @@ const {
     uomConversionRoutes,
     productionRouteRoutes
 } = require('./routes/masterRoutes');
+
+// Every API route requires a user except the two calls that create the session.
+app.use('/api', (req, res, next) => {
+    if (req.method === 'POST' && (req.path === '/auth/login' || req.path === '/auth/register')) {
+        return next();
+    }
+    return auth(req, res, next);
+});
 
 // Core routes
 app.use('/api/auth', authRoutes);

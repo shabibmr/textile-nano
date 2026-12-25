@@ -14,7 +14,7 @@ class StockService {
      * @param {Object} options - Additional options (transaction, voucherType, voucherId, etc)
      */
     async updateStock(items, movementType, options = {}) {
-        const { transaction, voucherType, voucherId, voucherDate } = options;
+        const { transaction, voucherDate } = options;
         const stockEffect = getStockEffect(movementType);
 
         if (stockEffect === 0) {
@@ -23,25 +23,22 @@ class StockService {
         }
 
         for (const item of items) {
-            const { itemId, godownId, quantity, rate = 0, uomId } = item;
+            const { itemId, godownId, quantity, rate = 0 } = item;
 
             if (!itemId || !quantity) continue;
 
-            // Create stock ledger entry
+            const qty = Number(quantity);
+            // stock_ledger.voucher_id references the vouchers table, not a
+            // sales or purchase voucher id. Leave it empty unless that parent exists.
             await StockLedger.create({
                 itemId,
                 godownId,
-                voucherType,
-                voucherId,
-                voucherDate: voucherDate || new Date(),
-                quantity: quantity * stockEffect, // Positive for IN, negative for OUT
-                rate,
-                movementType,
-                uomId
+                voucherId: options.ledgerVoucherId || null,
+                transactionDate: voucherDate || new Date(),
+                qtyIn: stockEffect > 0 ? qty : 0,
+                qtyOut: stockEffect < 0 ? qty : 0,
+                rate
             }, { transaction });
-
-            // TODO: Update current stock balance in a separate StockBalance table
-            // This would maintain running balances for quick querying
         }
     }
 
@@ -57,11 +54,12 @@ class StockService {
         const stockEntries = await StockLedger.findAll({
             where,
             attributes: [
-                [StockLedger.sequelize.fn('SUM', StockLedger.sequelize.col('quantity')), 'totalQuantity']
+                [StockLedger.sequelize.fn('SUM', StockLedger.sequelize.col('qty_in')), 'qtyIn'],
+                [StockLedger.sequelize.fn('SUM', StockLedger.sequelize.col('qty_out')), 'qtyOut']
             ]
         });
-
-        return stockEntries[0]?.dataValues?.totalQuantity || 0;
+        const row = stockEntries[0]?.dataValues || {};
+        return Number(row.qtyIn || 0) - Number(row.qtyOut || 0);
     }
 
     /**

@@ -50,6 +50,18 @@ test('all expected physical columns match, ignoring virtual and extra columns', 
     assert.deepEqual(result.missingTables, []);
 });
 
+test('voucher table names match the lowercase names stored by MySQL', async () => {
+    const db = fakeDatabase(['sales_order_main'], {
+        sales_order_main: { voucher_no: {} }
+    });
+    db.models = {
+        SalesOrder: model('SALES_ORDER_Main', { voucherNo: { field: 'voucher_no' } })
+    };
+    const result = await inspectSchema(db);
+    assert.equal(result.compatible, true);
+    assert.deepEqual(db.calls, ['authenticate', 'showAllTables', 'describe:sales_order_main']);
+});
+
 test('no registered models fails before connecting', async () => {
     const db = fakeDatabase([], {});
     db.models = {};

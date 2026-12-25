@@ -1,7 +1,7 @@
 /// API Constants
 class ApiConstants {
   // Base URL - Update this with your actual API URL
-  static const String baseUrl = 'https://api.algotailor.com/v1';
+  static const String baseUrl = 'http://127.0.0.1:5000/api';
 
   // Endpoints
   static const String loginEndpoint = '/auth/login';
