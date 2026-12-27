@@ -49,11 +49,18 @@ void main() {
       await tester.enterText(input, '20');
       await tester.pump();
     }
+    final addService = find.text('Add service');
+    await tester.ensureVisible(addService);
+    await tester.tap(addService, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Basic stitching'));
+    await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.f10);
     await tester.pumpAndSettle();
     final history = await repository.history('test-tenant', 'test-customer', 'kandoora');
     expect(history, hasLength(1));
     expect(history.first.values['chest'], 508000);
+    expect(history.first.stitching.services.map((s) => s.id), ['basic']);
     expect(history.first.style.toValues(), {'neck': 'stand_collar', 'tassel': 'none'});
     await tester.ensureVisible(neckPicker);
     await tester.tap(neckPicker);

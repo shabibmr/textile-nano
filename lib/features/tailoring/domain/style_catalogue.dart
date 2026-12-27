@@ -1,5 +1,5 @@
-/// Data-driven style catalogue. Groups and options carry stable IDs so that
-/// historical revisions remain valid even if labels or the available set change.
+/// Style catalogue with stable group and option IDs. Custom options are not
+/// supported yet: selections are still resolved against the Kandoora enums.
 ///
 /// The default Kandoora catalogue matches the previous hard-coded enums.
 class StyleOption {

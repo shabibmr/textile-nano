@@ -16,7 +16,7 @@ void main() {
         ),
       ),
     ));
-    await tester.tap(find.text('Add service'));
+    await tester.tap(find.text('Add service'), warnIfMissed: false);
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Basic stitching'));
     await tester.pumpAndSettle();

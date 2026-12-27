@@ -136,7 +136,7 @@ class _StylePicker extends StatelessWidget {
 }
 
 /// Thumbnail painter. Known option IDs still use the original close-up drawings.
-/// Unknown IDs fall back to a neutral outline so new catalogue entries remain usable.
+/// Unknown groups fall back to a neutral outline.
 class KandooraStyleThumbnail extends StatelessWidget {
   const KandooraStyleThumbnail({
     super.key,

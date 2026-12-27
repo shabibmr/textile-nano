@@ -5,7 +5,7 @@ import '../domain/measurements.dart';
 import 'kandoora_diagram.dart';
 import 'kandoora_style_panel.dart';
 import 'measurement_cubit.dart';
-import '../domain/style_catalogue.dart';
+import 'stitching_panel.dart';
 
 class KandooraMeasurementsPage extends StatelessWidget {
   const KandooraMeasurementsPage({
@@ -74,8 +74,10 @@ class _WorkspaceState extends State<_Workspace> {
   Future<void> _reuse(MeasurementRevision revision) async {
     final cubit = context.read<MeasurementCubit>();
     if (cubit.state.dirty && !await _confirm(
-      'Replace current entries?', 'This loads previous measurements, styles and instructions. The old record is not changed.',
-    )) return;
+      'Replace current entries?', 'This loads previous measurements, styles, stitching services and instructions. The old record is not changed.',
+    )) {
+      return;
+    }
     if (mounted) cubit.usePrevious(revision);
   }
 
@@ -84,7 +86,9 @@ class _WorkspaceState extends State<_Workspace> {
     if (cubit.state.style.selections.isNotEmpty && !await _confirm(
       'Replace current styles?',
       'Your measurement values and special instructions will stay unchanged.',
-    )) return;
+    )) {
+      return;
+    }
     if (mounted) cubit.usePreviousStyle(revision);
   }
 
@@ -120,7 +124,9 @@ class _WorkspaceState extends State<_Workspace> {
   Future<void> _configure(MeasurementState state) async {
     if (state.dirty && !await _confirm(
       'Change measurement fields?', 'Disabling a field removes its unsaved entry. Saved history stays unchanged.',
-    )) return;
+    )) {
+      return;
+    }
     if (!mounted) return;
     final fields = state.template!.fields.toList();
     final result = await showDialog<List<MeasurementField>>(
@@ -296,6 +302,13 @@ class _WorkspaceState extends State<_Workspace> {
                                         ? null : () => _reuseStyle(last),
                                   ),
                                   const SizedBox(height: 12),
+                                  StitchingPanel(
+                                    selection: state.stitching,
+                                    enabled: !state.busy,
+                                    onAdd: cubit.addStitching,
+                                    onRemove: cubit.removeStitching,
+                                  ),
+                                  const SizedBox(height: 12),
                                   notes,
                                 ],
                               );
@@ -410,8 +423,11 @@ class _WorkspaceState extends State<_Workspace> {
                             enabled: !state.busy,
                             active: _active == field.id,
                             onFocus: (focused) {
-                              if (focused) setState(() => _active = field.id);
-                              else if (_active == field.id) setState(() => _active = null);
+                              if (focused) {
+                                setState(() => _active = field.id);
+                              } else if (_active == field.id) {
+                                setState(() => _active = null);
+                              }
                             },
                             onChanged: (value) => cubit.edit(field.id, value),
                           ),

@@ -12,8 +12,8 @@ Open Contacts → Customers → Measurements. The selected customer and selected
 - Session-only preview adapter; a new app session loses records. No real customer data should be entered until authenticated persistence is integrated.
 - Diagram anchors and field definitions are illustrative. Confirm conventions (especially armhole, hem, back length, full circumference vs flat width) with the shop before production.
 
-## Configurable style catalogues
-Style groups and options are now data-driven via `StyleCatalogue` (see `lib/features/tailoring/domain/style_catalogue.dart`). The built-in `kandooraCatalogue` preserves the original stable IDs. The style panel and cubit consume the catalogue; unknown group/option IDs are rejected. Catalogue version can be persisted with revisions in a later step. Existing diagram drawing continues to recognise the original option IDs and falls back for new ones.
+## Style catalogue
+`StyleCatalogue` (see `lib/features/tailoring/domain/style_catalogue.dart`) lists the style groups and options that the panel shows. Custom options are not supported yet: the cubit and the drawings still use the fixed `KandooraStyleGroup` / `KandooraStyleOption` enums, so an option added only to the catalogue is ignored when picked. The built-in `kandooraCatalogue` matches those enum IDs.
 
 ## Database integration contract (not a migration)
 TailoringRepository is the boundary for later authenticated API integration. Persist template identity/version, stable field IDs, full-circumference/length kind, required/enabled flags, tenant/customer identity, measurement basis, exact micrometre values, notes and immutable revision ID/timestamp. Server must verify tenant membership/customer relationship, validate active template version and values, enforce idempotency and not accept arbitrary tenant IDs from an untrusted client. Keep prior revisions immutable. Never silently interpret finished garment values as body measurements.

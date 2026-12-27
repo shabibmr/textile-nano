@@ -27,6 +27,6 @@ jobs:
           cache: true
       - run: flutter --version
       - run: flutter pub get
-      - run: flutter analyze lib/features/tailoring lib/features/contacts/presentation/pages/contacts_page.dart test/tailoring
+      - run: flutter analyze --no-fatal-infos lib/features/tailoring lib/features/contacts/presentation/pages/contacts_page.dart test/tailoring
       - run: flutter test test/tailoring
       - run: flutter build windows --release

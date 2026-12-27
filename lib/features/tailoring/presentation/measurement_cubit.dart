@@ -169,7 +169,9 @@ class MeasurementCubit extends Cubit<MeasurementState> {
 
   void usePreviousStyle(MeasurementRevision revision) {
     if (state.busy || !_matchesScope(revision) ||
-        state.style.sameAs(revision.style)) return;
+        state.style.sameAs(revision.style)) {
+      return;
+    }
     emit(state.copyWith(style: revision.style, dirty: true));
   }
 

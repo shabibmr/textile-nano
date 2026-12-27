@@ -32,7 +32,7 @@ class StitchingPanel extends StatelessWidget {
             dense: true,
             contentPadding: EdgeInsets.zero,
             title: Text(service.name),
-            subtitle: Text('${(service.basePrice / 100).toStringAsFixed(2)}'),
+            subtitle: Text((service.basePrice / 100).toStringAsFixed(2)),
             trailing: IconButton(
               icon: const Icon(Icons.remove_circle_outline, size: 18),
               onPressed: enabled ? () => onRemove(service.id) : null,
