@@ -63,6 +63,15 @@ function isCashOrBank(ledger) {
     return [ledger.isCashAccount, ledger.isBankAccount].some((flag) => flag === true || flag === 1);
 }
 
+function presentMoney(voucher) {
+    return {
+        voucher_no: voucher.voucherNo,
+        date: voucher.voucherDate,
+        amount: money(voucher.totalAmount),
+        is_cancelled: Boolean(voucher.isCancelled)
+    };
+}
+
 async function presentOrder(order) {
     const customerPrice = money(order.customerPrice);
     const stitchingRate = money(order.stitchingRate);
@@ -114,6 +123,8 @@ async function presentOrder(order) {
         purchase_voucher_id: order.purchaseVoucherId,
         receipt_voucher_ids: receiptLinks.map((link) => link.receiptVoucherId),
         payment_voucher_ids: paymentLinks.map((link) => link.paymentVoucherId),
+        advances: receiptLinks.filter((link) => link.receipt).map((link) => presentMoney(link.receipt)),
+        tailor_payments: paymentLinks.filter((link) => link.payment).map((link) => presentMoney(link.payment)),
         measurements: measurements.map((row) => ({
             point_id: row.pointId,
             point_name: row.point ? row.point.pointName : null,
@@ -150,8 +161,8 @@ async function sendOrder(res, order, status = 200) {
 
 // Fills an order from the customer's latest saved measurements, matching each
 // item measurement point to a saved field by name. Orders record inches.
-async function savedMeasurements(contactId, points, transaction) {
-    const latest = await CustomerMeasurement.findOne({
+async function savedMeasurements(chosen, contactId, points, transaction) {
+    const latest = chosen || await CustomerMeasurement.findOne({
         where: { contactId },
         order: [['id', 'DESC']],
         transaction
@@ -297,6 +308,8 @@ async function applyParties(order, body, userId, transaction) {
     if (!tailorLedger || Number(tailorLedger.contactId) !== tailor.contactId) {
         throw fail(400, 'The tailor ledger does not belong to the tailor.');
     }
+    // A saved measurement belongs to one customer.
+    if (customer.contactId !== order.customerContactId) order.customerMeasurementId = null;
     await order.update({
         customerContactId: customer.contactId,
         customerLedgerId: customerLedger.ledgerId,
@@ -463,6 +476,16 @@ exports.create = async (req, res) => {
             createdBy
         }, { transaction });
 
+        let chosen = null;
+        if (hasOwn(req.body, 'customer_measurement_id')) {
+            chosen = await CustomerMeasurement.findOne({
+                where: { revisionUid: String(req.body.customer_measurement_id), contactId: customer.contactId },
+                transaction
+            });
+            if (!chosen) throw fail(400, 'The saved measurement does not belong to the customer.');
+            await order.update({ customerMeasurementId: chosen.id }, { transaction });
+        }
+
         const points = await MeasurementPoint.findAll({
             where: { itemId: item.itemId },
             transaction
@@ -474,7 +497,7 @@ exports.create = async (req, res) => {
         } else {
             let rows = req.body.measurements;
             if (!hasOwn(req.body, 'measurements')) {
-                const saved = await savedMeasurements(customer.contactId, points, transaction);
+                const saved = await savedMeasurements(chosen, customer.contactId, points, transaction);
                 await order.update({ customerMeasurementId: saved.id }, { transaction });
                 rows = saved.rows;
             }

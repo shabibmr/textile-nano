@@ -12,6 +12,8 @@ Open Contacts → Customers → Measurements. The selected customer and selected
 - Saved measurements are stored on the server per customer. Run `node scripts/migrate-customer-measurements.js` in `server/` before using them. Field settings (enabled/required) still reset when the app restarts.
 - A tailor work order created from saved measurements also returns their date, styles, stitching choices and notes (`measurement_source`).
 - A tailor work order created without measurements copies the customer's latest ones, matching each item measurement point to a field label by name (ignoring case), in inches.
+- Saving a contact creates its party ledger (Sundry Debtors, or Sundry Creditors for a vendor). Run `node scripts/backfill-party-ledgers.js` in `server/` once for contacts saved earlier.
+- A tailor work order can be given `customer_measurement_id` (the saved record's id) with typed lengths, so its styles, stitching choices and notes stay with the order.
 - Diagram anchors and field definitions are illustrative. Confirm conventions (especially armhole, hem, back length, full circumference vs flat width) with the shop before production.
 
 ## Style catalogue

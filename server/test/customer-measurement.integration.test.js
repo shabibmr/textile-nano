@@ -160,6 +160,20 @@ test('saved customer measurements feed a new tailor work order', { skip: !enable
         });
         assert.equal(typed.measurement_source, null);
 
+        // Typed lengths can still keep the saved record they started from.
+        const measurements = [{ point_id: chest.pointId, length: 40 }, { point_id: back.pointId, length: 55 }];
+        const linked = await place({ ...orderBody, measurements, customer_measurement_id: second.id });
+        assert.equal(linked.measurement_source.id, second.id);
+        assert.deepEqual(linked.measurements.map((row) => Number(row.length)), [40, 55]);
+        const chosen = await place({ ...orderBody, customer_measurement_id: second.id });
+        assert.equal(chosen.measurement_source.id, second.id);
+        assert.deepEqual(chosen.measurements.map((row) => Number(row.length)), [42, 56]);
+        const foreign = await call('POST', '/transactions/tailor-work-orders', {
+            ...orderBody, measurements, customer_measurement_id: randomUUID()
+        });
+        assert.equal(foreign.status, 400);
+        assert.match(foreign.json.error, /does not belong to the customer/);
+
         // The order is saved even when it cannot be read back afterwards.
         const count = () => models.TailorWorkOrder.count({ where: { customerContactId: customer.contactId } });
         const before = await count();

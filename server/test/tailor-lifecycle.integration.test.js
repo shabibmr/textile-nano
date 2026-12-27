@@ -338,6 +338,11 @@ test('tailor work order lifecycle through HTTP', { skip: !enabled }, async () =>
             cash_ledger_id: cash.ledgerId
         });
         assert.equal(overPayment.json.tailor_amount_due, -200);
+        assert.deepEqual(overPayment.json.advances, [
+            { voucher_no: `R-${stamp}-1`, date: addDays(saleDate, 1), amount: 500, is_cancelled: false },
+            { voucher_no: `R-${stamp}-2`, date: addDays(saleDate, 2), amount: 2000, is_cancelled: false }
+        ]);
+        assert.deepEqual(overPayment.json.tailor_payments.map((row) => row.amount), [100, 400]);
         assert.equal(overPayment.json.payment_voucher_ids.length, 2);
         tracked.payments.push(overPayment.json.payment_voucher_ids[1]);
 
@@ -375,6 +380,7 @@ test('tailor work order lifecycle through HTTP', { skip: !enabled }, async () =>
         const afterVoid = await call('GET', `/api/transactions/tailor-work-orders/${orderId}`);
         assert.equal(afterVoid.json.customer_amount_due, -400);
         assert.equal(afterVoid.json.receipt_voucher_ids.length, 2);
+        assert.deepEqual(afterVoid.json.advances.map((row) => row.is_cancelled), [false, true]);
         const voidedStatement = await call('GET', `/api/ledgers/${otherCustomerLedger.ledgerId}/statement`);
         assert.deepEqual(voidedStatement.json.lines.map((line) => line.amount), [100, 500]);
         assert.deepEqual(balances(voidedStatement.json), [100, -400]);
