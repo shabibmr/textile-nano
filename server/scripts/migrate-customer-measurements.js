@@ -8,6 +8,12 @@ async function main() {
         require('../src/models');
         // Creates the table only when it is missing; existing tables are not altered.
         await sequelize.models.CustomerMeasurement.sync();
+        const queryInterface = sequelize.getQueryInterface();
+        const orders = await queryInterface.describeTable('tailor_work_orders');
+        if (!orders.customer_measurement_id) {
+            const { DataTypes } = require('sequelize');
+            await queryInterface.addColumn('tailor_work_orders', 'customer_measurement_id', { type: DataTypes.INTEGER });
+        }
         await sequelize.query(`
             CREATE TABLE IF NOT EXISTS schema_migrations (
                 id VARCHAR(64) NOT NULL PRIMARY KEY,

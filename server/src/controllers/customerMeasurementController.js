@@ -13,6 +13,14 @@ function present(record) {
     };
 }
 
+// The style ids the app can draw; keep in step with kandoora_style.dart.
+const STYLES = {
+    neck: ['round_slit', 'round_buttons', 'stand_collar'],
+    sleeve: ['plain', 'button_cuff', 'open'],
+    pocket: ['side', 'chest', 'both', 'none'],
+    tassel: ['removable', 'fixed', 'none']
+};
+
 const text = (value) => typeof value === 'string' && value.trim() !== '';
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -25,9 +33,14 @@ function invalid(body) {
         Number.isInteger(row.micrometres) && row.micrometres > 0 && row.micrometres <= 10000000);
     if (!valid) return 'Each measurement needs a field, a label and a positive length.';
     if (new Set(values.map((row) => row.field_id)).size !== values.length) return 'Each field can be recorded once.';
-    if (!object(style) || !Object.values(style).every(text)) return 'style must map groups to options.';
+    if (new Set(values.map((row) => row.label.trim().toLowerCase())).size !== values.length) {
+        return 'Each field name can be used once.';
+    }
+    const known = object(style) && Object.entries(style).every(([group, option]) =>
+        Object.hasOwn(STYLES, group) && STYLES[group].includes(option));
+    if (!known) return 'style has an unknown group or option.';
     if (!Array.isArray(stitching) || !stitching.every((row) => object(row) &&
-        text(row.id) && text(row.name) && Number.isInteger(row.base_price))) {
+        text(row.id) && text(row.name) && Number.isInteger(row.base_price) && row.base_price >= 0)) {
         return 'stitching must be a list of services.';
     }
     if (typeof notes !== 'string') return 'notes must be text.';

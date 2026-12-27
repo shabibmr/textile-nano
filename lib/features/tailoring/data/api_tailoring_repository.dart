@@ -57,13 +57,16 @@ class ApiTailoringRepository implements TailoringRepository {
             },
         ],
         'style': revision.style.toValues(),
-        'stitching': revision.stitching.toJson()['services']
-            .map((s) => {
-                  'id': s['id'],
-                  'name': s['name'],
-                  'base_price': s['basePrice'],
-                  'description': s['description'],
-                })
+        'stitching': revision.stitching
+            .toJson()['services']
+            .map(
+              (s) => {
+                'id': s['id'],
+                'name': s['name'],
+                'base_price': s['basePrice'],
+                'description': s['description'],
+              },
+            )
             .toList(),
         'notes': revision.notes,
       },
@@ -79,30 +82,43 @@ class ApiTailoringRepository implements TailoringRepository {
     String tenantId,
     String customerId,
     Map<String, dynamic> json,
-  ) => MeasurementRevision(
-    id: json['id'] as String,
-    tenantId: tenantId,
-    customerId: customerId,
-    templateId: json['template_id'] as String,
-    templateVersion: json['template_version'] as int,
-    basis: MeasurementBasis.finishedGarment,
-    createdAt: DateTime.parse(json['created_at'] as String),
-    values: {
-      for (final row in json['values'] as List)
-        row['field_id'] as String: row['micrometres'] as int,
-    },
-    notes: json['notes'] as String,
-    style: KandooraStyle.fromValues(Map<String, String>.from(json['style'] as Map)),
-    stitching: StitchingSelection(
-      services: [
-        for (final row in json['stitching'] as List)
-          StitchingService(
-            id: row['id'] as String,
-            name: row['name'] as String,
-            basePrice: row['base_price'] as int,
-            description: row['description'] as String? ?? '',
-          ),
-      ],
-    ),
-  );
+  ) {
+    final saved = Map<String, String>.from(json['style'] as Map);
+    final known = {
+      for (final entry in saved.entries)
+        if (KandooraStyleGroup.values.any(
+          (group) =>
+              group.id == entry.key &&
+              group.options.any((option) => option.id == entry.value),
+        ))
+          entry.key: entry.value,
+    };
+    return MeasurementRevision(
+      id: json['id'] as String,
+      tenantId: tenantId,
+      customerId: customerId,
+      templateId: json['template_id'] as String,
+      templateVersion: json['template_version'] as int,
+      basis: MeasurementBasis.finishedGarment,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      values: {
+        for (final row in json['values'] as List)
+          row['field_id'] as String: row['micrometres'] as int,
+      },
+      notes: json['notes'] as String,
+      style: KandooraStyle.fromValues(known),
+      hasUnknownStyle: known.length != saved.length,
+      stitching: StitchingSelection(
+        services: [
+          for (final row in json['stitching'] as List)
+            StitchingService(
+              id: row['id'] as String,
+              name: row['name'] as String,
+              basePrice: row['base_price'] as int,
+              description: row['description'] as String? ?? '',
+            ),
+        ],
+      ),
+    );
+  }
 }

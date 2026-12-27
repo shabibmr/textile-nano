@@ -144,6 +144,7 @@ class MeasurementRevision {
     required this.notes,
     this.style = const KandooraStyle.empty(),
     this.stitching = const StitchingSelection(services: []),
+    this.hasUnknownStyle = false,
   }) : values = Map.unmodifiable(values);
 
   final String id;
@@ -157,6 +158,9 @@ class MeasurementRevision {
   final String notes;
   final KandooraStyle style;
   final StitchingSelection stitching;
+
+  /// True when a saved style this app does not know was left out of [style].
+  final bool hasUnknownStyle;
 }
 
 abstract interface class TailoringRepository {

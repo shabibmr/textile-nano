@@ -81,7 +81,14 @@ class MeasurementCubit extends Cubit<MeasurementState> {
       final template = await repository.template(tenantId);
       final history = await repository.history(tenantId, customerId, template.id);
       if (isClosed) return;
-      emit(state.copyWith(template: template, history: history, busy: false));
+      emit(state.copyWith(
+        template: template,
+        history: history,
+        busy: false,
+        message: history.any((revision) => revision.hasUnknownStyle)
+            ? 'Some saved styles are not recognised and were left out.'
+            : null,
+      ));
     } catch (_) {
       if (!isClosed) emit(state.copyWith(busy: false, message: 'Unable to load measurements. Try again.'));
     }

@@ -78,7 +78,12 @@ test('saved customer measurements feed a new tailor work order', { skip: !enable
             record(1.5),
             record(1, [{ field_id: 'chest', label: 'Chest', micrometres: 2 }]),
             { ...record(1), style: [] },
-            { ...record(1), stitching: 'basic' }
+            { ...record(1), stitching: 'basic' },
+            { ...record(1), style: { hat: 'round' } },
+            { ...record(1), style: { neck: 'none' } },
+            { ...record(1), style: { toString: 'x' } },
+            record(1, [{ field_id: 'other', label: ' CHEST ', micrometres: 2 }]),
+            { ...record(1), stitching: [{ id: 'basic', name: 'Basic', base_price: -1 }] }
         ]) {
             assert.equal((await call('POST', path, bad)).status, 400, JSON.stringify(bad));
         }
@@ -119,18 +124,55 @@ test('saved customer measurements feed a new tailor work order', { skip: !enable
         assert.equal((await call('POST', path, second)).status, 201);
         assert.deepEqual((await call('GET', path)).json.map((row) => row.id), [second.id, first.id]);
 
-        const created = await order();
-        assert.equal(created.status, 201, JSON.stringify(created.json));
-        cleanup.push(async () => {
-            await models.TailorWorkOrderMeasurement.destroy({ where: { orderId: created.json.id } });
-            await models.TailorWorkOrder.destroy({ where: { id: created.json.id } });
-            await models.SalesVoucherMain.destroy({ where: { id: created.json.sales_voucher_id } });
-            await models.PurchaseVoucherMain.destroy({ where: { id: created.json.purchase_voucher_id } });
-        });
+        const place = async (body) => {
+            const response = await call('POST', '/transactions/tailor-work-orders', body);
+            assert.equal(response.status, 201, JSON.stringify(response.json));
+            cleanup.push(async () => {
+                const row = await models.TailorWorkOrder.findByPk(response.json.id);
+                await models.TailorWorkOrderMeasurement.destroy({ where: { orderId: row.id } });
+                await row.destroy();
+                await models.SalesVoucherMain.destroy({ where: { id: row.salesVoucherId } });
+                await models.PurchaseVoucherMain.destroy({ where: { id: row.purchaseVoucherId } });
+            });
+            return response.json;
+        };
+        const created = await place(orderBody);
         assert.deepEqual(
-            created.json.measurements.map((row) => [row.point_id, Number(row.length)]),
+            created.measurements.map((row) => [row.point_id, Number(row.length)]),
             [[chest.pointId, 42], [back.pointId, 56]]
         );
+        const source = created.measurement_source;
+        assert.equal(source.id, second.id);
+        assert.ok(source.measured_on);
+        assert.equal(source.notes, 'loose fit');
+        assert.deepEqual(source.style, second.style);
+        assert.deepEqual(source.stitching, second.stitching);
+
+        // A newer measurement does not change what an existing order shows.
+        const third = { ...record(25400 * 44, [backLength]), notes: 'slim fit' };
+        assert.equal((await call('POST', path, third)).status, 201);
+        const reread = await call('GET', `/transactions/tailor-work-orders/${created.id}`);
+        assert.deepEqual(reread.json.measurement_source, source);
+
+        const typed = await place({
+            ...orderBody,
+            measurements: [{ point_id: chest.pointId, length: 40 }, { point_id: back.pointId, length: 55 }]
+        });
+        assert.equal(typed.measurement_source, null);
+
+        // The order is saved even when it cannot be read back afterwards.
+        const count = () => models.TailorWorkOrder.count({ where: { customerContactId: customer.contactId } });
+        const before = await count();
+        const findAll = models.TailorWorkOrderReceipt.findAll;
+        models.TailorWorkOrderReceipt.findAll = async () => { throw new Error('read back failed'); };
+        let unread;
+        try {
+            unread = await place(orderBody);
+        } finally {
+            models.TailorWorkOrderReceipt.findAll = findAll;
+        }
+        assert.ok(unread.voucher_no);
+        assert.equal(await count(), before + 1);
     } finally {
         for (const undo of cleanup.reverse()) await undo();
         server.close();

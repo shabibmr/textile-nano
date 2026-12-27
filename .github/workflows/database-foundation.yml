@@ -51,6 +51,7 @@ jobs:
       - run: npm test
       - run: npm run db:init-empty
       - run: npm run db:check
-      - run: node --test test/database-integration.test.js
+      - run: npm test
         env:
           RUN_DATABASE_INTEGRATION: 'true'
+          JWT_SECRET: isolated-test-secret

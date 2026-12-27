@@ -10,6 +10,7 @@ Open Contacts → Customers → Measurements. The selected customer and selected
 - Four optional, visually illustrated style groups: neck (round slit, round buttons, stand collar), sleeve (plain, button cuff, open), pocket (side, chest, both, none) and tassel (removable, fixed, none). Menus show a close-up illustration and update the main garment schematic. Unspecified is distinct from an explicit 'none' choice.
 - Styles are saved as part of each immutable measurement revision. Use previous measurements & styles to reuse a complete revision, or Use previous style to copy just the style preferences without replacing measurements or notes.
 - Saved measurements are stored on the server per customer. Run `node scripts/migrate-customer-measurements.js` in `server/` before using them. Field settings (enabled/required) still reset when the app restarts.
+- A tailor work order created from saved measurements also returns their date, styles, stitching choices and notes (`measurement_source`).
 - A tailor work order created without measurements copies the customer's latest ones, matching each item measurement point to a field label by name (ignoring case), in inches.
 - Diagram anchors and field definitions are illustrative. Confirm conventions (especially armhole, hem, back length, full circumference vs flat width) with the shop before production.
 

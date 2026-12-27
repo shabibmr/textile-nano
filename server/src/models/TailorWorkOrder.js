@@ -63,6 +63,11 @@ const TailorWorkOrder = sequelize.define('TailorWorkOrder', {
         allowNull: false,
         field: 'finished_item_id'
     },
+    // Set when the measurements were copied from a saved customer record.
+    customerMeasurementId: {
+        type: DataTypes.INTEGER,
+        field: 'customer_measurement_id'
+    },
     status: {
         type: DataTypes.STRING(20),
         allowNull: false,

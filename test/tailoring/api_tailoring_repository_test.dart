@@ -5,6 +5,7 @@ import 'package:algo_tailor/features/tailoring/data/api_tailoring_repository.dar
 import 'package:algo_tailor/features/tailoring/domain/kandoora_style.dart';
 import 'package:algo_tailor/features/tailoring/domain/measurements.dart';
 import 'package:algo_tailor/features/tailoring/domain/stitching_service.dart';
+import 'package:algo_tailor/features/tailoring/presentation/measurement_cubit.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,5 +83,34 @@ void main() {
     expect(saved.style.toValues(), {'neck': 'stand_collar'});
     expect(saved.stitching.services.single.basePrice, 5000);
     expect(saved.createdAt, DateTime.utc(2026, 12, 28, 10));
+  });
+
+  test('an unknown style is left out with a notice instead of failing', () async {
+    final server = _Server()
+      ..records.add({
+        'id': 'revision-2',
+        'template_id': 'kandoora',
+        'template_version': 1,
+        'values': [
+          {'field_id': 'chest', 'label': 'Chest', 'micrometres': 1016000},
+        ],
+        'style': {'neck': 'stand_collar', 'sleeve': 'bell', 'hat': 'round'},
+        'stitching': <Object>[],
+        'notes': '',
+        'created_at': '2026-12-28T10:00:00.000Z',
+      });
+    final dio = Dio(BaseOptions(baseUrl: 'http://shop.test/api'))
+      ..httpClientAdapter = server;
+    final cubit = MeasurementCubit(
+      ApiTailoringRepository(dio),
+      tenantId: 'A',
+      customerId: '7',
+    );
+
+    await cubit.load();
+
+    expect(cubit.state.history.single.style.toValues(), {'neck': 'stand_collar'});
+    expect(cubit.state.message, contains('not recognised'));
+    await cubit.close();
   });
 }

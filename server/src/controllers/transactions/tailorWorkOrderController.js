@@ -91,6 +91,9 @@ async function presentOrder(order) {
     const payments = paymentLinks
         .filter((link) => link.payment && !link.payment.isCancelled)
         .reduce((sum, link) => sum + Number(link.payment.totalAmount), 0);
+    const source = order.customerMeasurementId
+        ? await CustomerMeasurement.findByPk(order.customerMeasurementId)
+        : null;
     return {
         id: order.id,
         voucher_no: order.voucherNo,
@@ -120,8 +123,29 @@ async function presentOrder(order) {
             item_id: row.itemId,
             uom_id: row.uomId,
             quantity: Number(row.quantity)
-        }))
+        })),
+        // Saved records are never edited, so this is what the order was created from.
+        measurement_source: source && {
+            id: source.revisionUid,
+            measured_on: source.createdOn,
+            notes: source.notes,
+            style: JSON.parse(source.style),
+            stitching: JSON.parse(source.stitching)
+        }
     };
+}
+
+// Answers after a commit. A failed read-back must not look like a failed save,
+// or the caller would send the same order or payment again.
+async function sendOrder(res, order, status = 200) {
+    let body;
+    try {
+        body = await presentOrder(order);
+    } catch (error) {
+        console.error(`Tailor work order ${order.id} was saved but could not be read back: ${error.message}`);
+        body = { id: order.id, voucher_no: order.voucherNo };
+    }
+    res.status(status).send(body);
 }
 
 // Fills an order from the customer's latest saved measurements, matching each
@@ -139,10 +163,13 @@ async function savedMeasurements(contactId, points, transaction) {
     if (missing.length > 0) {
         throw fail(400, `No saved measurement for: ${missing.map((point) => point.pointName.trim()).join(', ')}.`);
     }
-    return points.map((point) => ({
-        point_id: point.pointId,
-        length: (saved.get(name(point.pointName)) / 25400).toFixed(2)
-    }));
+    return {
+        id: latest.id,
+        rows: points.map((point) => ({
+            point_id: point.pointId,
+            length: (saved.get(name(point.pointName)) / 25400).toFixed(2)
+        }))
+    };
 }
 
 async function replaceMeasurements(order, rows, transaction, creating) {
@@ -445,9 +472,12 @@ exports.create = async (req, res) => {
                 throw fail(400, 'This item has no measurement points.');
             }
         } else {
-            const rows = hasOwn(req.body, 'measurements')
-                ? req.body.measurements
-                : await savedMeasurements(customer.contactId, points, transaction);
+            let rows = req.body.measurements;
+            if (!hasOwn(req.body, 'measurements')) {
+                const saved = await savedMeasurements(customer.contactId, points, transaction);
+                await order.update({ customerMeasurementId: saved.id }, { transaction });
+                rows = saved.rows;
+            }
             await replaceMeasurements(order, rows, transaction, true);
         }
         if (hasOwn(req.body, 'raw_materials')) {
@@ -455,7 +485,7 @@ exports.create = async (req, res) => {
         }
 
         await transaction.commit();
-        res.status(201).send(await presentOrder(order));
+        await sendOrder(res, order, 201);
     } catch (error) {
         await transaction.rollback();
         res.status(error.status || 400).send({ error: error.message });
@@ -484,7 +514,7 @@ exports.update = async (req, res) => {
             await replaceMaterials(order, req.body.raw_materials, transaction);
         }
         await transaction.commit();
-        res.send(await presentOrder(order));
+        await sendOrder(res, order);
     } catch (error) {
         await transaction.rollback();
         res.status(error.status || 400).send({ error: error.message });
@@ -519,7 +549,7 @@ exports.changeStatus = async (req, res) => {
             throw fail(400, 'That status move is not allowed.');
         }
         await transaction.commit();
-        res.send(await presentOrder(order));
+        await sendOrder(res, order);
     } catch (error) {
         await transaction.rollback();
         res.status(error.status || 400).send({ error: error.message });
@@ -540,7 +570,7 @@ async function addMoney(kind, req, res) {
         const moneyArgs = await readCashLedger(req.body, transaction);
         await postPartyMoney(kind, order, moneyArgs, req.user.userId, transaction);
         await transaction.commit();
-        res.status(201).send(await presentOrder(order));
+        await sendOrder(res, order, 201);
     } catch (error) {
         await transaction.rollback();
         res.status(error.status || 400).send({ error: error.message });
