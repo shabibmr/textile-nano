@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/utils/helpers.dart';
 import '../../../../core/widgets/popup_editor.dart';
 import '../../domain/entities/account.dart';
 import '../../domain/repositories/account_repository.dart';
@@ -206,7 +207,7 @@ class AccountListItem extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 8.0),
               child: Text(
-                '\$${account.currentBalance.toStringAsFixed(2)}',
+                Helpers.formatCurrency(account.currentBalance),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
