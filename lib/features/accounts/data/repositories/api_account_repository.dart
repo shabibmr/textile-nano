@@ -70,11 +70,21 @@ class ApiAccountRepository implements AccountRepository {
 
   Account _account(Map<String, dynamic> json) {
     final ledgerType = '${json['ledger_type'] ?? ''}'.toLowerCase();
-    final type = ledgerType == 'vendor'
-        ? AccountType.liability
-        : ledgerType == 'customer'
-            ? AccountType.asset
-            : AccountType.expense;
+    // The account group decides the tab. Ledgers without a group fall back to
+    // their ledger type.
+    final group = json['group'];
+    final type = switch (group is Map ? group['nature'] : null) {
+      'Assets' => AccountType.asset,
+      'Liabilities' => AccountType.liability,
+      'Equities' => AccountType.equity,
+      'Income' => AccountType.income,
+      'Expense' => AccountType.expense,
+      _ => ledgerType == 'vendor'
+          ? AccountType.liability
+          : ledgerType == 'customer'
+              ? AccountType.asset
+              : AccountType.expense,
+    };
     final id = json['ledger_id'] ?? json['ledgerId'];
     return Account(
       id: '$id',

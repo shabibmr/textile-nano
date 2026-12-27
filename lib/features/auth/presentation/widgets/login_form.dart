@@ -48,19 +48,15 @@ class _LoginFormState extends State<LoginForm> {
                 // Email Field
                 TextFormField(
                   controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
+                  keyboardType: TextInputType.text,
                   decoration: const InputDecoration(
-                    labelText: 'Email',
+                    labelText: 'Email or username',
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
                   enabled: !isLoading,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                        .hasMatch(value)) {
-                      return 'Please enter a valid email';
+                      return 'Please enter your email or username';
                     }
                     return null;
                   },

@@ -1,7 +1,10 @@
 /// API Constants
 class ApiConstants {
   // Base URL - Update this with your actual API URL
-  static const String baseUrl = 'http://127.0.0.1:5000/api';
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://127.0.0.1:5000/api',
+  );
 
   // Endpoints
   static const String loginEndpoint = '/auth/login';

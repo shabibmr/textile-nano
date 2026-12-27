@@ -132,7 +132,7 @@ const PORT = process.env.PORT || 5000;
 async function startServer() {
     await checkDatabase(sequelize);
     console.log('Database connection established.');
-    return app.listen(PORT, () => {
+    return app.listen(PORT, process.env.HOST, () => {
         console.log(`Server is running on port ${PORT}`);
     });
 }

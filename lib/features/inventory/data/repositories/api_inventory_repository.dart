@@ -16,45 +16,19 @@ class ApiInventoryRepository implements InventoryRepository {
   ApiInventoryRepository(this._dio);
 
   @override
-  Future<Either<Failure, List<Item>>> getItems() => _list(
-    '/items',
-    (json) => Item(
-      id: (json['item_id'] ?? json['itemId']) as int?,
-      name: '${json['item_name'] ?? json['itemName'] ?? ''}',
-      code: (json['item_code'] ?? json['itemCode']) as String?,
-      skuCode: (json['sku_code'] ?? json['skuCode']) as String?,
-    ),
-  );
+  Future<Either<Failure, List<Item>>> getItems() =>
+      _list('/items', _item);
 
   @override
-  Future<Either<Failure, Item>> getItem(String id) => _one(
-    '/items/$id',
-    (json) => Item(
-      id: json['item_id'] as int?,
-      name: '${json['item_name'] ?? ''}',
-      code: json['item_code'] as String?,
-    ),
-  );
+  Future<Either<Failure, Item>> getItem(String id) => _one('/items/$id', _item);
 
   @override
-  Future<Either<Failure, Item>> createItem(Item product) => _post(
-    '/items',
-    {
-      'item_name': product.name,
-      'item_code': product.code,
-      'sku_code': product.skuCode,
-    },
-    (json) =>
-        Item(id: json['item_id'] as int?, name: '${json['item_name'] ?? ''}'),
-  );
+  Future<Either<Failure, Item>> createItem(Item product) =>
+      _post('/items', {'item_name': product.name, 'item_code': product.code, 'sku_code': product.skuCode, if (product.defaultPrice != null) 'default_price': product.defaultPrice}, _item);
 
   @override
-  Future<Either<Failure, Item>> updateItem(Item product) => _put(
-    '/items/${product.id}',
-    {'item_name': product.name, 'item_code': product.code},
-    (json) =>
-        Item(id: json['item_id'] as int?, name: '${json['item_name'] ?? ''}'),
-  );
+  Future<Either<Failure, Item>> updateItem(Item product) =>
+      _put('/items/${product.id}', {'item_name': product.name, 'item_code': product.code, if (product.defaultPrice != null) 'default_price': product.defaultPrice}, _item);
 
   @override
   Future<Either<Failure, void>> deleteItem(String id) => _delete('/items/$id');
@@ -323,6 +297,15 @@ class ApiInventoryRepository implements InventoryRepository {
       return Left(ServerFailure(error.toString()));
     }
   }
+
+  // The API sends decimal columns as strings.
+  Item _item(Map<String, dynamic> json) => Item(
+        id: (json['item_id'] ?? json['itemId']) as int?,
+        name: '${json['item_name'] ?? json['itemName'] ?? ''}',
+        code: (json['item_code'] ?? json['itemCode']) as String?,
+        skuCode: (json['sku_code'] ?? json['skuCode']) as String?,
+        defaultPrice: double.tryParse('${json['default_price'] ?? json['defaultPrice'] ?? ''}'),
+      );
 }
 
 InventoryGroup inventoryGroupFromApi(Map<String, dynamic> json) {
