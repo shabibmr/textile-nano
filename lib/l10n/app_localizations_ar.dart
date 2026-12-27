@@ -54,13 +54,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get totalSales => 'إجمالي المبيعات';
 
   @override
-  String get pendingInvoices => 'الفواتير المعلقة';
+  String get pendingOrders => 'الطلبات المعلقة';
 
   @override
   String get lowStockItems => 'عناصر منخفضة المخزون';
 
   @override
-  String get newCustomers => 'عملاء جدد';
+  String get customers => 'العملاء';
+
+  @override
+  String get dashboardLoadError => 'تعذر تحميل أرقام لوحة القيادة.';
+
+  @override
+  String get retry => 'إعادة المحاولة';
 
   @override
   String get addNewProduct => 'إضافة منتج جديد';

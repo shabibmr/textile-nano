@@ -12,6 +12,8 @@ import '../../features/accounts/presentation/pages/accounts_page.dart';
 import '../../features/sales/presentation/pages/sales_page.dart';
 import '../../features/purchases/presentation/pages/purchases_page.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/reports/presentation/bloc/dashboard_bloc.dart';
+import '../../features/reports/presentation/bloc/dashboard_event.dart';
 
 import '../../features/users/presentation/pages/user_groups_page.dart';
 import '../../features/hr/presentation/pages/departments_page.dart';
@@ -105,10 +107,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final isPhone = MediaQuery.sizeOf(context).width < 600;
 
-    _links.selectTab = (index) {
-      if (_selectedIndex == index) return;
-      setState(() => _selectedIndex = index);
-    };
+    _links.selectTab = _select;
 
     return ShellLinksScope(
       links: _links,
@@ -237,7 +236,13 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
-  void _select(int index) => setState(() => _selectedIndex = index);
+  void _select(int index) {
+    if (_selectedIndex == index) return;
+    setState(() => _selectedIndex = index);
+    if (index == HomeTab.dashboard) {
+      context.read<DashboardBloc>().add(DashboardRefreshRequested());
+    }
+  }
 
   Widget _buildBottomBar() {
     final position = _phoneTabs.indexOf(_selectedIndex);

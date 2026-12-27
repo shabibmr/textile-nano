@@ -14,8 +14,27 @@ class ApiSalesRepository implements SalesRepository {
   ApiSalesRepository(this._dio);
 
   @override
-  Future<Either<Failure, List<SalesOrder>>> getSalesOrders() =>
-      _list('/transactions/sales-orders', _order);
+  Future<Either<Failure, List<SalesOrder>>> getSalesOrders() async {
+    try {
+      final orders = <SalesOrder>[];
+      // The server answers one page at a time.
+      for (var page = 1, pages = 1; page <= pages; page++) {
+        final response = await _dio.get(
+          '/transactions/sales-orders',
+          queryParameters: {'page': page, 'limit': 500},
+        );
+        final body = response.data;
+        if (body is! Map) break;
+        for (final row in body['data'] as List? ?? const []) {
+          orders.add(_order(Map<String, dynamic>.from(row as Map)));
+        }
+        pages = body['totalPages'] as int? ?? 1;
+      }
+      return Right(orders);
+    } catch (error) {
+      return Left(ServerFailure(error.toString()));
+    }
+  }
 
   @override
   Future<Either<Failure, SalesOrder>> getSalesOrder(String id) =>
@@ -253,6 +272,7 @@ class ApiSalesRepository implements SalesRepository {
       status: _orderStatus('${json['status'] ?? 'Draft'}'),
       taxTotal: double.tryParse('${json['taxTotal'] ?? 0}') ?? 0,
       discountTotal: double.tryParse('${json['discountTotal'] ?? 0}') ?? 0,
+      savedTotal: double.tryParse('${json['totalAmount'] ?? 0}') ?? 0,
       remarks: json['narration'] as String?,
     );
   }

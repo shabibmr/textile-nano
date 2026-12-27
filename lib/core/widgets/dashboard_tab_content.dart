@@ -5,8 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../features/reports/presentation/bloc/dashboard_bloc.dart';
+import '../../features/reports/presentation/bloc/dashboard_event.dart';
 import '../../features/reports/presentation/bloc/dashboard_state.dart';
 import '../../features/settings/presentation/pages/email_settings_page.dart';
+import '../utils/helpers.dart';
 import 'shell_links.dart';
 
 /// Dashboard tab content showing statistics and quick links
@@ -68,7 +70,7 @@ class DashboardTabContent extends StatelessWidget {
                           gap,
                         );
                       } else if (state is DashboardLoadFailure) {
-                        return Center(child: Text(state.message));
+                        return _buildLoadError(context);
                       }
                       return const SizedBox.shrink();
                     },
@@ -113,18 +115,37 @@ class DashboardTabContent extends StatelessWidget {
     );
   }
 
+  Widget _buildLoadError(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.dashboardLoadError,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          onPressed: () =>
+              context.read<DashboardBloc>().add(DashboardRefreshRequested()),
+          child: Text(l10n.retry),
+        ),
+      ],
+    );
+  }
+
   List<Widget> _buildSummaryCards(BuildContext context, DashboardStats stats) {
     return [
       _buildStatCard(
         context,
         AppLocalizations.of(context)!.totalSales,
-        '\$${stats.totalSales.toStringAsFixed(2)}',
-        Icons.attach_money,
+        Helpers.formatCurrency(stats.totalSales, symbol: 'AED '),
+        Icons.payments_outlined,
         Colors.green,
       ),
       _buildStatCard(
         context,
-        AppLocalizations.of(context)!.pendingInvoices,
+        AppLocalizations.of(context)!.pendingOrders,
         stats.pendingOrders.toString(),
         Icons.pending_actions,
         Colors.orange,
@@ -138,7 +159,7 @@ class DashboardTabContent extends StatelessWidget {
       ),
       _buildStatCard(
         context,
-        AppLocalizations.of(context)!.newCustomers,
+        AppLocalizations.of(context)!.customers,
         stats.totalCustomers.toString(),
         Icons.people_outline,
         Colors.blue,

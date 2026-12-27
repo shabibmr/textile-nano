@@ -63,7 +63,7 @@ void main() {
 }
 
 const _cardIcons = [
-  Icons.attach_money,
+  Icons.payments_outlined,
   Icons.pending_actions,
   Icons.warning_amber,
   Icons.people_outline,

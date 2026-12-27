@@ -63,6 +63,9 @@ class SalesOrder extends Equatable {
   final double discountTotal;
   final String? remarks;
 
+  /// The total held by the server, for an order read without its items.
+  final double? savedTotal;
+
   const SalesOrder({
     required this.id,
     required this.orderNumber,
@@ -73,9 +76,11 @@ class SalesOrder extends Equatable {
     this.taxTotal = 0.0,
     this.discountTotal = 0.0,
     this.remarks,
+    this.savedTotal,
   });
 
   double get totalAmount {
+    if (items.isEmpty) return savedTotal ?? 0.0;
     double itemTotals = items.fold(0.0, (sum, item) => sum + item.subtotal);
     return itemTotals;
   }
@@ -91,5 +96,6 @@ class SalesOrder extends Equatable {
     taxTotal,
     discountTotal,
     remarks,
+    savedTotal,
   ];
 }

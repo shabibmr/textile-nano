@@ -28,15 +28,22 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     DashboardEvent event,
     Emitter<DashboardState> emit,
   ) async {
-    emit(DashboardLoadInProgress());
+    // A refresh keeps the current numbers on screen until the new ones arrive.
+    if (state is! DashboardLoadSuccess) emit(DashboardLoadInProgress());
 
     final salesResult = await _salesRepository.getSalesOrders();
     final inventoryResult = await _inventoryRepository.getItems();
     final contactsResult = await _contactRepository.getContacts();
     final purchasesResult = await _purchaseRepository.getPurchaseOrders();
 
-    // Simplify error handling for now - if any fail, we might show partial or error.
-    // For mocks, they shouldn't fail.
+    // A number that could not be loaded must not be shown as zero.
+    final failure =
+        salesResult.fold((failure) => failure, (_) => null) ??
+        contactsResult.fold((failure) => failure, (_) => null);
+    if (failure != null) {
+      emit(DashboardLoadFailure(failure.message));
+      return;
+    }
 
     double totalSales = 0.0;
     int pendingOrders = 0;
@@ -46,7 +53,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
     salesResult.fold((l) => null, (orders) {
       for (var order in orders) {
-        totalSales += order.totalAmount;
+        if (order.status != SalesOrderStatus.cancelled) {
+          totalSales += order.totalAmount;
+        }
         if (order.status == SalesOrderStatus.pending) {
           pendingOrders++;
         }
