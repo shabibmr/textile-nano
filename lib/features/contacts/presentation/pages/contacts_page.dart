@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/popup_editor.dart';
 import '../../../../core/widgets/shell_links.dart';
+import '../../../../core/services/tenant_provider.dart';
+import '../../../tailoring/data/preview_tailoring_repository.dart';
+import '../../../tailoring/domain/measurements.dart';
+import '../../../tailoring/presentation/kandoora_measurements_page.dart';
 import '../../domain/entities/contact.dart';
 import '../../domain/repositories/contact_repository.dart';
 import '../../domain/usecases/contact_usecases.dart';
@@ -14,7 +18,9 @@ class ContactsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
+    return RepositoryProvider<TailoringRepository>(
+      create: (_) => PreviewTailoringRepository(),
+      child: BlocProvider(
       create: (context) {
         final repo = context.read<ContactRepository>();
         return ContactBloc(
@@ -75,6 +81,7 @@ class ContactsPage extends StatelessWidget {
           },
         ),
       ),
+    ),
     );
   }
 
@@ -138,6 +145,9 @@ class ContactListView extends StatelessWidget {
                   );
                 },
                 onDelete: () => _confirmDelete(context, contact),
+                onMeasurements: contact.type == ContactType.customer
+                    ? () => _openMeasurements(context, contact)
+                    : null,
               );
             },
           );
@@ -145,6 +155,25 @@ class ContactListView extends StatelessWidget {
         return const SizedBox.shrink();
       },
     );
+  }
+
+  void _openMeasurements(BuildContext context, Contact contact) {
+    final tenant = context.read<TenantProvider>().currentTenantId;
+    if (tenant == null || tenant.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select an organization before opening measurements.')),
+      );
+      return;
+    }
+    final repository = context.read<TailoringRepository>();
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => KandooraMeasurementsPage(
+        repository: repository,
+        tenantId: tenant,
+        customerId: contact.id,
+        customerName: contact.name,
+      ),
+    ));
   }
 
   void _confirmDelete(BuildContext context, Contact contact) {
@@ -175,12 +204,14 @@ class ContactListItem extends StatelessWidget {
   final Contact contact;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback? onMeasurements;
 
   const ContactListItem({
     super.key,
     required this.contact,
     required this.onEdit,
     required this.onDelete,
+    this.onMeasurements,
   });
 
   @override
@@ -223,6 +254,12 @@ class ContactListItem extends StatelessWidget {
                   ),
                 ),
               ),
+            if (onMeasurements != null)
+              TextButton.icon(
+                onPressed: onMeasurements,
+                icon: const Icon(Icons.straighten),
+                label: const Text('Measurements'),
+              ),
             PopupMenuButton<String>(
               onSelected: (value) {
                 if (value == 'edit') onEdit();
@@ -242,3 +279,4 @@ class ContactListItem extends StatelessWidget {
     );
   }
 }
+
