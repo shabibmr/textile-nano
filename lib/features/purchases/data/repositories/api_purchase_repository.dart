@@ -43,6 +43,18 @@ class ApiPurchaseRepository implements PurchaseRepository {
         'totalAmount': order.totalAmount,
         'narration': order.remarks,
         'status': 'Draft',
+        'lineItems': [
+          for (final line in order.items)
+            {
+              'itemId': line.product.id,
+              'uomId': line.product.defaultUom?.id,
+              'quantity': line.quantity,
+              'rate': line.unitCost,
+              'grossAmount': line.quantity * line.unitCost,
+              'taxAmount': line.taxAmount,
+              'netAmount': line.subtotal,
+            },
+        ],
       });
       return Right(_order(Map<String, dynamic>.from(response.data as Map)));
     } catch (error) {

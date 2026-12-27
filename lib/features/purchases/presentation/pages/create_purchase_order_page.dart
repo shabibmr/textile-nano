@@ -312,7 +312,18 @@ class _AddProductDialogState extends State<_AddProductDialog> {
             initialValue: _selectedProduct,
             decoration: const InputDecoration(labelText: 'Product'),
             items: widget.products
-                .map((p) => DropdownMenuItem(value: p, child: Text(p.name)))
+                .map(
+                  (p) => DropdownMenuItem(
+                    value: p,
+                    // The server refuses an order line without a unit.
+                    enabled: p.defaultUom != null,
+                    child: Text(
+                      p.defaultUom == null
+                          ? '${p.name} (set its UOM first)'
+                          : p.name,
+                    ),
+                  ),
+                )
                 .toList(),
             onChanged: (v) {
               setState(() {

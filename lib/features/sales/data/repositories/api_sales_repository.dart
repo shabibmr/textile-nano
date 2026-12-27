@@ -53,6 +53,19 @@ class ApiSalesRepository implements SalesRepository {
         'totalAmount': order.totalAmount,
         'narration': order.remarks,
         'status': 'Draft',
+        'lineItems': [
+          for (final line in order.items)
+            {
+              'itemId': line.product.id,
+              'uomId': line.product.defaultUom?.id,
+              'quantity': line.quantity,
+              'rate': line.unitPrice,
+              'grossAmount': line.quantity * line.unitPrice,
+              'discountAmount': line.discountAmount,
+              'taxAmount': line.taxAmount,
+              'netAmount': line.subtotal,
+            },
+        ],
       });
       return Right(_order(Map<String, dynamic>.from(response.data as Map)));
     } catch (error) {
@@ -79,15 +92,36 @@ class ApiSalesRepository implements SalesRepository {
   @override
   Future<Either<Failure, SalesInvoice>> createSalesInvoice(SalesInvoice invoice) async {
     try {
+      final branchId = await _branchId();
       final response = await _dio.post('/transactions/sales-vouchers', data: {
         'voucherNo': invoice.voucherNo,
         'voucherDate': _date(invoice.voucherDate),
-        'branchId': invoice.branchId,
+        'branchId': branchId,
+        'contactId': int.parse(invoice.customer.id),
+        'godownId': invoice.defaultGodown?.id,
         'fiscalYear': invoice.fiscalYear,
         'totalAmount': invoice.totalAmount,
         'subTotal': invoice.subTotal,
+        'taxTotal': invoice.taxTotal,
+        'discountTotal': invoice.discountTotal,
         'narration': invoice.narration,
         'status': 'Draft',
+        'lineItems': [
+          for (final line in invoice.items)
+            {
+              'itemId': line.item.id,
+              'uomId': line.uom.id,
+              'godownId': line.godown.id,
+              'quantity': line.quantity,
+              'rate': line.rate,
+              'grossAmount': line.grossAmount,
+              'discountPercent': line.discountPercent,
+              'discountAmount': line.discountAmount,
+              'taxPercent': line.taxPercent,
+              'taxAmount': line.taxAmount,
+              'netAmount': line.netAmount,
+            },
+        ],
       });
       return Right(_invoice(Map<String, dynamic>.from(response.data as Map)));
     } catch (error) {
