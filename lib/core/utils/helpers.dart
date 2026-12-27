@@ -132,7 +132,7 @@ class Helpers {
   /// Format number as currency
   static String formatCurrency(
     double amount, {
-    String symbol = '\$',
+    String symbol = 'AED ',
     int decimalDigits = 2,
     String locale = 'en_US',
   }) {

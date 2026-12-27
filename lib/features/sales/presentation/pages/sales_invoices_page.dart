@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../bloc/sales_bloc.dart';
 import '../../domain/entities/sales_invoice.dart';
 import 'create_sales_invoice_page.dart';
+import '../../../../core/utils/helpers.dart';
 import '../../../../core/widgets/popup_editor.dart';
 
 // Needed for dependency injections in the popup
@@ -190,7 +191,7 @@ class SalesInvoiceListItem extends StatelessWidget {
                     style: theme.textTheme.bodySmall,
                   ),
                   Text(
-                    '\$${invoice.totalAmount.toStringAsFixed(2)}',
+                    Helpers.formatCurrency(invoice.totalAmount),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),

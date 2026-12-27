@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/utils/helpers.dart';
 import '../../../../core/widgets/popup_editor.dart';
 import '../../../../core/widgets/shell_links.dart';
 import '../../../inventory/presentation/bloc/inventory_bloc.dart';
@@ -236,7 +237,7 @@ class PurchaseOrderListItem extends StatelessWidget {
                     style: theme.textTheme.bodySmall,
                   ),
                   Text(
-                    '\$${order.totalAmount.toStringAsFixed(2)}',
+                    Helpers.formatCurrency(order.totalAmount),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),

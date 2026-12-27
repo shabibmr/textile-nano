@@ -139,7 +139,7 @@ class DashboardTabContent extends StatelessWidget {
       _buildStatCard(
         context,
         AppLocalizations.of(context)!.totalSales,
-        Helpers.formatCurrency(stats.totalSales, symbol: 'AED '),
+        Helpers.formatCurrency(stats.totalSales),
         Icons.payments_outlined,
         Colors.green,
       ),

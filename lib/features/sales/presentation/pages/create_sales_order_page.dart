@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../core/utils/helpers.dart';
 import '../../../../features/contacts/domain/entities/contact.dart';
 import '../../../../features/contacts/presentation/bloc/contact_bloc.dart';
 import '../../../../features/inventory/domain/entities/product.dart';
@@ -169,13 +170,13 @@ class CreateSalesOrderPageState extends State<CreateSalesOrderPage> {
       child: ListTile(
         title: Text(item.product.name),
         subtitle: Text(
-          '${item.quantity} x \$${item.unitPrice.toStringAsFixed(2)}',
+          '${item.quantity} x ${Helpers.formatCurrency(item.unitPrice)}',
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '\$${item.subtotal.toStringAsFixed(2)}',
+              Helpers.formatCurrency(item.subtotal),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             IconButton(
@@ -211,7 +212,7 @@ class CreateSalesOrderPageState extends State<CreateSalesOrderPage> {
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
               ),
               Text(
-                '\$${subtotal.toStringAsFixed(2)}',
+                Helpers.formatCurrency(subtotal),
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 18,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
+import '../../../../core/utils/helpers.dart';
 import '../../../contacts/domain/entities/contact.dart';
 import '../../../contacts/presentation/bloc/contact_bloc.dart';
 import '../../../inventory/domain/entities/item.dart';
@@ -233,7 +234,7 @@ class CreateSalesInvoicePageState extends State<CreateSalesInvoicePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${item.quantity} ${item.uom.name} x \$${item.rate.toStringAsFixed(2)}',
+              '${item.quantity} ${item.uom.name} x ${Helpers.formatCurrency(item.rate)}',
             ),
             if (item.godown.godownName?.isNotEmpty ?? false)
               Text('Godown: ${item.godown.godownName ?? ""}'),
@@ -247,7 +248,7 @@ class CreateSalesInvoicePageState extends State<CreateSalesInvoicePage> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '\$${item.netAmount.toStringAsFixed(2)}',
+                  Helpers.formatCurrency(item.netAmount),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(
@@ -310,7 +311,7 @@ class CreateSalesInvoicePageState extends State<CreateSalesInvoicePage> {
           ),
         ),
         Text(
-          '${isNegative ? "-" : ""}\$${amount.toStringAsFixed(2)}',
+          '${isNegative ? "-" : ""}${Helpers.formatCurrency(amount)}',
           style: TextStyle(
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
             fontSize: fontSize,
