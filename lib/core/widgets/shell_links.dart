@@ -6,6 +6,7 @@ class HomeTab {
   static const reports = 1;
   static const inventory = 2;
   static const contacts = 3;
+  static const workOrders = 4;
   static const sales = 6;
   static const purchases = 7;
 }

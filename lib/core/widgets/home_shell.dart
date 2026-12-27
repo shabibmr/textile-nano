@@ -32,6 +32,15 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
   final ShellLinks _links = ShellLinks();
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  /// Tabs in the phone's bottom bar. "More" lists all of them.
+  static const _phoneTabs = [
+    HomeTab.dashboard,
+    HomeTab.workOrders,
+    HomeTab.sales,
+    HomeTab.contacts,
+  ];
 
   // List of all feature tabs
   final List<_TabConfig> _tabs = const [
@@ -94,7 +103,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width > 900;
+    final isPhone = MediaQuery.sizeOf(context).width < 600;
 
     _links.selectTab = (index) {
       if (_selectedIndex == index) return;
@@ -104,7 +113,11 @@ class _HomeShellState extends State<HomeShell> {
     return ShellLinksScope(
       links: _links,
       child: Scaffold(
+        key: _scaffoldKey,
+        drawer: isPhone ? _buildDrawer() : null,
         appBar: AppBar(
+          // The drawer opens from "More" in the bottom bar.
+          automaticallyImplyLeading: false,
           title: Text(AppLocalizations.of(context)!.appTitle),
           actions: [
             // Language Selector
@@ -180,15 +193,12 @@ class _HomeShellState extends State<HomeShell> {
         ),
         body: Row(
           children: [
-            // Navigation Rail for desktop
-            if (isDesktop)
+            // Side menu; scrolls when the window is too short for every tab
+            if (!isPhone) ...[
               NavigationRail(
+                scrollable: true,
                 selectedIndex: _selectedIndex,
-                onDestinationSelected: (int index) {
-                  setState(() {
-                    _selectedIndex = index;
-                  });
-                },
+                onDestinationSelected: _select,
                 labelType: NavigationRailLabelType.all,
                 destinations: _tabs.map((tab) {
                   return NavigationRailDestination(
@@ -198,9 +208,8 @@ class _HomeShellState extends State<HomeShell> {
                   );
                 }).toList(),
               ),
-
-            // Vertical divider
-            if (isDesktop) const VerticalDivider(thickness: 1, width: 1),
+              const VerticalDivider(thickness: 1, width: 1),
+            ],
 
             // Main content area with IndexedStack for persistent state
             Expanded(
@@ -223,25 +232,49 @@ class _HomeShellState extends State<HomeShell> {
             ),
           ],
         ),
-        // Bottom navigation for mobile/tablet
-        bottomNavigationBar: !isDesktop
-            ? NavigationBar(
-                selectedIndex: _selectedIndex,
-                onDestinationSelected: (int index) {
-                  setState(() {
-                    _selectedIndex = index;
-                  });
-                },
-                destinations: _tabs.map((tab) {
-                  return NavigationDestination(
-                    icon: Icon(tab.icon),
-                    selectedIcon: Icon(tab.selectedIcon),
-                    label: tab.label,
-                  );
-                }).toList(),
-              )
-            : null,
+        bottomNavigationBar: isPhone ? _buildBottomBar() : null,
       ),
+    );
+  }
+
+  void _select(int index) => setState(() => _selectedIndex = index);
+
+  Widget _buildBottomBar() {
+    final position = _phoneTabs.indexOf(_selectedIndex);
+    return NavigationBar(
+      // Any tab that is not in the bar shows as "More".
+      selectedIndex: position < 0 ? _phoneTabs.length : position,
+      onDestinationSelected: (index) => index < _phoneTabs.length
+          ? _select(_phoneTabs[index])
+          : _scaffoldKey.currentState!.openDrawer(),
+      destinations: [
+        for (final index in _phoneTabs)
+          NavigationDestination(
+            icon: Icon(_tabs[index].icon),
+            selectedIcon: Icon(_tabs[index].selectedIcon),
+            label: _tabs[index].label,
+          ),
+        const NavigationDestination(icon: Icon(Icons.menu), label: 'More'),
+      ],
+    );
+  }
+
+  Widget _buildDrawer() {
+    return NavigationDrawer(
+      selectedIndex: _selectedIndex,
+      onDestinationSelected: (index) {
+        _scaffoldKey.currentState!.closeDrawer();
+        _select(index);
+      },
+      children: [
+        const SizedBox(height: 12),
+        for (final tab in _tabs)
+          NavigationDrawerDestination(
+            icon: Icon(tab.icon),
+            selectedIcon: Icon(tab.selectedIcon),
+            label: Text(tab.label),
+          ),
+      ],
     );
   }
 }
