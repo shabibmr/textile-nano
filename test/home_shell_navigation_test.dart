@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:algo_tailor/core/services/tenant_provider.dart';
 import 'package:algo_tailor/core/widgets/home_shell.dart';
@@ -80,7 +79,6 @@ void main() {
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
       4,
     );
-    await _close(tester);
   });
 
   testWidgets('the phone bar opens its own tabs', (tester) async {
@@ -91,7 +89,6 @@ void main() {
       await _settle(tester);
       expect(_openTab(tester), _tabs.indexOf(label));
     }
-    await _close(tester);
   });
 
   for (final size in const [Size(768, 1024), Size(1366, 600)]) {
@@ -109,7 +106,6 @@ void main() {
         await _settle(tester);
         expect(_openTab(tester), index);
       }
-      await _close(tester);
     });
   }
 
@@ -128,20 +124,11 @@ void main() {
 
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(_openTab(tester), _tabs.indexOf('Accounts'));
-    await _close(tester);
   });
 }
 
 int? _openTab(WidgetTester tester) =>
     tester.widget<IndexedStack>(find.byType(IndexedStack).first).index;
-
-/// Closes the shell. In debug builds ShellActionRegistration throws here, as it
-/// looks up the shell from a page that is already gone. Not what is tested.
-Future<void> _close(WidgetTester tester) async {
-  expect(tester.takeException(), isNull);
-  await tester.pumpWidget(const SizedBox());
-  tester.takeException();
-}
 
 /// Loading spinners never settle, so step past the animations instead.
 Future<void> _settle(WidgetTester tester) async {

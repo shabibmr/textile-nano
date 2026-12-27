@@ -42,8 +42,7 @@ class PurchasesPage extends StatelessWidget {
       child: Builder(
         builder: (context) {
           return ShellActionRegistration(
-            attach: (action) =>
-                ShellLinksScope.read(context).newPurchase = action,
+            attach: (links, action) => links.newPurchase = action,
             action: () => _showCreateOrderDialog(context),
             child: Column(
               children: [

@@ -36,8 +36,7 @@ class ContactsPage extends StatelessWidget {
         child: Builder(
           builder: (context) {
             return ShellActionRegistration(
-              attach: (action) =>
-                  ShellLinksScope.read(context).addContact = action,
+              attach: (links, action) => links.addContact = action,
               action: () {
                 DefaultTabController.of(context).animateTo(0);
                 _onAdd(context);

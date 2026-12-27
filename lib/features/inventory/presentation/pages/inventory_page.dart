@@ -55,8 +55,7 @@ class InventoryPage extends StatelessWidget {
         child: Builder(
           builder: (context) {
             return ShellActionRegistration(
-              attach: (action) =>
-                  ShellLinksScope.read(context).addProduct = action,
+              attach: (links, action) => links.addProduct = action,
               action: () {
                 DefaultTabController.of(context).animateTo(0);
                 _onAdd(context);

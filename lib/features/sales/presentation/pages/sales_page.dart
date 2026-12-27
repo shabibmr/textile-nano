@@ -85,7 +85,7 @@ class _SalesPageState extends State<SalesPage>
       child: Builder(
         builder: (context) {
           return ShellActionRegistration(
-            attach: (action) => ShellLinksScope.read(context).newSale = action,
+            attach: (links, action) => links.newSale = action,
             action: () {
               _tabController.animateTo(0);
               _showCreateOrderDialog(context);
