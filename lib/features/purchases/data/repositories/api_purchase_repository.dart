@@ -13,8 +13,18 @@ class ApiPurchaseRepository implements PurchaseRepository {
   @override
   Future<Either<Failure, List<PurchaseOrder>>> getPurchaseOrders() async {
     try {
-      final response = await _dio.get('/transactions/purchase-orders');
-      return Right(_rows(response.data).map(_order).toList());
+      final orders = <PurchaseOrder>[];
+      // The server answers one page at a time.
+      for (var page = 1, pages = 1; page <= pages; page++) {
+        final response = await _dio.get(
+          '/transactions/purchase-orders',
+          queryParameters: {'page': page, 'limit': 500},
+        );
+        final body = response.data;
+        orders.addAll(_rows(body).map(_order));
+        pages = body is Map ? body['totalPages'] as int? ?? 1 : 1;
+      }
+      return Right(orders);
     } catch (error) {
       return Left(ServerFailure(error.toString()));
     }
@@ -28,6 +38,7 @@ class ApiPurchaseRepository implements PurchaseRepository {
         'voucherNo': order.poNumber,
         'voucherDate': order.orderDate.toIso8601String().substring(0, 10),
         'branchId': branchId,
+        'contactId': int.parse(order.supplier.id),
         'fiscalYear': '2026-27',
         'totalAmount': order.totalAmount,
         'narration': order.remarks,
@@ -75,7 +86,7 @@ class ApiPurchaseRepository implements PurchaseRepository {
     if (rows.isEmpty) {
       throw StateError('Create a branch before posting a purchase order.');
     }
-    return rows.first['branch_id'] as int;
+    return rows.first['branchId'] as int;
   }
 
   PurchaseOrder _order(Map<String, dynamic> json) {
@@ -96,6 +107,7 @@ class ApiPurchaseRepository implements PurchaseRepository {
               : PurchaseOrderStatus.draft,
       taxTotal: double.tryParse('${json['taxTotal'] ?? json['tax_total'] ?? 0}') ?? 0,
       remarks: json['narration'] as String?,
+      savedTotal: double.tryParse('${json['totalAmount'] ?? 0}') ?? 0,
     );
   }
 }

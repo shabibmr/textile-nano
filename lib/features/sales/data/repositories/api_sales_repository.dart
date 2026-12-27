@@ -48,6 +48,7 @@ class ApiSalesRepository implements SalesRepository {
         'voucherNo': order.orderNumber,
         'voucherDate': _date(order.orderDate),
         'branchId': branchId,
+        'contactId': int.parse(order.customer.id),
         'fiscalYear': '2026-27',
         'totalAmount': order.totalAmount,
         'narration': order.remarks,
@@ -232,7 +233,7 @@ class ApiSalesRepository implements SalesRepository {
     final response = await _dio.get('/branches');
     final rows = response.data as List;
     if (rows.isEmpty) throw StateError('Create a branch before posting a sales order.');
-    return rows.first['branch_id'] as int;
+    return rows.first['branchId'] as int;
   }
 
   String _date(DateTime value) => value.toIso8601String().substring(0, 10);
