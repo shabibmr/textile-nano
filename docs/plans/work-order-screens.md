@@ -56,7 +56,7 @@ A new **Work orders** tab in `HomeShell`.
 Under `lib/features/tailoring/`:
 - `domain/work_order.dart`: model and repository interface.
 - `data/api_work_order_repository.dart`: orders plus the lookups. Read both `uomId`/`uom_id` styles, because `/uoms` and `/branches` answer in camelCase.
-- `presentation/work_orders_page.dart`, `work_order_form_page.dart`, `work_order_detail_page.dart`, and a cubit for the form.
+- `presentation/work_orders_page.dart`, `work_order_form_page.dart`, `work_order_detail_page.dart`.
 
 Also: register the tab in `lib/core/widgets/home_shell.dart` and update the indexes in `shell_links.dart`.
 

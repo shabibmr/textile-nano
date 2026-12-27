@@ -14,6 +14,7 @@ Open Contacts → Customers → Measurements. The selected customer and selected
 - A tailor work order created without measurements copies the customer's latest ones, matching each item measurement point to a field label by name (ignoring case), in inches.
 - Saving a contact creates its party ledger (Sundry Debtors, or Sundry Creditors for a vendor). Run `node scripts/backfill-party-ledgers.js` in `server/` once for contacts saved earlier.
 - A tailor work order can be given `customer_measurement_id` (the saved record's id) with typed lengths, so its styles, stitching choices and notes stay with the order.
+- The Work orders tab lists, creates, edits and moves tailor work orders, and records advances and tailor payments.
 - Diagram anchors and field definitions are illustrative. Confirm conventions (especially armhole, hem, back length, full circumference vs flat width) with the shop before production.
 
 ## Style catalogue

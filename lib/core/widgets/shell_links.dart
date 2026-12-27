@@ -6,8 +6,8 @@ class HomeTab {
   static const reports = 1;
   static const inventory = 2;
   static const contacts = 3;
-  static const sales = 5;
-  static const purchases = 6;
+  static const sales = 6;
+  static const purchases = 7;
 }
 
 /// Actions the dashboard can run against tabs that are already built.

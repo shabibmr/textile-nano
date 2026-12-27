@@ -7,6 +7,7 @@ import '../../features/settings/presentation/bloc/theme_cubit.dart';
 import '../../features/settings/presentation/bloc/theme_state.dart';
 import '../../features/inventory/presentation/pages/inventory_page.dart';
 import '../../features/contacts/presentation/pages/contacts_page.dart';
+import '../../features/tailoring/presentation/work_orders_page.dart';
 import '../../features/accounts/presentation/pages/accounts_page.dart';
 import '../../features/sales/presentation/pages/sales_page.dart';
 import '../../features/purchases/presentation/pages/purchases_page.dart';
@@ -53,6 +54,11 @@ class _HomeShellState extends State<HomeShell> {
       label: 'Contacts',
       icon: Icons.contacts_outlined,
       selectedIcon: Icons.contacts,
+    ),
+    _TabConfig(
+      label: 'Work orders',
+      icon: Icons.content_cut_outlined,
+      selectedIcon: Icons.content_cut,
     ),
     _TabConfig(
       label: 'Accounts',
@@ -205,6 +211,7 @@ class _HomeShellState extends State<HomeShell> {
                   const ReportsPage(),
                   const InventoryPage(),
                   ContactsPage(),
+                  const WorkOrdersPage(),
                   AccountsPage(),
                   SalesPage(),
                   PurchasesPage(),
