@@ -55,13 +55,18 @@ class StitchingPanel extends StatelessWidget {
               if (!selection.services.any((s) => s.id == service.id))
                 PopupMenuItem(
                   value: service,
-                  child: Text('${service.name} (${(service.basePrice / 100).toStringAsFixed(2)})'),
+                  child: Text(
+                    '${service.name} (${(service.basePrice / 100).toStringAsFixed(2)})',
+                  ),
                 ),
           ],
-          child: OutlinedButton.icon(
-            onPressed: enabled ? () {} : null,
-            icon: const Icon(Icons.add, size: 16),
-            label: const Text('Add service'),
+          // The button is only the menu's face; taps must reach PopupMenuButton.
+          child: IgnorePointer(
+            child: OutlinedButton.icon(
+              onPressed: enabled ? () {} : null,
+              icon: const Icon(Icons.add, size: 16),
+              label: const Text('Add service'),
+            ),
           ),
         ),
       ],

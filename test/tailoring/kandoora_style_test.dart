@@ -39,10 +39,10 @@ void main() {
     final cubit = MeasurementCubit(repository, tenantId: 'A', customerId: '1');
     await cubit.load();
     expect(cubit.state.style.selections, isEmpty);
-    cubit.editStyle(neck, KandooraStyleOption.roundSlit);
-    cubit.editStyle(sleeve, KandooraStyleOption.buttonCuff);
-    cubit.editStyle(pocket, KandooraStyleOption.noPocket);
-    cubit.editStyle(tassel, KandooraStyleOption.removableTassel);
+    cubit.editStyle(neck.id, KandooraStyleOption.roundSlit.id);
+    cubit.editStyle(sleeve.id, KandooraStyleOption.buttonCuff.id);
+    cubit.editStyle(pocket.id, KandooraStyleOption.noPocket.id);
+    cubit.editStyle(tassel.id, KandooraStyleOption.removableTassel.id);
     for (final field in cubit.state.template!.activeFields) {
       if (field.required) cubit.edit(field.id, '20');
     }
@@ -55,8 +55,8 @@ void main() {
     });
     expect(() => first.style.selections[neck] = KandooraStyleOption.standCollar,
       throwsUnsupportedError);
-    cubit.editStyle(neck, KandooraStyleOption.standCollar);
-    cubit.editStyle(pocket, null);
+    cubit.editStyle(neck.id, KandooraStyleOption.standCollar.id);
+    cubit.editStyle(pocket.id, null);
     await cubit.save();
     expect(cubit.state.history, hasLength(2));
     expect(cubit.state.history.first.style.selectionFor(neck),
@@ -75,7 +75,7 @@ void main() {
       if (field.required) writer.edit(field.id, '30');
     }
     writer.editNotes('old notes');
-    writer.editStyle(tassel, KandooraStyleOption.fixedTassel);
+    writer.editStyle(tassel.id, KandooraStyleOption.fixedTassel.id);
     await writer.save();
     final previous = writer.state.history.first;
     final reader = MeasurementCubit(repository, tenantId: 'A', customerId: '1');
