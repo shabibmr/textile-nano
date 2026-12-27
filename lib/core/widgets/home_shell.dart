@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../../features/settings/presentation/bloc/language_cubit.dart';
 import '../../features/settings/presentation/bloc/theme_cubit.dart';
@@ -15,6 +16,8 @@ import '../../features/users/presentation/pages/user_groups_page.dart';
 import '../../features/hr/presentation/pages/departments_page.dart';
 import '../../features/hr/presentation/pages/designations_page.dart';
 import 'dashboard_tab_content.dart';
+import 'shell_links.dart';
+import '../../features/reports/presentation/pages/reports_page.dart';
 
 /// Main shell widget for the single-page app architecture.
 /// Provides tab-based navigation with persistent state using IndexedStack.
@@ -27,6 +30,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
+  final ShellLinks _links = ShellLinks();
 
   // List of all feature tabs
   final List<_TabConfig> _tabs = const [
@@ -34,6 +38,11 @@ class _HomeShellState extends State<HomeShell> {
       label: 'Dashboard',
       icon: Icons.dashboard_outlined,
       selectedIcon: Icons.dashboard,
+    ),
+    _TabConfig(
+      label: 'Reports',
+      icon: Icons.bar_chart_outlined,
+      selectedIcon: Icons.bar_chart,
     ),
     _TabConfig(
       label: 'Inventory',
@@ -81,141 +90,151 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final isDesktop = MediaQuery.of(context).size.width > 900;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.appTitle),
-        actions: [
-          // Language Selector
-          BlocBuilder<LanguageCubit, LanguageState>(
-            builder: (context, state) {
-              return PopupMenuButton<String>(
-                icon: const Icon(Icons.language),
-                tooltip: 'Language',
-                onSelected: (String languageCode) {
-                  context.read<LanguageCubit>().changeLanguage(languageCode);
-                },
-                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                  const PopupMenuItem<String>(
-                    value: 'en',
-                    child: Text('English'),
-                  ),
-                  const PopupMenuItem<String>(
-                    value: 'ar',
-                    child: Text('العربية'),
-                  ),
-                ],
-              );
-            },
-          ),
-          // Theme Switcher
-          BlocBuilder<ThemeCubit, ThemeState>(
-            builder: (context, state) {
-              return IconButton(
-                icon: Icon(
-                  state.themeMode == ThemeMode.light
-                      ? Icons.light_mode
-                      : state.themeMode == ThemeMode.dark
-                      ? Icons.dark_mode
-                      : Icons.brightness_auto,
-                ),
-                tooltip: 'Toggle Theme',
-                onPressed: () {
-                  final newMode = state.themeMode == ThemeMode.light
-                      ? ThemeMode.dark
-                      : state.themeMode == ThemeMode.dark
-                      ? ThemeMode.system
-                      : ThemeMode.light;
-                  context.read<ThemeCubit>().updateTheme(newMode);
-                },
-              );
-            },
-          ),
-          // Notifications
-          IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            tooltip: 'Notifications',
-            onPressed: () {
-              // TODO: Implement notifications
-            },
-          ),
-          // User Profile
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.person_outline),
-            tooltip: 'Profile',
-            onSelected: (value) {
-              if (value == 'logout') {
-                context.read<AuthBloc>().add(const SignOutEvent());
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(value: 'profile', child: Text('Profile')),
-              const PopupMenuItem(value: 'logout', child: Text('Logout')),
-            ],
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: Row(
-        children: [
-          // Navigation Rail for desktop
-          if (isDesktop)
-            NavigationRail(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (int index) {
-                setState(() {
-                  _selectedIndex = index;
-                });
-              },
-              labelType: NavigationRailLabelType.all,
-              destinations: _tabs.map((tab) {
-                return NavigationRailDestination(
-                  icon: Icon(tab.icon),
-                  selectedIcon: Icon(tab.selectedIcon),
-                  label: Text(tab.label),
+    _links.selectTab = (index) {
+      if (_selectedIndex == index) return;
+      setState(() => _selectedIndex = index);
+    };
+
+    return ShellLinksScope(
+      links: _links,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context)!.appTitle),
+          actions: [
+            // Language Selector
+            BlocBuilder<LanguageCubit, LanguageState>(
+              builder: (context, state) {
+                return PopupMenuButton<String>(
+                  icon: const Icon(Icons.language),
+                  tooltip: 'Language',
+                  onSelected: (String languageCode) {
+                    context.read<LanguageCubit>().changeLanguage(languageCode);
+                  },
+                  itemBuilder: (BuildContext context) =>
+                      <PopupMenuEntry<String>>[
+                        const PopupMenuItem<String>(
+                          value: 'en',
+                          child: Text('English'),
+                        ),
+                        const PopupMenuItem<String>(
+                          value: 'ar',
+                          child: Text('العربية'),
+                        ),
+                      ],
                 );
-              }).toList(),
+              },
             ),
-
-          // Vertical divider
-          if (isDesktop) const VerticalDivider(thickness: 1, width: 1),
-
-          // Main content area with IndexedStack for persistent state
-          Expanded(
-            child: IndexedStack(
-              index: _selectedIndex,
-              children: const [
-                DashboardTabContent(),
-                InventoryPage(),
-                ContactsPage(),
-                AccountsPage(),
-                SalesPage(),
-                PurchasesPage(),
-                UserGroupsPage(),
-                DepartmentsPage(),
-                DesignationsPage(),
+            // Theme Switcher
+            BlocBuilder<ThemeCubit, ThemeState>(
+              builder: (context, state) {
+                return IconButton(
+                  icon: Icon(
+                    state.themeMode == ThemeMode.light
+                        ? Icons.light_mode
+                        : state.themeMode == ThemeMode.dark
+                        ? Icons.dark_mode
+                        : Icons.brightness_auto,
+                  ),
+                  tooltip: 'Toggle Theme',
+                  onPressed: () {
+                    final newMode = state.themeMode == ThemeMode.light
+                        ? ThemeMode.dark
+                        : state.themeMode == ThemeMode.dark
+                        ? ThemeMode.system
+                        : ThemeMode.light;
+                    context.read<ThemeCubit>().updateTheme(newMode);
+                  },
+                );
+              },
+            ),
+            // Notifications
+            IconButton(
+              icon: const Icon(Icons.notifications_outlined),
+              tooltip: 'Notifications',
+              onPressed: () {
+                // TODO: Implement notifications
+              },
+            ),
+            // User Profile
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.person_outline),
+              tooltip: 'Profile',
+              onSelected: (value) {
+                if (value == 'logout') {
+                  context.read<AuthBloc>().add(const SignOutEvent());
+                }
+              },
+              itemBuilder: (context) => [
+                const PopupMenuItem(value: 'profile', child: Text('Profile')),
+                const PopupMenuItem(value: 'logout', child: Text('Logout')),
               ],
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+          ],
+        ),
+        body: Row(
+          children: [
+            // Navigation Rail for desktop
+            if (isDesktop)
+              NavigationRail(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: (int index) {
+                  setState(() {
+                    _selectedIndex = index;
+                  });
+                },
+                labelType: NavigationRailLabelType.all,
+                destinations: _tabs.map((tab) {
+                  return NavigationRailDestination(
+                    icon: Icon(tab.icon),
+                    selectedIcon: Icon(tab.selectedIcon),
+                    label: Text(tab.label),
+                  );
+                }).toList(),
+              ),
+
+            // Vertical divider
+            if (isDesktop) const VerticalDivider(thickness: 1, width: 1),
+
+            // Main content area with IndexedStack for persistent state
+            Expanded(
+              child: IndexedStack(
+                index: _selectedIndex,
+                children: [
+                  const DashboardTabContent(),
+                  const ReportsPage(),
+                  const InventoryPage(),
+                  ContactsPage(),
+                  AccountsPage(),
+                  SalesPage(),
+                  PurchasesPage(),
+                  UserGroupsPage(),
+                  DepartmentsPage(),
+                  DesignationsPage(),
+                ],
+              ),
+            ),
+          ],
+        ),
+        // Bottom navigation for mobile/tablet
+        bottomNavigationBar: !isDesktop
+            ? NavigationBar(
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: (int index) {
+                  setState(() {
+                    _selectedIndex = index;
+                  });
+                },
+                destinations: _tabs.map((tab) {
+                  return NavigationDestination(
+                    icon: Icon(tab.icon),
+                    selectedIcon: Icon(tab.selectedIcon),
+                    label: tab.label,
+                  );
+                }).toList(),
+              )
+            : null,
       ),
-      // Bottom navigation for mobile/tablet
-      bottomNavigationBar: !isDesktop
-          ? NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (int index) {
-                setState(() {
-                  _selectedIndex = index;
-                });
-              },
-              destinations: _tabs.map((tab) {
-                return NavigationDestination(
-                  icon: Icon(tab.icon),
-                  selectedIcon: Icon(tab.selectedIcon),
-                  label: tab.label,
-                );
-              }).toList(),
-            )
-          : null,
     );
   }
 }

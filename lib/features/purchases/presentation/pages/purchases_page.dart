@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/widgets/popup_editor.dart';
+import '../../../../core/widgets/shell_links.dart';
 import '../../../inventory/presentation/bloc/inventory_bloc.dart';
 import '../../../inventory/domain/repositories/inventory_repository.dart';
 import '../../../inventory/domain/usecases/item_usecases.dart';
@@ -38,82 +39,96 @@ class PurchasesPage extends StatelessWidget {
           deletePurchaseOrder: DeletePurchaseOrder(repo),
         )..add(const LoadPurchaseOrdersEvent());
       },
-      child: Column(
-        children: [
-          Container(
-            color: Theme.of(context).colorScheme.surface,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Builder(
+        builder: (context) {
+          return ShellActionRegistration(
+            attach: (action) =>
+                ShellLinksScope.read(context).newPurchase = action,
+            action: () => _showCreateOrderDialog(context),
+            child: Column(
               children: [
-                Text(
-                  'Purchase Orders',
-                  style: Theme.of(context).textTheme.titleLarge,
+                Container(
+                  color: Theme.of(context).colorScheme.surface,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Purchase Orders',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.refresh),
+                        onPressed: () {
+                          context.read<PurchaseBloc>().add(
+                            const LoadPurchaseOrdersEvent(),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.refresh),
-                  onPressed: () {
-                    context.read<PurchaseBloc>().add(
-                      const LoadPurchaseOrdersEvent(),
-                    );
-                  },
+                Expanded(
+                  child: BlocBuilder<PurchaseBloc, PurchaseState>(
+                    builder: (context, state) {
+                      if (state is PurchaseLoading) {
+                        return const Center(child: CircularProgressIndicator());
+                      } else if (state is PurchaseError) {
+                        return Center(child: Text(state.message));
+                      } else if (state is PurchaseLoaded) {
+                        if (state.orders.isEmpty) {
+                          return Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.shopping_cart_outlined,
+                                  size: 64,
+                                  color: Colors.grey[400],
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'No Purchase Orders found',
+                                  style: TextStyle(color: Colors.grey[600]),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                        return ListView.separated(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: state.orders.length,
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 8),
+                          itemBuilder: (context, index) {
+                            return PurchaseOrderListItem(
+                              order: state.orders[index],
+                            );
+                          },
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Align(
+                    alignment: Alignment.bottomRight,
+                    child: FloatingActionButton.extended(
+                      onPressed: () => _showCreateOrderDialog(context),
+                      icon: const Icon(Icons.add),
+                      label: const Text('New Purchase'),
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
-          Expanded(
-            child: BlocBuilder<PurchaseBloc, PurchaseState>(
-              builder: (context, state) {
-                if (state is PurchaseLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (state is PurchaseError) {
-                  return Center(child: Text(state.message));
-                } else if (state is PurchaseLoaded) {
-                  if (state.orders.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.shopping_cart_outlined,
-                            size: 64,
-                            color: Colors.grey[400],
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'No Purchase Orders found',
-                            style: TextStyle(color: Colors.grey[600]),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                  return ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: state.orders.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      return PurchaseOrderListItem(order: state.orders[index]);
-                    },
-                  );
-                }
-                return const SizedBox.shrink();
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Align(
-              alignment: Alignment.bottomRight,
-              child: FloatingActionButton.extended(
-                onPressed: () => _showCreateOrderDialog(context),
-                icon: const Icon(Icons.add),
-                label: const Text('New Purchase'),
-              ),
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

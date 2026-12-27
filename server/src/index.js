@@ -109,6 +109,8 @@ app.use('/api/accounts', ledgerRoutes); // Redirect old account routes to ledger
 // NEW: Transaction routes (all 17+ transaction endpoints)
 const transactionRoutes = require('./routes/transactionRoutes');
 app.use('/api/transactions', transactionRoutes);
+const reportRoutes = require('./routes/reportRoutes');
+app.use('/api/reports', reportRoutes);
 
 // Health endpoints: readiness confirms that the configured database is reachable.
 app.get('/health/live', (_req, res) => res.json({ status: 'alive' }));

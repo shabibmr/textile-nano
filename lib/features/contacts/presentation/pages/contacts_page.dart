@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/popup_editor.dart';
+import '../../../../core/widgets/shell_links.dart';
 import '../../domain/entities/contact.dart';
 import '../../domain/repositories/contact_repository.dart';
 import '../../domain/usecases/contact_usecases.dart';
@@ -25,41 +26,53 @@ class ContactsPage extends StatelessWidget {
       },
       child: DefaultTabController(
         length: 3,
-        child: Column(
-          children: [
-            Container(
-              color: Theme.of(context).colorScheme.surface,
-              child: const TabBar(
-                tabs: [
-                  Tab(text: 'Customers', icon: Icon(Icons.person)),
-                  Tab(text: 'Suppliers', icon: Icon(Icons.business)),
-                  Tab(text: 'Leads', icon: Icon(Icons.person_search)),
-                ],
-              ),
-            ),
-            const Expanded(
-              child: TabBarView(
+        child: Builder(
+          builder: (context) {
+            return ShellActionRegistration(
+              attach: (action) =>
+                  ShellLinksScope.read(context).addContact = action,
+              action: () {
+                DefaultTabController.of(context).animateTo(0);
+                _onAdd(context);
+              },
+              child: Column(
                 children: [
-                  ContactListView(ContactType.customer),
-                  ContactListView(ContactType.supplier),
-                  ContactListView(ContactType.lead),
+                  Container(
+                    color: Theme.of(context).colorScheme.surface,
+                    child: const TabBar(
+                      tabs: [
+                        Tab(text: 'Customers', icon: Icon(Icons.person)),
+                        Tab(text: 'Suppliers', icon: Icon(Icons.business)),
+                        Tab(text: 'Leads', icon: Icon(Icons.person_search)),
+                      ],
+                    ),
+                  ),
+                  const Expanded(
+                    child: TabBarView(
+                      children: [
+                        ContactListView(ContactType.customer),
+                        ContactListView(ContactType.supplier),
+                        ContactListView(ContactType.lead),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Align(
+                      alignment: Alignment.bottomRight,
+                      child: Builder(
+                        builder: (context) => FloatingActionButton.extended(
+                          onPressed: () => _onAdd(context),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Add Contact'),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Align(
-                alignment: Alignment.bottomRight,
-                child: Builder(
-                  builder: (context) => FloatingActionButton.extended(
-                    onPressed: () => _onAdd(context),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add Contact'),
-                  ),
-                ),
-              ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
@@ -117,7 +130,10 @@ class ContactListView extends StatelessWidget {
                     onSave: () => contactKey.currentState?.save(),
                     child: BlocProvider.value(
                       value: context.read<ContactBloc>(),
-                      child: AddEditContactPage(key: contactKey, contact: contact),
+                      child: AddEditContactPage(
+                        key: contactKey,
+                        contact: contact,
+                      ),
                     ),
                   );
                 },

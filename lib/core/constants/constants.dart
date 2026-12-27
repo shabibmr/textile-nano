@@ -29,17 +29,19 @@ class ApiConstants {
   static const String receiptsEndpoint = '/transactions/receipts';
 
   // Reports
-  static const String itemWiseSalesEndpoint = '/reports/item-wise-sales';
-  static const String itemWisePurchaseEndpoint = '/reports/item-wise-purchase';
-  static const String salesmanWiseEndpoint = '/reports/salesman-wise';
-  static const String stockEndpoint = '/reports/stock';
-  static const String ledgerEndpoint = '/reports/ledger';
-  static const String bankEndpoint = '/reports/bank';
-  static const String cashEndpoint = '/reports/cash';
-  static const String pendingCustomerCreditEndpoint =
-      '/reports/pending-customer-credit';
-  static const String pendingVendorPaymentsEndpoint =
-      '/reports/pending-vendor-payments';
+  static const String tailorWorkOrderReport = '/reports/tailor-work-orders';
+  static const String deliveryDueReport = '/reports/delivery-due';
+  static const String customerAmountDueReport = '/reports/customer-amount-due';
+  static const String tailorAmountDueReport = '/reports/tailor-amount-due';
+  static const String finishedItemSalesReport = '/reports/finished-item-sales';
+  static const String rawMaterialIssuedReport = '/reports/raw-material-issued';
+  static const String stockReport = '/reports/stock';
+  static const String ledgerStatementReport = '/reports/ledger-statement';
+  static const String cashBookReport = '/reports/cash-book';
+  static const String bankBookReport = '/reports/bank-book';
+  static const String dayBookReport = '/reports/day-book';
+  static const String billWiseOutstandingReport =
+      '/reports/bill-wise-outstanding';
 }
 
 /// App Constants

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../../features/reports/presentation/bloc/dashboard_bloc.dart';
 import '../../features/reports/presentation/bloc/dashboard_state.dart';
+import '../../features/settings/presentation/pages/email_settings_page.dart';
+import 'shell_links.dart';
 
 /// Dashboard tab content showing statistics and quick links
 /// This replaces the body content of the old DashboardPage
@@ -141,52 +144,67 @@ class DashboardTabContent extends StatelessWidget {
           context,
           AppLocalizations.of(context)!.addNewProduct,
           Icons.add_box_outlined,
-          () {
-            // TODO: Open inventory tab and trigger add product dialog
-          },
+          () => _open(
+            context,
+            HomeTab.inventory,
+            ShellLinksScope.of(context).addProduct,
+          ),
         ),
         _buildLinkItem(
           context,
           AppLocalizations.of(context)!.newSale,
           Icons.point_of_sale_outlined,
-          () {
-            // TODO: Open sales tab and trigger create order dialog
-          },
+          () => _open(
+            context,
+            HomeTab.sales,
+            ShellLinksScope.of(context).newSale,
+          ),
         ),
         _buildLinkItem(
           context,
           AppLocalizations.of(context)!.newPurchase,
           Icons.shopping_cart_checkout_outlined,
-          () {
-            // TODO: Open purchases tab and trigger create order dialog
-          },
+          () => _open(
+            context,
+            HomeTab.purchases,
+            ShellLinksScope.of(context).newPurchase,
+          ),
         ),
         _buildLinkItem(
           context,
           AppLocalizations.of(context)!.newContact,
           Icons.person_add_outlined,
-          () {
-            // TODO: Open contacts tab and trigger add contact dialog
-          },
+          () => _open(
+            context,
+            HomeTab.contacts,
+            ShellLinksScope.of(context).addContact,
+          ),
         ),
         _buildLinkItem(
           context,
           AppLocalizations.of(context)!.generateReport,
           Icons.bar_chart_outlined,
-          () {
-            // TODO: Implement report generation
-          },
+          () => ShellLinksScope.of(context).selectTab?.call(HomeTab.reports),
         ),
         _buildLinkItem(
           context,
           AppLocalizations.of(context)!.storeSettings,
           Icons.settings_outlined,
           () {
-            // TODO: Implement settings
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => const EmailSettingsPage(),
+              ),
+            );
           },
         ),
       ],
     );
+  }
+
+  void _open(BuildContext context, int tab, VoidCallback? action) {
+    ShellLinksScope.of(context).selectTab?.call(tab);
+    action?.call();
   }
 
   Widget _buildLinkItem(

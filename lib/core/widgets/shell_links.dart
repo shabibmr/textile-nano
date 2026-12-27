@@ -1,0 +1,83 @@
+import 'package:flutter/material.dart';
+
+/// Tab indexes in [HomeShell]. Keep these aligned with that navigation list.
+class HomeTab {
+  static const dashboard = 0;
+  static const reports = 1;
+  static const inventory = 2;
+  static const contacts = 3;
+  static const sales = 5;
+  static const purchases = 6;
+}
+
+/// Actions the dashboard can run against tabs that are already built.
+class ShellLinks {
+  VoidCallback? addProduct;
+  VoidCallback? newSale;
+  VoidCallback? newPurchase;
+  VoidCallback? addContact;
+  void Function(int index)? selectTab;
+}
+
+class ShellLinksScope extends InheritedWidget {
+  final ShellLinks links;
+
+  const ShellLinksScope({super.key, required this.links, required super.child});
+
+  static ShellLinks of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<ShellLinksScope>();
+    assert(scope != null, 'ShellLinksScope is missing');
+    return scope!.links;
+  }
+
+  static ShellLinks read(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<ShellLinksScope>();
+    assert(scope != null, 'ShellLinksScope is missing');
+    return scope!.links;
+  }
+
+  @override
+  bool updateShouldNotify(ShellLinksScope oldWidget) =>
+      links != oldWidget.links;
+}
+
+/// Publishes [action] on a [ShellLinks] field while this widget is mounted.
+class ShellActionRegistration extends StatefulWidget {
+  final void Function(VoidCallback? action) attach;
+  final VoidCallback action;
+  final Widget child;
+
+  const ShellActionRegistration({
+    super.key,
+    required this.attach,
+    required this.action,
+    required this.child,
+  });
+
+  @override
+  State<ShellActionRegistration> createState() =>
+      _ShellActionRegistrationState();
+}
+
+class _ShellActionRegistrationState extends State<ShellActionRegistration> {
+  @override
+  void initState() {
+    super.initState();
+    widget.attach(widget.action);
+  }
+
+  @override
+  void didUpdateWidget(ShellActionRegistration oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    widget.attach(widget.action);
+  }
+
+  @override
+  void dispose() {
+    widget.attach(null);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
