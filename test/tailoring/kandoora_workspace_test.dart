@@ -21,7 +21,6 @@ void main() {
     )));
     await tester.pumpAndSettle();
     expect(find.text('Kandoora measurements'), findsOneWidget);
-    expect(find.textContaining('Preview only'), findsOneWidget);
     final diagram = find.byWidgetPredicate((w) => w is CustomPaint && w.painter is KandooraDiagramPainter);
     expect(diagram, findsOneWidget);
     expect(find.byType(KandooraStylePanel), findsOneWidget);

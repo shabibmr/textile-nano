@@ -191,7 +191,7 @@ class MeasurementCubit extends Cubit<MeasurementState> {
             if (state.draft.containsKey(field.id)) field.id: state.draft[field.id]!,
         },
         errors: const {},
-        message: 'Template updated for this preview session.',
+        message: 'Template updated until the app restarts.',
       ));
     } catch (_) {
       if (!isClosed) emit(state.copyWith(busy: false, message: 'Could not update the template.'));
@@ -233,7 +233,7 @@ class MeasurementCubit extends Cubit<MeasurementState> {
       if (isClosed) return;
       emit(state.copyWith(
         busy: false, dirty: false, history: [revision, ...state.history],
-        message: 'Saved in this preview session.',
+        message: 'Measurements saved.',
       ));
     } catch (_) {
       if (!isClosed) emit(state.copyWith(busy: false, message: 'Unable to save. Your entries are retained.'));

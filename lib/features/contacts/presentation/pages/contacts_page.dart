@@ -1,9 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/popup_editor.dart';
 import '../../../../core/widgets/shell_links.dart';
 import '../../../../core/services/tenant_provider.dart';
-import '../../../tailoring/data/preview_tailoring_repository.dart';
+import '../../../tailoring/data/api_tailoring_repository.dart';
 import '../../../tailoring/domain/measurements.dart';
 import '../../../tailoring/presentation/kandoora_measurements_page.dart';
 import '../../domain/entities/contact.dart';
@@ -19,7 +20,7 @@ class ContactsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RepositoryProvider<TailoringRepository>(
-      create: (_) => PreviewTailoringRepository(),
+      create: (context) => ApiTailoringRepository(context.read<Dio>()),
       child: BlocProvider(
       create: (context) {
         final repo = context.read<ContactRepository>();

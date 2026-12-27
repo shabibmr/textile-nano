@@ -25,6 +25,7 @@ const Item = require('./Item');
 const ItemBatch = require('./ItemBatch');
 const SkuProperty = require('./SkuProperty');
 const MeasurementPoint = require('./MeasurementPoint');
+const CustomerMeasurement = require('./CustomerMeasurement');
 const BranchVoucherConfig = require('./BranchVoucherConfig');
 const TailorWorkOrder = require('./TailorWorkOrder');
 const TailorWorkOrderMeasurement = require('./TailorWorkOrderMeasurement');
@@ -693,6 +694,7 @@ module.exports = {
     ItemBatch,
     SkuProperty,
     MeasurementPoint,
+    CustomerMeasurement,
     BranchVoucherConfig,
     TailorWorkOrder,
     TailorWorkOrderMeasurement,

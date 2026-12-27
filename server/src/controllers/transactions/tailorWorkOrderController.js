@@ -18,7 +18,8 @@ const {
     TailorWorkOrderMaterial,
     TailorWorkOrderReceipt,
     TailorWorkOrderPayment,
-    MeasurementPoint
+    MeasurementPoint,
+    CustomerMeasurement
 } = require('../../models');
 
 const VOUCHER_NAME = 'Tailor Work Order';
@@ -121,6 +122,27 @@ async function presentOrder(order) {
             quantity: Number(row.quantity)
         }))
     };
+}
+
+// Fills an order from the customer's latest saved measurements, matching each
+// item measurement point to a saved field by name. Orders record inches.
+async function savedMeasurements(contactId, points, transaction) {
+    const latest = await CustomerMeasurement.findOne({
+        where: { contactId },
+        order: [['id', 'DESC']],
+        transaction
+    });
+    if (!latest) throw fail(400, 'Create requires one length for every measurement point on the item.');
+    const name = (text) => String(text).trim().toLowerCase();
+    const saved = new Map(JSON.parse(latest.fieldValues).map((row) => [name(row.label), row.micrometres]));
+    const missing = points.filter((point) => !saved.has(name(point.pointName)));
+    if (missing.length > 0) {
+        throw fail(400, `No saved measurement for: ${missing.map((point) => point.pointName.trim()).join(', ')}.`);
+    }
+    return points.map((point) => ({
+        point_id: point.pointId,
+        length: (saved.get(name(point.pointName)) / 25400).toFixed(2)
+    }));
 }
 
 async function replaceMeasurements(order, rows, transaction, creating) {
@@ -422,10 +444,11 @@ exports.create = async (req, res) => {
             if (hasOwn(req.body, 'measurements') && req.body.measurements?.length) {
                 throw fail(400, 'This item has no measurement points.');
             }
-        } else if (!hasOwn(req.body, 'measurements')) {
-            throw fail(400, 'Create requires one length for every measurement point on the item.');
         } else {
-            await replaceMeasurements(order, req.body.measurements, transaction, true);
+            const rows = hasOwn(req.body, 'measurements')
+                ? req.body.measurements
+                : await savedMeasurements(customer.contactId, points, transaction);
+            await replaceMeasurements(order, rows, transaction, true);
         }
         if (hasOwn(req.body, 'raw_materials')) {
             await replaceMaterials(order, req.body.raw_materials, transaction);

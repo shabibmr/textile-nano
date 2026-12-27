@@ -266,15 +266,6 @@ class _WorkspaceState extends State<_Workspace> {
                             ],
                           ),
                         ),
-                        Container(
-                          width: double.infinity,
-                          color: theme.colorScheme.tertiaryContainer,
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                          child: Text(
-                            'Preview only — measurements are kept in this app session. Do not enter real customer data.',
-                            style: TextStyle(color: theme.colorScheme.onTertiaryContainer),
-                          ),
-                        ),
                         if (state.busy) const LinearProgressIndicator(minHeight: 2),
                         Expanded(
                           child: LayoutBuilder(
