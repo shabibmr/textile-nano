@@ -28,7 +28,7 @@
   "purchases": "Purchases",
   "totalSales": "Total Sales",
   "pendingOrders": "Pending Orders",
-  "lowStockItems": "Low Stock Items",
+  "overdueWorkOrders": "Overdue Work Orders",
   "customers": "Customers",
   "dashboardLoadError": "The dashboard numbers could not be loaded.",
   "retry": "Retry",

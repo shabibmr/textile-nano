@@ -4,12 +4,12 @@ import 'dart:typed_data';
 import 'package:algo_tailor/core/widgets/dashboard_tab_content.dart';
 import 'package:algo_tailor/core/widgets/shell_links.dart';
 import 'package:algo_tailor/features/contacts/data/repositories/api_contacts_repository.dart';
-import 'package:algo_tailor/features/inventory/data/repositories/api_inventory_repository.dart';
 import 'package:algo_tailor/features/purchases/data/repositories/api_purchase_repository.dart';
 import 'package:algo_tailor/features/reports/presentation/bloc/dashboard_bloc.dart';
 import 'package:algo_tailor/features/reports/presentation/bloc/dashboard_event.dart';
 import 'package:algo_tailor/features/reports/presentation/bloc/dashboard_state.dart';
 import 'package:algo_tailor/features/sales/data/repositories/api_sales_repository.dart';
+import 'package:algo_tailor/features/tailoring/data/api_work_order_repository.dart';
 import 'package:algo_tailor/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -45,7 +45,25 @@ void main() {
     expect((next as DashboardLoadSuccess).stats.totalSales, 75);
   });
 
-  for (final path in ['/transactions/sales-orders', '/contacts']) {
+  test('counts only open work orders past their delivery date', () async {
+    final stats = await _load(
+      _Server()
+        ..workOrders = [
+          _workOrder(1, 'Started', '2020-01-01'),
+          _workOrder(2, 'Started', '2999-01-01'),
+          _workOrder(3, 'Delivered', '2020-01-01'),
+          _workOrder(4, 'Cancelled', '2020-01-01'),
+        ],
+    );
+
+    expect(stats.overdueWorkOrders, 1);
+  });
+
+  for (final path in [
+    '/transactions/sales-orders',
+    '/contacts',
+    '/transactions/tailor-work-orders',
+  ]) {
     testWidgets('a failure of $path shows Retry, which loads the numbers', (
       tester,
     ) async {
@@ -94,14 +112,35 @@ Map<String, Object?> _order(int id, String total, String status) => {
   'status': status,
 };
 
+Map<String, Object?> _workOrder(int id, String status, String delivery) => {
+  'id': id,
+  'voucher_no': 'WO-$id',
+  'status': status,
+  'branch_id': 1,
+  'customer_contact_id': 1,
+  'customer_ledger_id': 1,
+  'tailor_contact_id': 2,
+  'tailor_ledger_id': 2,
+  'customer_price': '200.00',
+  'stitching_rate': '50.00',
+  'expected_delivery': delivery,
+  'finished_item_id': 1,
+  'customer_amount_due': '200.00',
+  'tailor_amount_due': '50.00',
+  'measurements': <Object>[],
+  'raw_materials': <Object>[],
+  'advances': <Object>[],
+  'tailor_payments': <Object>[],
+};
+
 DashboardBloc _bloc(_Server server) {
   final dio = Dio(BaseOptions(baseUrl: 'http://shop.test/api'))
     ..httpClientAdapter = server;
   return DashboardBloc(
     ApiSalesRepository(dio),
-    ApiInventoryRepository(dio),
     ApiContactsRepository(dio),
     ApiPurchaseRepository(dio),
+    ApiWorkOrderRepository(dio),
   );
 }
 
@@ -115,6 +154,7 @@ Future<DashboardStats> _load(_Server server) async {
 
 class _Server implements HttpClientAdapter {
   List<List<Map<String, Object?>>> orderPages = [[]];
+  List<Map<String, Object?>> workOrders = [];
 
   /// The path that answers with an error.
   String? failing;
@@ -130,6 +170,7 @@ class _Server implements HttpClientAdapter {
         'data': orderPages[(options.queryParameters['page'] as int) - 1],
         'totalPages': orderPages.length,
       },
+      '/transactions/tailor-work-orders' => workOrders,
       '/contacts' => [
         {'contact_id': 1, 'contact_name': 'Asha', 'contact_type': 'Customer'},
         {'contact_id': 2, 'contact_name': 'Ravi', 'contact_type': 'Vendor'},

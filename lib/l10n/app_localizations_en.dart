@@ -57,7 +57,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pendingOrders => 'Pending Orders';
 
   @override
-  String get lowStockItems => 'Low Stock Items';
+  String get overdueWorkOrders => 'Overdue Work Orders';
 
   @override
   String get customers => 'Customers';

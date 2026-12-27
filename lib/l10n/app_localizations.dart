@@ -194,11 +194,11 @@ abstract class AppLocalizations {
   /// **'Pending Orders'**
   String get pendingOrders;
 
-  /// No description provided for @lowStockItems.
+  /// No description provided for @overdueWorkOrders.
   ///
   /// In en, this message translates to:
-  /// **'Low Stock Items'**
-  String get lowStockItems;
+  /// **'Overdue Work Orders'**
+  String get overdueWorkOrders;
 
   /// No description provided for @customers.
   ///

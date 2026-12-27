@@ -152,9 +152,9 @@ class DashboardTabContent extends StatelessWidget {
       ),
       _buildStatCard(
         context,
-        AppLocalizations.of(context)!.lowStockItems,
-        stats.lowStockItems.toString(),
-        Icons.warning_amber,
+        AppLocalizations.of(context)!.overdueWorkOrders,
+        stats.overdueWorkOrders.toString(),
+        Icons.event_busy_outlined,
         Colors.red,
       ),
       _buildStatCard(

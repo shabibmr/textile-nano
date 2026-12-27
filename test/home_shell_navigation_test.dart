@@ -21,6 +21,7 @@ import 'package:algo_tailor/features/sales/data/repositories/api_sales_repositor
 import 'package:algo_tailor/features/sales/domain/repositories/sales_repository.dart';
 import 'package:algo_tailor/features/settings/presentation/bloc/language_cubit.dart';
 import 'package:algo_tailor/features/settings/presentation/bloc/theme_cubit.dart';
+import 'package:algo_tailor/features/tailoring/data/api_work_order_repository.dart';
 import 'package:algo_tailor/features/users/data/datasources/user_group_remote_data_source.dart';
 import 'package:algo_tailor/features/users/data/repositories/user_group_repository_impl.dart';
 import 'package:algo_tailor/features/users/domain/repositories/user_group_repository.dart';
@@ -188,9 +189,9 @@ Future<void> _pump(WidgetTester tester, Size size) async {
           BlocProvider(
             create: (context) => DashboardBloc(
               context.read<SalesRepository>(),
-              context.read<InventoryRepository>(),
               context.read<ContactRepository>(),
               context.read<PurchaseRepository>(),
+              ApiWorkOrderRepository(dio),
             ),
           ),
         ],
