@@ -7,8 +7,16 @@ import '../bloc/contact_bloc.dart';
 class AddEditContactPage extends StatefulWidget {
   final Contact? contact;
   final ContactType? initialType;
+  final String? initialName;
+  final bool lockType;
 
-  const AddEditContactPage({super.key, this.contact, this.initialType});
+  const AddEditContactPage({
+    super.key,
+    this.contact,
+    this.initialType,
+    this.initialName,
+    this.lockType = false,
+  });
 
   @override
   State<AddEditContactPage> createState() => AddEditContactPageState();
@@ -27,7 +35,9 @@ class AddEditContactPageState extends State<AddEditContactPage> {
   @override
   void initState() {
     super.initState();
-    _nameController = TextEditingController(text: widget.contact?.name);
+    _nameController = TextEditingController(
+      text: widget.contact?.name ?? widget.initialName,
+    );
     _emailController = TextEditingController(text: widget.contact?.email);
     _phoneController = TextEditingController(text: widget.contact?.phone);
     _addressController = TextEditingController(text: widget.contact?.address);
@@ -44,17 +54,19 @@ class AddEditContactPageState extends State<AddEditContactPage> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          SegmentedButton<ContactType>(
-            segments: ContactType.values
-                .map(
-                  (t) => ButtonSegment(value: t, label: Text(t.displayName)),
-                )
-                .toList(),
-            selected: {_selectedType},
-            onSelectionChanged: (set) =>
-                setState(() => _selectedType = set.first),
-          ),
-          const SizedBox(height: 24),
+          if (!widget.lockType) ...[
+            SegmentedButton<ContactType>(
+              segments: ContactType.values
+                  .map(
+                    (t) => ButtonSegment(value: t, label: Text(t.displayName)),
+                  )
+                  .toList(),
+              selected: {_selectedType},
+              onSelectionChanged: (set) =>
+                  setState(() => _selectedType = set.first),
+            ),
+            const SizedBox(height: 24),
+          ],
           TextFormField(
             controller: _nameController,
             decoration: const InputDecoration(
@@ -137,7 +149,7 @@ class AddEditContactPageState extends State<AddEditContactPage> {
       } else {
         context.read<ContactBloc>().add(UpdateContactEvent(contact));
       }
-      Navigator.pop(context);
+      Navigator.pop(context, contact);
     }
   }
 }

@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/utils/helpers.dart';
 import '../../../contacts/domain/entities/contact.dart';
 import '../../../contacts/presentation/bloc/contact_bloc.dart';
+import '../../../contacts/presentation/widgets/contact_search_field.dart';
 import '../../../inventory/domain/entities/item.dart';
 import '../../../inventory/domain/entities/godown.dart';
 import '../../../inventory/domain/entities/uom.dart';
@@ -96,7 +97,11 @@ class CreateSalesInvoicePageState extends State<CreateSalesInvoicePage> {
             const SizedBox(height: 16),
             _buildDatePicker(context),
             const SizedBox(height: 16),
-            _buildCustomerDropdown(context),
+            ContactSearchField(
+              type: ContactType.customer,
+              onChanged: (contact) =>
+                  setState(() => _selectedCustomer = contact),
+            ),
             const SizedBox(height: 16),
             _buildGodownDropdown(context), // Default Godown
             const SizedBox(height: 32),
@@ -164,28 +169,6 @@ class CreateSalesInvoicePageState extends State<CreateSalesInvoicePage> {
         ),
         child: Text(DateFormat('yyyy-MM-dd').format(_selectedDate)),
       ),
-    );
-  }
-
-  Widget _buildCustomerDropdown(BuildContext context) {
-    return BlocBuilder<ContactBloc, ContactState>(
-      builder: (context, state) {
-        if (state is ContactLoaded) {
-          return DropdownButtonFormField<Contact>(
-            initialValue: _selectedCustomer,
-            decoration: const InputDecoration(
-              labelText: 'Select Customer',
-              border: OutlineInputBorder(),
-            ),
-            items: state.customers
-                .map((c) => DropdownMenuItem(value: c, child: Text(c.name)))
-                .toList(),
-            onChanged: (v) => setState(() => _selectedCustomer = v),
-            validator: (v) => v == null ? 'Select a customer' : null,
-          );
-        }
-        return const Center(child: LinearProgressIndicator());
-      },
     );
   }
 

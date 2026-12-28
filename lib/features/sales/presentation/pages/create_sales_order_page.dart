@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/utils/helpers.dart';
 import '../../../../features/contacts/domain/entities/contact.dart';
 import '../../../../features/contacts/presentation/bloc/contact_bloc.dart';
+import '../../../../features/contacts/presentation/widgets/contact_search_field.dart';
 import '../../../../features/inventory/domain/entities/product.dart';
 import '../../../../features/inventory/presentation/bloc/inventory_bloc.dart';
 import '../../domain/entities/sales_order.dart';
@@ -47,10 +48,7 @@ class CreateSalesOrderPageState extends State<CreateSalesOrderPage> {
           Navigator.pop(context);
         } else if (state is SalesError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: Colors.red,
-            ),
+            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
           );
         }
       },
@@ -72,7 +70,11 @@ class CreateSalesOrderPageState extends State<CreateSalesOrderPage> {
             const SizedBox(height: 16),
             _buildDatePicker(context),
             const SizedBox(height: 16),
-            _buildCustomerDropdown(context),
+            ContactSearchField(
+              type: ContactType.customer,
+              onChanged: (contact) =>
+                  setState(() => _selectedCustomer = contact),
+            ),
             const SizedBox(height: 32),
             _buildSectionTitle(context, 'Order Items'),
             const SizedBox(height: 16),
@@ -138,29 +140,6 @@ class CreateSalesOrderPageState extends State<CreateSalesOrderPage> {
         ),
         child: Text(DateFormat('yyyy-MM-dd').format(_selectedDate)),
       ),
-    );
-  }
-
-  Widget _buildCustomerDropdown(BuildContext context) {
-    return BlocBuilder<ContactBloc, ContactState>(
-      builder: (context, state) {
-        if (state is ContactLoaded) {
-          final customers = state.customers;
-          return DropdownButtonFormField<Contact>(
-            initialValue: _selectedCustomer,
-            decoration: const InputDecoration(
-              labelText: 'Select Customer',
-              border: OutlineInputBorder(),
-            ),
-            items: customers
-                .map((c) => DropdownMenuItem(value: c, child: Text(c.name)))
-                .toList(),
-            onChanged: (v) => setState(() => _selectedCustomer = v),
-            validator: (v) => v == null ? 'Select a customer' : null,
-          );
-        }
-        return const Center(child: LinearProgressIndicator());
-      },
     );
   }
 
@@ -324,7 +303,8 @@ class _AddProductDialogState extends State<_AddProductDialog> {
             onChanged: (v) {
               setState(() {
                 _selectedProduct = v;
-                if (v != null) _priceController.text = (v.defaultPrice ?? 0.0).toString();
+                if (v != null)
+                  _priceController.text = (v.defaultPrice ?? 0.0).toString();
               });
             },
           ),

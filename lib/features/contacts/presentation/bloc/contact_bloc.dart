@@ -12,6 +12,14 @@ class ContactBloc extends Bloc<ContactEvent, ContactState> {
   final UpdateContact updateContact;
   final DeleteContact deleteContact;
 
+  /// The contact returned by the last successful create.
+  ///
+  /// A reload replaces [ContactLoaded] immediately afterwards, so callers that
+  /// opened the create form read this instead of guessing from the new list.
+  Contact? createdContact;
+  int createdContactVersion = 0;
+  int createFailureVersion = 0;
+
   ContactBloc({
     required this.getContacts,
     required this.createContact,
@@ -42,8 +50,26 @@ class ContactBloc extends Bloc<ContactEvent, ContactState> {
   ) async {
     final result = await createContact(event.contact);
     result.fold(
-      (failure) => emit(ContactError(failure.message)),
-      (_) => add(const LoadContactsEvent()),
+      (failure) {
+        createFailureVersion += 1;
+        emit(ContactError(failure.message));
+      },
+      (saved) {
+        createdContact = saved;
+        createdContactVersion += 1;
+        final existing = state is ContactLoaded
+            ? (state as ContactLoaded).contacts
+            : const <Contact>[];
+        emit(
+          ContactLoaded(
+            contacts: [
+              ...existing.where((contact) => contact.id != saved.id),
+              saved,
+            ],
+          ),
+        );
+        add(const LoadContactsEvent());
+      },
     );
   }
 

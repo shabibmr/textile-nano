@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/utils/helpers.dart';
 import '../../../../features/contacts/domain/entities/contact.dart';
 import '../../../../features/contacts/presentation/bloc/contact_bloc.dart';
+import '../../../../features/contacts/presentation/widgets/contact_search_field.dart';
 import '../../../../features/inventory/domain/entities/product.dart';
 import '../../../../features/inventory/presentation/bloc/inventory_bloc.dart';
 import '../../domain/entities/purchase_order.dart';
@@ -50,10 +51,7 @@ class CreatePurchaseOrderPageState extends State<CreatePurchaseOrderPage> {
           Navigator.pop(context);
         } else if (state is PurchaseError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.message),
-              backgroundColor: Colors.red,
-            ),
+            SnackBar(content: Text(state.message), backgroundColor: Colors.red),
           );
         }
       },
@@ -75,7 +73,11 @@ class CreatePurchaseOrderPageState extends State<CreatePurchaseOrderPage> {
             const SizedBox(height: 16),
             _buildDatePicker(context),
             const SizedBox(height: 16),
-            _buildSupplierDropdown(context),
+            ContactSearchField(
+              type: ContactType.supplier,
+              onChanged: (contact) =>
+                  setState(() => _selectedSupplier = contact),
+            ),
             const SizedBox(height: 32),
             _buildSectionTitle(context, 'Order Items'),
             const SizedBox(height: 16),
@@ -141,29 +143,6 @@ class CreatePurchaseOrderPageState extends State<CreatePurchaseOrderPage> {
         ),
         child: Text(DateFormat('yyyy-MM-dd').format(_selectedDate)),
       ),
-    );
-  }
-
-  Widget _buildSupplierDropdown(BuildContext context) {
-    return BlocBuilder<ContactBloc, ContactState>(
-      builder: (context, state) {
-        if (state is ContactLoaded) {
-          final suppliers = state.suppliers;
-          return DropdownButtonFormField<Contact>(
-            initialValue: _selectedSupplier,
-            decoration: const InputDecoration(
-              labelText: 'Select Supplier',
-              border: OutlineInputBorder(),
-            ),
-            items: suppliers
-                .map((s) => DropdownMenuItem(value: s, child: Text(s.name)))
-                .toList(),
-            onChanged: (v) => setState(() => _selectedSupplier = v),
-            validator: (v) => v == null ? 'Select a supplier' : null,
-          );
-        }
-        return const Center(child: LinearProgressIndicator());
-      },
     );
   }
 
