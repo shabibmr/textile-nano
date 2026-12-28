@@ -227,9 +227,12 @@ class CreateSalesOrderPageState extends State<CreateSalesOrderPage> {
   }
 
   void _addProductDialog(BuildContext context) {
+    // The dialog opens above this form's providers, so it can't look them up.
+    final inventoryBloc = context.read<InventoryBloc>();
     showDialog(
       context: context,
       builder: (diagContext) => BlocBuilder<InventoryBloc, InventoryState>(
+        bloc: inventoryBloc,
         builder: (context, state) {
           if (state is InventoryLoaded) {
             final products = state.products;
