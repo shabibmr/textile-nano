@@ -5,9 +5,10 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "test": "node --test test/*.test.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
     "db:init-empty": "node scripts/init-empty-db.js",
-    "db:check": "node scripts/check-schema.js"
+    "db:check": "node scripts/check-schema.js",
+    "db:migrate": "node scripts/record-baseline.js"
   },
   "keywords": [],
   "author": "",

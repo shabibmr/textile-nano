@@ -54,13 +54,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalSales => 'Total Sales';
 
   @override
-  String get pendingInvoices => 'Pending Invoices';
+  String get pendingOrders => 'Pending Orders';
 
   @override
-  String get lowStockItems => 'Low Stock Items';
+  String get overdueWorkOrders => 'Overdue Work Orders';
 
   @override
-  String get newCustomers => 'New Customers';
+  String get customers => 'Customers';
+
+  @override
+  String get dashboardLoadError => 'The dashboard numbers could not be loaded.';
+
+  @override
+  String get retry => 'Retry';
 
   @override
   String get addNewProduct => 'Add New Product';

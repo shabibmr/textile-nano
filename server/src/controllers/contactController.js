@@ -1,9 +1,14 @@
-const { Contact } = require('../models');
+const { sequelize, Contact, Ledger } = require('../models');
+const { ensurePartyLedger } = require('../services/partyLedger');
 const { fromSchemaBody, schemaJson } = require('./genericController');
 
 exports.create = async (req, res) => {
     try {
-        const contact = await Contact.create(fromSchemaBody(Contact, req.body));
+        const contact = await sequelize.transaction(async (transaction) => {
+            const saved = await Contact.create(fromSchemaBody(Contact, req.body), { transaction });
+            await ensurePartyLedger(saved, transaction);
+            return saved;
+        });
         res.status(201).send(schemaJson(contact));
     } catch (error) {
         res.status(400).send({ error: error.message });
@@ -47,12 +52,19 @@ exports.update = async (req, res) => {
 
 exports.delete = async (req, res) => {
     try {
-        const deleted = await Contact.destroy({
-            where: { contactId: req.params.id }
+        const contactId = req.params.id;
+        const deleted = await sequelize.transaction(async (transaction) => {
+            // Takes the contact's unused ledger with it. The database refuses
+            // one that a voucher points at, and the whole delete rolls back.
+            await Ledger.destroy({ where: { contactId, openingBalanceValue: 0 }, transaction });
+            return Contact.destroy({ where: { contactId }, transaction });
         });
         if (!deleted) return res.status(404).send({ error: 'Contact not found' });
         res.send({ message: 'Contact deleted successfully' });
     } catch (error) {
+        if (error.name === 'SequelizeForeignKeyConstraintError') {
+            return res.status(409).send({ error: 'A contact with vouchers or an opening balance cannot be deleted.' });
+        }
         res.status(500).send({ error: error.message });
     }
 };

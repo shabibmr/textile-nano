@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/widgets/popup_editor.dart';
+import '../../../../core/widgets/shell_links.dart';
 import '../../domain/entities/item.dart';
 import '../../domain/entities/uom.dart';
 import '../../domain/repositories/inventory_repository.dart';
@@ -51,44 +52,55 @@ class InventoryPage extends StatelessWidget {
       },
       child: DefaultTabController(
         length: 3,
-        child: Column(
-          children: [
-            // Tab bar for Products and UOM
-            Container(
-              color: Theme.of(context).colorScheme.surface,
-              child: TabBar(
-                tabs: const [
-                  Tab(text: 'Products', icon: Icon(Icons.inventory_2)),
-                  Tab(text: 'Groups', icon: Icon(Icons.category)),
-                  Tab(text: 'Units (UOM)', icon: Icon(Icons.square_foot)),
-                ],
-              ),
-            ),
-            // Tab views
-            Expanded(
-              child: TabBarView(
-                children: const [
-                  ProductListView(),
-                  InventoryGroupListView(),
-                  UomListView(),
-                ],
-              ),
-            ),
-            // Floating action button for adding items
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Align(
-                alignment: Alignment.bottomRight,
-                child: Builder(
-                  builder: (context) => FloatingActionButton.extended(
-                    onPressed: () => _onAdd(context),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add New'),
+        child: Builder(
+          builder: (context) {
+            return ShellActionRegistration(
+              attach: (links, action) => links.addProduct = action,
+              action: () {
+                DefaultTabController.of(context).animateTo(0);
+                _onAdd(context);
+              },
+              child: Column(
+                children: [
+                  // Tab bar for Products and UOM
+                  Container(
+                    color: Theme.of(context).colorScheme.surface,
+                    child: TabBar(
+                      tabs: const [
+                        Tab(text: 'Products', icon: Icon(Icons.inventory_2)),
+                        Tab(text: 'Groups', icon: Icon(Icons.category)),
+                        Tab(text: 'Units (UOM)', icon: Icon(Icons.square_foot)),
+                      ],
+                    ),
                   ),
-                ),
+                  // Tab views
+                  Expanded(
+                    child: TabBarView(
+                      children: const [
+                        ProductListView(),
+                        InventoryGroupListView(),
+                        UomListView(),
+                      ],
+                    ),
+                  ),
+                  // Floating action button for adding items
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Align(
+                      alignment: Alignment.bottomRight,
+                      child: Builder(
+                        builder: (context) => FloatingActionButton.extended(
+                          onPressed: () => _onAdd(context),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Add New'),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
@@ -134,10 +146,7 @@ class InventoryPage extends StatelessWidget {
           onSave: () => groupKey.currentState?.save(),
           child: BlocProvider.value(
             value: context.read<InventoryBloc>(),
-            child: InventoryGroupEditor(
-              key: groupKey,
-              allGroups: state.groups,
-            ),
+            child: InventoryGroupEditor(key: groupKey, allGroups: state.groups),
           ),
         );
       } else {
@@ -156,10 +165,7 @@ class InventoryPage extends StatelessWidget {
           onSave: () => groupKey.currentState?.save(),
           child: BlocProvider.value(
             value: context.read<InventoryBloc>(),
-            child: InventoryGroupEditor(
-              key: groupKey,
-              allGroups: state.groups,
-            ),
+            child: InventoryGroupEditor(key: groupKey, allGroups: state.groups),
           ),
         );
       } else {
@@ -237,10 +243,16 @@ class _ProductListViewState extends State<ProductListView> {
           );
         } else if (state is InventoryLoaded) {
           final filteredProducts = state.products.where((product) {
-            final matchesSearch = product.name.toLowerCase().contains(_searchQuery) ||
-                (product.skuCode?.toLowerCase().contains(_searchQuery) ?? false);
-            final matchesCategory = _selectedCategory == null || product.category?.id.toString() == _selectedCategory;
-            final matchesBrand = _selectedBrand == null || product.brand?.id.toString() == _selectedBrand;
+            final matchesSearch =
+                product.name.toLowerCase().contains(_searchQuery) ||
+                (product.skuCode?.toLowerCase().contains(_searchQuery) ??
+                    false);
+            final matchesCategory =
+                _selectedCategory == null ||
+                product.category?.id.toString() == _selectedCategory;
+            final matchesBrand =
+                _selectedBrand == null ||
+                product.brand?.id.toString() == _selectedBrand;
             return matchesSearch && matchesCategory && matchesBrand;
           }).toList();
 
@@ -253,10 +265,16 @@ class _ProductListViewState extends State<ProductListView> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.search_off, size: 64, color: Colors.grey[400]),
+                            Icon(
+                              Icons.search_off,
+                              size: 64,
+                              color: Colors.grey[400],
+                            ),
                             const SizedBox(height: 16),
                             Text(
-                              _searchQuery.isEmpty && _selectedCategory == null && _selectedBrand == null
+                              _searchQuery.isEmpty &&
+                                      _selectedCategory == null &&
+                                      _selectedBrand == null
                                   ? 'No products found. Add one!'
                                   : 'No products match your filters.',
                               style: TextStyle(color: Colors.grey[600]),
@@ -265,8 +283,8 @@ class _ProductListViewState extends State<ProductListView> {
                         ),
                       )
                     : _isGridView
-                        ? _buildGridView(filteredProducts, state)
-                        : _buildListView(filteredProducts, state),
+                    ? _buildGridView(filteredProducts, state)
+                    : _buildListView(filteredProducts, state),
               ),
             ],
           );
@@ -282,7 +300,9 @@ class _ProductListViewState extends State<ProductListView> {
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        border: Border(bottom: BorderSide(color: theme.dividerColor.withAlpha(51))),
+        border: Border(
+          bottom: BorderSide(color: theme.dividerColor.withAlpha(51)),
+        ),
       ),
       child: Column(
         children: [
@@ -333,7 +353,9 @@ class _ProductListViewState extends State<ProductListView> {
                       : null,
                   onTap: () => _showFilterPicker(
                     'Category',
-                    state.categories.map((c) => MapEntry(c.id.toString(), c.name ?? '')).toList(),
+                    state.categories
+                        .map((c) => MapEntry(c.id.toString(), c.name ?? ''))
+                        .toList(),
                     _selectedCategory,
                     (val) => setState(() => _selectedCategory = val),
                   ),
@@ -347,7 +369,9 @@ class _ProductListViewState extends State<ProductListView> {
                       : null,
                   onTap: () => _showFilterPicker(
                     'Brand',
-                    state.brands.map((b) => MapEntry(b.id.toString(), b.name ?? '')).toList(),
+                    state.brands
+                        .map((b) => MapEntry(b.id.toString(), b.name ?? ''))
+                        .toList(),
                     _selectedBrand,
                     (val) => setState(() => _selectedBrand = val),
                   ),
@@ -417,7 +441,9 @@ class _ProductListViewState extends State<ProductListView> {
                     final item = options[index];
                     return ListTile(
                       title: Text(item.value),
-                      trailing: currentVal == item.key ? const Icon(Icons.check, color: Colors.blue) : null,
+                      trailing: currentVal == item.key
+                          ? const Icon(Icons.check, color: Colors.blue)
+                          : null,
                       onTap: () {
                         onSelected(item.key);
                         Navigator.pop(context);
@@ -523,7 +549,9 @@ class _ProductListViewState extends State<ProductListView> {
           ),
           TextButton(
             onPressed: () {
-              context.read<InventoryBloc>().add(DeleteProductEvent(product.id.toString()));
+              context.read<InventoryBloc>().add(
+                DeleteProductEvent(product.id.toString()),
+              );
               Navigator.pop(diagContext);
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
@@ -691,7 +719,9 @@ class _InventoryGroupListViewState extends State<InventoryGroupListView> {
                 return const Center(child: CircularProgressIndicator());
               } else if (state is InventoryLoaded) {
                 final filteredGroups = state.groups.where((group) {
-                  return group.name?.toLowerCase().contains(_searchQuery) ?? false;
+                  final name = group.name?.toLowerCase() ?? '';
+                  if (_searchQuery.isEmpty) return true;
+                  return name.contains(_searchQuery);
                 }).toList();
 
                 if (filteredGroups.isEmpty) {
@@ -718,11 +748,13 @@ class _InventoryGroupListViewState extends State<InventoryGroupListView> {
                           children: [
                             IconButton(
                               icon: const Icon(Icons.edit, color: Colors.blue),
-                              onPressed: () => _editGroup(context, group, state.groups),
+                              onPressed: () =>
+                                  _editGroup(context, group, state.groups),
                             ),
                             IconButton(
                               icon: const Icon(Icons.delete, color: Colors.red),
-                              onPressed: () => _confirmDeleteGroup(context, group),
+                              onPressed: () =>
+                                  _confirmDeleteGroup(context, group),
                             ),
                           ],
                         ),
@@ -739,7 +771,11 @@ class _InventoryGroupListViewState extends State<InventoryGroupListView> {
     );
   }
 
-  void _editGroup(BuildContext context, InventoryGroup group, List<InventoryGroup> allGroups) {
+  void _editGroup(
+    BuildContext context,
+    InventoryGroup group,
+    List<InventoryGroup> allGroups,
+  ) {
     final groupKey = GlobalKey<InventoryGroupEditorState>();
     PopupEditor.show(
       context: context,
@@ -769,7 +805,9 @@ class _InventoryGroupListViewState extends State<InventoryGroupListView> {
           ),
           TextButton(
             onPressed: () {
-              context.read<InventoryBloc>().add(DeleteInventoryGroupEvent(group.id.toString()));
+              context.read<InventoryBloc>().add(
+                DeleteInventoryGroupEvent(group.id.toString()),
+              );
               Navigator.pop(diagContext);
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),

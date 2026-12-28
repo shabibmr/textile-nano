@@ -27,16 +27,6 @@ class SignInWithEmailPasswordEvent extends AuthEvent {
   List<Object> get props => [email, password];
 }
 
-/// Sign in with Google OAuth
-class SignInWithGoogleEvent extends AuthEvent {
-  const SignInWithGoogleEvent();
-}
-
-/// Sign in with Apple OAuth
-class SignInWithAppleEvent extends AuthEvent {
-  const SignInWithAppleEvent();
-}
-
 /// Sign out current user
 class SignOutEvent extends AuthEvent {
   const SignOutEvent();

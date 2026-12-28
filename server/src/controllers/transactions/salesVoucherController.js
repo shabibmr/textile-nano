@@ -12,6 +12,7 @@ const {
     sequelize
 } = require('../../models');
 const stockService = require('../../services/stockService');
+const accountingService = require('../../services/accountingService');
 const { STOCK_MOVEMENT_TYPES } = require('../../constants');
 
 /**
@@ -30,7 +31,7 @@ exports.create = async (req, res) => {
         const salesVoucher = await SalesVoucherMain.create(
             {
                 ...mainData,
-                createdBy: req.user?.id || mainData.createdBy,
+                createdBy: req.user?.userId || mainData.createdBy,
                 createdOn: new Date()
             },
             { transaction }
@@ -64,9 +65,12 @@ exports.create = async (req, res) => {
                 mainId: salesVoucher.id
             }));
             await SalesVoucherLineLedgers.bulkCreate(ledgers, { transaction });
-
-            // TODO: Post to accounting ledgers
-            // This will be handled by accountingService once implemented
+            await accountingService.postVoucherLedgers(
+                salesVoucher,
+                ledgers,
+                'SALES_VOUCHER',
+                { transaction }
+            );
         }
 
         await transaction.commit();
@@ -194,6 +198,8 @@ exports.update = async (req, res) => {
             return res.status(400).json({ error: 'Cannot update cancelled Sales Voucher' });
         }
 
+        const previousDate = salesVoucher.voucherDate;
+
         // Update main record
         await salesVoucher.update(
             {
@@ -207,10 +213,14 @@ exports.update = async (req, res) => {
         // Update line items (delete and re-create strategy)
         if (lineItems) {
             // Reverse previous stock impact
-            await stockService.reverseStockMovement(
-                'SALES_VOUCHER',
-                salesVoucher.id,
-                { transaction }
+            const previousLines = await SalesVoucherLineItems.findAll({
+                where: { mainId: salesVoucher.id },
+                transaction
+            });
+            await stockService.updateStock(
+                previousLines,
+                STOCK_MOVEMENT_TYPES.IN,
+                { transaction, voucherDate: previousDate }
             );
 
             await SalesVoucherLineItems.destroy({
@@ -285,16 +295,30 @@ exports.update = async (req, res) => {
 
 // Soft delete (cancel) sales voucher
 exports.delete = async (req, res) => {
+    const transaction = await sequelize.transaction();
     try {
-        const salesVoucher = await SalesVoucherMain.findByPk(req.params.id);
+        const salesVoucher = await SalesVoucherMain.findByPk(req.params.id, {
+            transaction,
+            lock: transaction.LOCK.UPDATE
+        });
         if (!salesVoucher) {
+            await transaction.rollback();
             return res.status(404).json({ error: 'Sales Voucher not found' });
+        }
+        if (salesVoucher.isCancelled) {
+            await transaction.rollback();
+            return res.status(400).json({ error: 'Sales Voucher is already cancelled' });
         }
 
         // Reverse stock impact
-        await stockService.reverseStockMovement(
-            'SALES_VOUCHER',
-            salesVoucher.id
+        const lines = await SalesVoucherLineItems.findAll({
+            where: { mainId: salesVoucher.id },
+            transaction
+        });
+        await stockService.updateStock(
+            lines,
+            STOCK_MOVEMENT_TYPES.IN,
+            { transaction, voucherDate: salesVoucher.voucherDate }
         );
 
         // Soft delete by setting isCancelled flag
@@ -303,10 +327,12 @@ exports.delete = async (req, res) => {
             status: 'Cancelled',
             modifiedBy: req.user?.id,
             modifiedOn: new Date()
-        });
+        }, { transaction });
 
+        await transaction.commit();
         res.json({ message: 'Sales Voucher cancelled successfully' });
     } catch (error) {
+        await transaction.rollback();
         res.status(500).json({ error: error.message });
     }
 };

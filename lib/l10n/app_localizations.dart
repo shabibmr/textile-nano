@@ -188,23 +188,35 @@ abstract class AppLocalizations {
   /// **'Total Sales'**
   String get totalSales;
 
-  /// No description provided for @pendingInvoices.
+  /// No description provided for @pendingOrders.
   ///
   /// In en, this message translates to:
-  /// **'Pending Invoices'**
-  String get pendingInvoices;
+  /// **'Pending Orders'**
+  String get pendingOrders;
 
-  /// No description provided for @lowStockItems.
+  /// No description provided for @overdueWorkOrders.
   ///
   /// In en, this message translates to:
-  /// **'Low Stock Items'**
-  String get lowStockItems;
+  /// **'Overdue Work Orders'**
+  String get overdueWorkOrders;
 
-  /// No description provided for @newCustomers.
+  /// No description provided for @customers.
   ///
   /// In en, this message translates to:
-  /// **'New Customers'**
-  String get newCustomers;
+  /// **'Customers'**
+  String get customers;
+
+  /// No description provided for @dashboardLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'The dashboard numbers could not be loaded.'**
+  String get dashboardLoadError;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
 
   /// No description provided for @addNewProduct.
   ///

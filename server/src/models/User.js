@@ -44,8 +44,17 @@ const User = sequelize.define('User', {
     }
 }, {
     tableName: 'users',
+    defaultScope: { attributes: { exclude: ['passwordHash'] } },
+    scopes: { withPassword: {} },
     createdAt: 'created_at',
     updatedAt: false
 });
+
+// Never serialize a password hash, including when explicitly selected for authentication.
+User.prototype.toJSON = function () {
+    const values = { ...this.get({ plain: true }) };
+    delete values.passwordHash;
+    return values;
+};
 
 module.exports = User;

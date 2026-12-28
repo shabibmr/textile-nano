@@ -4,6 +4,7 @@ const dotenv = require('dotenv');
 const sequelize = require('./config/database');
 require('./models'); // Ensure all models are registered
 const { checkDatabase, readinessHandler } = require('./services/databaseLifecycle');
+const auth = require('./middleware/auth');
 
 // Load environment variables
 dotenv.config();
@@ -50,6 +51,14 @@ const {
     uomConversionRoutes,
     productionRouteRoutes
 } = require('./routes/masterRoutes');
+
+// Every API route requires a user except the two calls that create the session.
+app.use('/api', (req, res, next) => {
+    if (req.method === 'POST' && (req.path === '/auth/login' || req.path === '/auth/register')) {
+        return next();
+    }
+    return auth(req, res, next);
+});
 
 // Core routes
 app.use('/api/auth', authRoutes);
@@ -100,6 +109,8 @@ app.use('/api/accounts', ledgerRoutes); // Redirect old account routes to ledger
 // NEW: Transaction routes (all 17+ transaction endpoints)
 const transactionRoutes = require('./routes/transactionRoutes');
 app.use('/api/transactions', transactionRoutes);
+const reportRoutes = require('./routes/reportRoutes');
+app.use('/api/reports', reportRoutes);
 
 // Health endpoints: readiness confirms that the configured database is reachable.
 app.get('/health/live', (_req, res) => res.json({ status: 'alive' }));
@@ -121,7 +132,7 @@ const PORT = process.env.PORT || 5000;
 async function startServer() {
     await checkDatabase(sequelize);
     console.log('Database connection established.');
-    return app.listen(PORT, () => {
+    return app.listen(PORT, process.env.HOST, () => {
         console.log(`Server is running on port ${PORT}`);
     });
 }

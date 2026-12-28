@@ -1,108 +1,63 @@
 import 'package:dio/dio.dart';
-// import 'package:firebase_auth/firebase_auth.dart';
-// import 'package:google_sign_in/google_sign_in.dart';
-// import '../../../../core/constants/constants.dart';
-// import '../../../../core/errors/exceptions.dart';
+import '../../../../core/errors/exceptions.dart';
 import '../models/user_model.dart';
 
 class AuthRemoteDataSource {
   final Dio _dio;
-  // final GoogleSignIn _googleSignIn;
-  // final FirebaseAuth _firebaseAuth;
+  String? lastToken;
 
-  AuthRemoteDataSource(this._dio, /* this._googleSignIn, this._firebaseAuth */);
+  AuthRemoteDataSource(this._dio);
 
-  /// Sign in with email and password using REST API
-  /// TEMPORARY: Bypassing Firebase auth for rapid development
   Future<UserModel> signInWithEmailPassword({
     required String email,
     required String password,
   }) async {
-    // Artificial delay to simulate network
-    await Future.delayed(const Duration(milliseconds: 500));
-
-    // Return a mock user for any credentials during the bypass
-    return UserModel(
-      id: 'user_1',
-      email: email,
-      displayName: 'Test User',
-      role: 'admin',
-      tenants: [
-        TenantModel(
-          id: 'tenant_1',
-          name: 'Mock Organization',
-        ),
-      ],
-    );
-  }
-
-  /// Sign in with Google
-  /// TEMPORARY: Bypassing Google auth for rapid development
-  Future<UserModel> signInWithGoogle() async {
-    // Artificial delay to simulate network
-    await Future.delayed(const Duration(milliseconds: 500));
-
-    return UserModel(
-      id: 'user_1',
-      email: 'google-test@example.com',
-      displayName: 'Google Test User',
-      role: 'admin',
-      tenants: [
-        TenantModel(
-          id: 'tenant_1',
-          name: 'Mock Organization',
-        ),
-      ],
-    );
-  }
-
-  /// Sign in with Apple
-  /// TEMPORARY: Bypassing Apple auth for rapid development
-  Future<UserModel> signInWithApple() async {
-    // Artificial delay to simulate network
-    await Future.delayed(const Duration(milliseconds: 500));
-
-    return UserModel(
-      id: 'user_1',
-      email: 'apple-test@example.com',
-      displayName: 'Apple Test User',
-      role: 'admin',
-      tenants: [
-        TenantModel(
-          id: 'tenant_1',
-          name: 'Mock Organization',
-        ),
-      ],
-    );
-  }
-
-  /// Sign out
-  Future<void> signOut() async {
-    // Usually a REST call to logout or just clearing local storage
     try {
-      await _dio.post('/auth/logout');
-    } catch (e) {
-      // Ignore logout errors as we'll clear local state anyway
+      final response = await _dio.post(
+        '/auth/login',
+        data: {'email': email, 'password': password},
+      );
+      return _session(response.data);
+    } on DioException catch (error) {
+      throw AuthException(_message(error));
     }
   }
 
-  /// Get current user data from REST API
+  Future<void> signOut() async {
+    lastToken = null;
+    _dio.options.headers.remove('Authorization');
+  }
+
   Future<UserModel?> getCurrentUser() async {
     try {
       final response = await _dio.get('/auth/me');
-      if (response.statusCode == 200) {
-        return UserModel.fromJson(response.data);
+      if (response.statusCode == 200 && response.data is Map) {
+        return UserModel.fromJson(Map<String, dynamic>.from(response.data));
       }
       return null;
-    } catch (e) {
+    } catch (_) {
       return null;
     }
   }
 
-  /// Check if user is authenticated (can be checked via local token existence)
   Future<bool> isAuthenticated() async {
-    // This is usually handled by checking if we have a valid token in shared prefs
-    // but the repo logic often uses this to check with backend.
     return (await getCurrentUser()) != null;
+  }
+
+  UserModel _session(dynamic data) {
+    final body = Map<String, dynamic>.from(data as Map);
+    final token = body['token'] as String?;
+    if (token == null || token.isEmpty) {
+      throw AuthException('Login did not return a token.');
+    }
+    lastToken = token;
+    _dio.options.headers['Authorization'] = 'Bearer $token';
+    return UserModel.fromJson(Map<String, dynamic>.from(body['user'] as Map));
+  }
+
+  String _message(DioException error) {
+    final data = error.response?.data;
+    if (data is Map && data['error'] != null) return data['error'].toString();
+    return 'Login failed';
   }
 }

@@ -1,6 +1,6 @@
 
 /// Provides the current tenant context throughout the application
-/// Synced with Firebase user document
+/// Synced with the company the signed-in user selects
 class TenantProvider {
   String? _currentTenantId;
 

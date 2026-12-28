@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/utils/helpers.dart';
 import '../../../../core/widgets/popup_editor.dart';
+import '../../../../core/widgets/shell_links.dart';
 import '../../../inventory/presentation/bloc/inventory_bloc.dart';
 import '../../../inventory/domain/repositories/inventory_repository.dart';
 import '../../../inventory/domain/usecases/item_usecases.dart';
@@ -81,44 +83,55 @@ class _SalesPageState extends State<SalesPage>
         )..add(const LoadSalesOrdersEvent()); // Initial load order
         return _salesBloc!;
       },
-      child: Column(
-        children: [
-          Container(
-            color: Theme.of(context).colorScheme.surface,
+      child: Builder(
+        builder: (context) {
+          return ShellActionRegistration(
+            attach: (links, action) => links.newSale = action,
+            action: () {
+              _tabController.animateTo(0);
+              _showCreateOrderDialog(context);
+            },
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Container(
+                  color: Theme.of(context).colorScheme.surface,
+                  child: Column(
                     children: [
-                      Text(
-                        'Sales',
-                        style: Theme.of(context).textTheme.titleLarge,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Sales',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ],
+                        ),
+                      ),
+                      TabBar(
+                        controller: _tabController,
+                        tabs: const [
+                          Tab(text: 'Orders'),
+                          Tab(text: 'Invoices'),
+                        ],
                       ),
                     ],
                   ),
                 ),
-                TabBar(
-                  controller: _tabController,
-                  tabs: const [
-                    Tab(text: 'Orders'),
-                    Tab(text: 'Invoices'),
-                  ],
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: const [_SalesOrdersView(), SalesInvoicesPage()],
+                  ),
                 ),
               ],
             ),
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: const [_SalesOrdersView(), SalesInvoicesPage()],
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -183,55 +196,55 @@ class _SalesOrdersView extends StatelessWidget {
       ],
     );
   }
+}
 
-  void _showCreateOrderDialog(BuildContext context) {
-    final orderKey = GlobalKey<CreateSalesOrderPageState>();
-    PopupEditor.show(
-      context: context,
-      title: 'Create Sales Order',
-      onSave: () => orderKey.currentState?.save(),
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: context.read<SalesBloc>()),
-          BlocProvider(
-            create: (context) {
-              final contactRepo = context.read<ContactRepository>();
-              return ContactBloc(
-                getContacts: GetContacts(contactRepo),
-                createContact: CreateContact(contactRepo),
-                updateContact: UpdateContact(contactRepo),
-                deleteContact: DeleteContact(contactRepo),
-              )..add(const LoadContactsEvent());
-            },
-          ),
-          BlocProvider(
-            create: (context) {
-              final inventoryRepo = context.read<InventoryRepository>();
-              return InventoryBloc(
-                getItems: GetItems(inventoryRepo),
-                getUoms: GetUoms(inventoryRepo),
-                getBrands: GetBrands(inventoryRepo),
-                getItemCategories: GetItemCategories(inventoryRepo),
-                getInventoryGroups: GetInventoryGroups(inventoryRepo),
-                getTaxMasters: GetTaxMasters(inventoryRepo),
-                getGodowns: GetGodowns(inventoryRepo),
-                createItem: CreateItem(inventoryRepo),
-                updateItem: UpdateItem(inventoryRepo),
-                deleteItem: DeleteItem(inventoryRepo),
-                createUom: CreateUom(inventoryRepo),
-                updateUom: UpdateUom(inventoryRepo),
-                deleteUom: DeleteUom(inventoryRepo),
-                createInventoryGroup: CreateInventoryGroup(inventoryRepo),
-                updateInventoryGroup: UpdateInventoryGroup(inventoryRepo),
-                deleteInventoryGroup: DeleteInventoryGroup(inventoryRepo),
-              )..add(const LoadInventoryEvent());
-            },
-          ),
-        ],
-        child: CreateSalesOrderPage(key: orderKey),
-      ),
-    );
-  }
+void _showCreateOrderDialog(BuildContext context) {
+  final orderKey = GlobalKey<CreateSalesOrderPageState>();
+  PopupEditor.show(
+    context: context,
+    title: 'Create Sales Order',
+    onSave: () => orderKey.currentState?.save(),
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: context.read<SalesBloc>()),
+        BlocProvider(
+          create: (context) {
+            final contactRepo = context.read<ContactRepository>();
+            return ContactBloc(
+              getContacts: GetContacts(contactRepo),
+              createContact: CreateContact(contactRepo),
+              updateContact: UpdateContact(contactRepo),
+              deleteContact: DeleteContact(contactRepo),
+            )..add(const LoadContactsEvent());
+          },
+        ),
+        BlocProvider(
+          create: (context) {
+            final inventoryRepo = context.read<InventoryRepository>();
+            return InventoryBloc(
+              getItems: GetItems(inventoryRepo),
+              getUoms: GetUoms(inventoryRepo),
+              getBrands: GetBrands(inventoryRepo),
+              getItemCategories: GetItemCategories(inventoryRepo),
+              getInventoryGroups: GetInventoryGroups(inventoryRepo),
+              getTaxMasters: GetTaxMasters(inventoryRepo),
+              getGodowns: GetGodowns(inventoryRepo),
+              createItem: CreateItem(inventoryRepo),
+              updateItem: UpdateItem(inventoryRepo),
+              deleteItem: DeleteItem(inventoryRepo),
+              createUom: CreateUom(inventoryRepo),
+              updateUom: UpdateUom(inventoryRepo),
+              deleteUom: DeleteUom(inventoryRepo),
+              createInventoryGroup: CreateInventoryGroup(inventoryRepo),
+              updateInventoryGroup: UpdateInventoryGroup(inventoryRepo),
+              deleteInventoryGroup: DeleteInventoryGroup(inventoryRepo),
+            )..add(const LoadInventoryEvent());
+          },
+        ),
+      ],
+      child: CreateSalesOrderPage(key: orderKey),
+    ),
+  );
 }
 
 class SalesOrderListItem extends StatelessWidget {
@@ -288,7 +301,7 @@ class SalesOrderListItem extends StatelessWidget {
                     style: theme.textTheme.bodySmall,
                   ),
                   Text(
-                    '\$${order.totalAmount.toStringAsFixed(2)}',
+                    Helpers.formatCurrency(order.totalAmount),
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),

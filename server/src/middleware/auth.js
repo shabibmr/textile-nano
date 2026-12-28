@@ -9,15 +9,20 @@ const auth = async (req, res, next) => {
             throw new Error();
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your_jwt_secret_key_here');
+        const secret = process.env.JWT_SECRET;
+        if (typeof secret !== 'string' || !secret.trim()) {
+            throw new Error();
+        }
+        const decoded = jwt.verify(token, secret.trim());
         const user = await User.findByPk(decoded.id);
 
-        if (!user) {
+        if (!user || user.isActive === false) {
             throw new Error();
         }
 
         req.token = token;
         req.user = user;
+        req.user.id = user.userId;
         next();
     } catch (error) {
         res.status(401).send({ error: 'Please authenticate.' });

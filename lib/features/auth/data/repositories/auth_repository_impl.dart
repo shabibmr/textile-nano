@@ -30,8 +30,11 @@ class AuthRepositoryImpl implements AuthRepository {
         password: password,
       );
 
-      // Store user ID if token isn't handled by interceptor yet
       await _sharedPreferences.setString(AppConstants.keyUserId, userModel.id);
+      final token = _remoteDataSource.lastToken;
+      if (token != null) {
+        await _sharedPreferences.setString(AppConstants.keyAccessToken, token);
+      }
 
       return Right(userModel.toEntity());
     } on AuthException catch (e) {
@@ -42,40 +45,11 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, User>> signInWithGoogle() async {
-    try {
-      final userModel = await _remoteDataSource.signInWithGoogle();
-
-      // Store user ID for session persistence
-      await _sharedPreferences.setString(AppConstants.keyUserId, userModel.id);
-
-      return Right(userModel.toEntity());
-    } catch (e) {
-      return Left(ServerFailure('Google sign in failed'));
-    }
-  }
-
-  @override
-  Future<Either<Failure, User>> signInWithApple() async {
-    try {
-      final userModel = await _remoteDataSource.signInWithApple();
-
-      // Store user ID for session persistence
-      await _sharedPreferences.setString(AppConstants.keyUserId, userModel.id);
-
-      return Right(userModel.toEntity());
-    } on AuthException catch (e) {
-      return Left(AuthFailure(e.message));
-    } catch (e) {
-      return Left(ServerFailure('Apple sign in failed'));
-    }
-  }
-
-  @override
   Future<Either<Failure, void>> signOut() async {
     try {
       await _remoteDataSource.signOut();
-      await _sharedPreferences.clear();
+      await _sharedPreferences.remove(AppConstants.keyAccessToken);
+      await _sharedPreferences.remove(AppConstants.keyUserId);
       _tenantProvider.clearTenant();
       return const Right(null);
     } catch (e) {

@@ -18,7 +18,8 @@ const {
     TailorWorkOrderMaterial,
     TailorWorkOrderReceipt,
     TailorWorkOrderPayment,
-    MeasurementPoint
+    MeasurementPoint,
+    CustomerMeasurement
 } = require('../../models');
 
 const VOUCHER_NAME = 'Tailor Work Order';
@@ -62,6 +63,15 @@ function isCashOrBank(ledger) {
     return [ledger.isCashAccount, ledger.isBankAccount].some((flag) => flag === true || flag === 1);
 }
 
+function presentMoney(voucher) {
+    return {
+        voucher_no: voucher.voucherNo,
+        date: voucher.voucherDate,
+        amount: money(voucher.totalAmount),
+        is_cancelled: Boolean(voucher.isCancelled)
+    };
+}
+
 async function presentOrder(order) {
     const customerPrice = money(order.customerPrice);
     const stitchingRate = money(order.stitchingRate);
@@ -90,6 +100,9 @@ async function presentOrder(order) {
     const payments = paymentLinks
         .filter((link) => link.payment && !link.payment.isCancelled)
         .reduce((sum, link) => sum + Number(link.payment.totalAmount), 0);
+    const source = order.customerMeasurementId
+        ? await CustomerMeasurement.findByPk(order.customerMeasurementId)
+        : null;
     return {
         id: order.id,
         voucher_no: order.voucherNo,
@@ -110,6 +123,8 @@ async function presentOrder(order) {
         purchase_voucher_id: order.purchaseVoucherId,
         receipt_voucher_ids: receiptLinks.map((link) => link.receiptVoucherId),
         payment_voucher_ids: paymentLinks.map((link) => link.paymentVoucherId),
+        advances: receiptLinks.filter((link) => link.receipt).map((link) => presentMoney(link.receipt)),
+        tailor_payments: paymentLinks.filter((link) => link.payment).map((link) => presentMoney(link.payment)),
         measurements: measurements.map((row) => ({
             point_id: row.pointId,
             point_name: row.point ? row.point.pointName : null,
@@ -119,6 +134,51 @@ async function presentOrder(order) {
             item_id: row.itemId,
             uom_id: row.uomId,
             quantity: Number(row.quantity)
+        })),
+        // Saved records are never edited, so this is what the order was created from.
+        measurement_source: source && {
+            id: source.revisionUid,
+            measured_on: source.createdOn,
+            notes: source.notes,
+            style: JSON.parse(source.style),
+            stitching: JSON.parse(source.stitching)
+        }
+    };
+}
+
+// Answers after a commit. A failed read-back must not look like a failed save,
+// or the caller would send the same order or payment again.
+async function sendOrder(res, order, status = 200) {
+    let body;
+    try {
+        body = await presentOrder(order);
+    } catch (error) {
+        console.error(`Tailor work order ${order.id} was saved but could not be read back: ${error.message}`);
+        body = { id: order.id, voucher_no: order.voucherNo };
+    }
+    res.status(status).send(body);
+}
+
+// Fills an order from the customer's latest saved measurements, matching each
+// item measurement point to a saved field by name. Orders record inches.
+async function savedMeasurements(chosen, contactId, points, transaction) {
+    const latest = chosen || await CustomerMeasurement.findOne({
+        where: { contactId },
+        order: [['id', 'DESC']],
+        transaction
+    });
+    if (!latest) throw fail(400, 'Create requires one length for every measurement point on the item.');
+    const name = (text) => String(text).trim().toLowerCase();
+    const saved = new Map(JSON.parse(latest.fieldValues).map((row) => [name(row.label), row.micrometres]));
+    const missing = points.filter((point) => !saved.has(name(point.pointName)));
+    if (missing.length > 0) {
+        throw fail(400, `No saved measurement for: ${missing.map((point) => point.pointName.trim()).join(', ')}.`);
+    }
+    return {
+        id: latest.id,
+        rows: points.map((point) => ({
+            point_id: point.pointId,
+            length: (saved.get(name(point.pointName)) / 25400).toFixed(2)
         }))
     };
 }
@@ -248,6 +308,8 @@ async function applyParties(order, body, userId, transaction) {
     if (!tailorLedger || Number(tailorLedger.contactId) !== tailor.contactId) {
         throw fail(400, 'The tailor ledger does not belong to the tailor.');
     }
+    // A saved measurement belongs to one customer.
+    if (customer.contactId !== order.customerContactId) order.customerMeasurementId = null;
     await order.update({
         customerContactId: customer.contactId,
         customerLedgerId: customerLedger.ledgerId,
@@ -414,6 +476,16 @@ exports.create = async (req, res) => {
             createdBy
         }, { transaction });
 
+        let chosen = null;
+        if (hasOwn(req.body, 'customer_measurement_id')) {
+            chosen = await CustomerMeasurement.findOne({
+                where: { revisionUid: String(req.body.customer_measurement_id), contactId: customer.contactId },
+                transaction
+            });
+            if (!chosen) throw fail(400, 'The saved measurement does not belong to the customer.');
+            await order.update({ customerMeasurementId: chosen.id }, { transaction });
+        }
+
         const points = await MeasurementPoint.findAll({
             where: { itemId: item.itemId },
             transaction
@@ -422,17 +494,21 @@ exports.create = async (req, res) => {
             if (hasOwn(req.body, 'measurements') && req.body.measurements?.length) {
                 throw fail(400, 'This item has no measurement points.');
             }
-        } else if (!hasOwn(req.body, 'measurements')) {
-            throw fail(400, 'Create requires one length for every measurement point on the item.');
         } else {
-            await replaceMeasurements(order, req.body.measurements, transaction, true);
+            let rows = req.body.measurements;
+            if (!hasOwn(req.body, 'measurements')) {
+                const saved = await savedMeasurements(chosen, customer.contactId, points, transaction);
+                await order.update({ customerMeasurementId: saved.id }, { transaction });
+                rows = saved.rows;
+            }
+            await replaceMeasurements(order, rows, transaction, true);
         }
         if (hasOwn(req.body, 'raw_materials')) {
             await replaceMaterials(order, req.body.raw_materials, transaction);
         }
 
         await transaction.commit();
-        res.status(201).send(await presentOrder(order));
+        await sendOrder(res, order, 201);
     } catch (error) {
         await transaction.rollback();
         res.status(error.status || 400).send({ error: error.message });
@@ -461,7 +537,7 @@ exports.update = async (req, res) => {
             await replaceMaterials(order, req.body.raw_materials, transaction);
         }
         await transaction.commit();
-        res.send(await presentOrder(order));
+        await sendOrder(res, order);
     } catch (error) {
         await transaction.rollback();
         res.status(error.status || 400).send({ error: error.message });
@@ -496,7 +572,7 @@ exports.changeStatus = async (req, res) => {
             throw fail(400, 'That status move is not allowed.');
         }
         await transaction.commit();
-        res.send(await presentOrder(order));
+        await sendOrder(res, order);
     } catch (error) {
         await transaction.rollback();
         res.status(error.status || 400).send({ error: error.message });
@@ -517,7 +593,7 @@ async function addMoney(kind, req, res) {
         const moneyArgs = await readCashLedger(req.body, transaction);
         await postPartyMoney(kind, order, moneyArgs, req.user.userId, transaction);
         await transaction.commit();
-        res.status(201).send(await presentOrder(order));
+        await sendOrder(res, order, 201);
     } catch (error) {
         await transaction.rollback();
         res.status(error.status || 400).send({ error: error.message });

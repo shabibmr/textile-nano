@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/login_form.dart';
-import '../widgets/oauth_buttons.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -99,28 +98,6 @@ class LoginView extends StatelessWidget {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 32),
-
-                      // OAuth Buttons
-                      const OAuthButtons(),
-
-                      const SizedBox(height: 24),
-
-                      // Divider
-                      Row(
-                        children: [
-                          Expanded(child: Divider(color: theme.dividerColor)),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
-                              AppLocalizations.of(context)!.orContinueWithEmail,
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ),
-                          Expanded(child: Divider(color: theme.dividerColor)),
-                        ],
-                      ),
-
-                      const SizedBox(height: 24),
 
                       // Login Form
                       const LoginForm(),

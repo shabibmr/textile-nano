@@ -44,4 +44,28 @@ async function initializeEmptyDatabase(sequelize, env = process.env) {
     await sequelize.sync({ alter: false, force: false });
 }
 
-module.exports = { checkDatabase, readinessHandler, requireDisposableSchema, initializeEmptyDatabase };
+// Records that the current database was adopted. It does not alter business tables.
+async function recordSchemaBaseline(sequelize) {
+    await sequelize.query(`
+        CREATE TABLE IF NOT EXISTS schema_migrations (
+            id VARCHAR(64) NOT NULL PRIMARY KEY,
+            applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            note VARCHAR(255) NOT NULL
+        ) ENGINE=InnoDB
+    `);
+    await sequelize.query(`
+        INSERT IGNORE INTO schema_migrations (id, note)
+        VALUES (
+            '001_existing_schema',
+            'Adopted the existing database tables. No business tables were altered.'
+        )
+    `);
+}
+
+module.exports = {
+    checkDatabase,
+    readinessHandler,
+    requireDisposableSchema,
+    initializeEmptyDatabase,
+    recordSchemaBaseline
+};

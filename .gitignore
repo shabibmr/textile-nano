@@ -1,3 +1,7 @@
+# Local secrets
+server/.env
+.env
+
 # Miscellaneous
 *.class
 *.log

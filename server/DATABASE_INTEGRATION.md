@@ -24,11 +24,10 @@ Do not expect an existing database to be upgraded by this command. Existing sche
 
 Run `npm ci` and `npm test` in `server/`. The lifecycle tests exercise fail-closed behavior without a network connection. The model registration test loads Sequelize models but does not connect to a database. The Database foundation workflow also provisions an isolated MySQL 8.4 baseline, attempts the schema bootstrap, and tests health readiness plus real company/branch persistence. It also runs the read-only schema compatibility check after initialization. The real database checks must pass before enabling client database access.
 
-## Remaining integration
+## Integration against the local development database
 
-1. Verify the isolated MySQL test database, then select a development MySQL server for integration (no production access).
-2. Validate complete schema creation and model compatibility; reconcile against the canonical schema, then introduce migration history.
-3. Align authentication and tenant/company authorization with the actual schema.
-4. Configure authenticated Flutter API connectivity and validate company/branch and master CRUD.
-5. Replace each business mock only after its API contract and persistence regressions pass.
-6. Integrate transactional vouchers and stock/accounting posting; keep financial behavior unverified until tested end to end.
+The selected server is local `127.0.0.1` database `algo_tailor_dev`. It already contained the 102 business tables, so `db:init-empty` must not be run against it. `npm run db:check` compares model tables case-insensitively with those stored names. `npm run db:migrate` records baseline `001_existing_schema` and does not alter business tables.
+
+Authentication uses `users.username`, `users.password_hash`, and `users.email`. There is no user-to-company table, so an authenticated user can see every active company. Registration stays open only while `users` is empty. `JWT_SECRET` is required. Login is limited to 10 attempts a minute for each client address.
+
+Sales, purchase, and receipt voucher creates copy balanced ledger lines into `transaction_ledgers`. Sales and purchase creates also write `stock_ledger.qty_in` or `qty_out`. The app does not invent a sales or tax ledger when the voucher does not supply one. `server/scripts/verify-integration.js` is the local persistence check.

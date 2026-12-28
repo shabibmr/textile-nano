@@ -46,6 +46,25 @@ class AccountingService {
      * @param {Array} ledgerEntries - Ledger entries to post
      * @param {Object} options - Transaction options
      */
+    /**
+     * Copy a voucher's own ledger lines into the shared transaction ledger.
+     * Lines must already balance. This does not invent sales or tax accounts.
+     */
+    async postVoucherLedgers(voucher, lineLedgers, transactionType, options = {}) {
+        const entries = (lineLedgers || []).filter((entry) => entry.ledgerId).map((entry) => ({
+            transactionId: voucher.id,
+            transactionType,
+            ledgerId: entry.ledgerId,
+            debitAmount: Number(entry.debitAmount || 0),
+            creditAmount: Number(entry.creditAmount || 0),
+            narration: entry.narration || null,
+            voucherDate: voucher.voucherDate,
+            voucherNo: voucher.voucherNo
+        }));
+        if (entries.length === 0) return;
+        await this.postToLedgers(voucher.id, entries, options);
+    }
+
     async postToLedgers(mainId, ledgerEntries, options = {}) {
         const { transaction } = options;
 

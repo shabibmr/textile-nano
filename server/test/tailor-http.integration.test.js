@@ -53,6 +53,17 @@ test('shop screens and tailor work order create through HTTP', { skip: !enabled 
         assert.equal(contact.status, 201);
         assert.equal(contact.json.contact_name, 'Asha');
         assert.equal(contact.json.contact_type, 'Customer');
+        const partyLedgers = async (contactId) => (await call('GET', '/api/ledgers')).json
+            .filter((row) => row.contact_id === contactId);
+        const [ownLedger, extra] = await partyLedgers(contact.json.contact_id);
+        assert.equal(extra, undefined);
+        assert.equal(ownLedger.ledger_type, 'Customer');
+        assert.equal(ownLedger.group.groupName, 'Sundry Debtors');
+        const supplier = await call('POST', '/api/contacts', { contact_name: 'Asha', contact_type: 'Vendor' });
+        const [supplierLedger] = await partyLedgers(supplier.json.contact_id);
+        assert.equal(supplierLedger.ledger_type, 'Vendor');
+        assert.equal(supplierLedger.group.groupName, 'Sundry Creditors');
+        assert.notEqual(supplierLedger.ledger_name, ownLedger.ledger_name);
         const contacts = await call('GET', '/api/contacts');
         assert.equal(contacts.json.find((row) => row.contact_id === contact.json.contact_id).contact_name, 'Asha');
         const renamed = await call('PUT', `/api/contacts/${contact.json.contact_id}`, { contact_name: 'Asha R' });
@@ -61,6 +72,12 @@ test('shop screens and tailor work order create through HTTP', { skip: !enabled 
         assert.equal(oneContact.json.email, 'asha@example.com');
         assert.equal((await call('DELETE', `/api/contacts/${contact.json.contact_id}`)).status, 200);
         assert.equal((await call('GET', `/api/contacts/${contact.json.contact_id}`)).status, 404);
+        assert.deepEqual(await partyLedgers(contact.json.contact_id), []);
+        await models.Ledger.update({ openingBalanceValue: 10 }, { where: { ledgerId: supplierLedger.ledger_id } });
+        assert.equal((await call('DELETE', `/api/contacts/${supplier.json.contact_id}`)).status, 409);
+        assert.equal((await partyLedgers(supplier.json.contact_id)).length, 1);
+        await models.Ledger.update({ openingBalanceValue: 0 }, { where: { ledgerId: supplierLedger.ledger_id } });
+        assert.equal((await call('DELETE', `/api/contacts/${supplier.json.contact_id}`)).status, 200);
 
         const department = await call('POST', '/api/departments', { deptName: 'Cutting' });
         assert.equal(department.status, 201);
