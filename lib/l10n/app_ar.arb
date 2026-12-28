@@ -17,6 +17,7 @@
   "totalSales": "إجمالي المبيعات",
   "pendingOrders": "الطلبات المعلقة",
   "overdueWorkOrders": "أوامر العمل المتأخرة",
+  "lowStock": "مخزون منخفض",
   "customers": "العملاء",
   "dashboardLoadError": "تعذر تحميل أرقام لوحة القيادة.",
   "retry": "إعادة المحاولة",

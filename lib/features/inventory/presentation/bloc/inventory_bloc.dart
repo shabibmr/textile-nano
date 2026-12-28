@@ -37,6 +37,12 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
   final CreateInventoryGroup createInventoryGroup;
   final UpdateInventoryGroup updateInventoryGroup;
   final DeleteInventoryGroup deleteInventoryGroup;
+  final CreateGodown createGodown;
+  final UpdateGodown updateGodown;
+  final DeleteGodown deleteGodown;
+  final CreateTaxMaster createTaxMaster;
+  final UpdateTaxMaster updateTaxMaster;
+  final DeleteTaxMaster deleteTaxMaster;
 
   InventoryBloc({
     required this.getItems,
@@ -55,6 +61,12 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     required this.createInventoryGroup,
     required this.updateInventoryGroup,
     required this.deleteInventoryGroup,
+    required this.createGodown,
+    required this.updateGodown,
+    required this.deleteGodown,
+    required this.createTaxMaster,
+    required this.updateTaxMaster,
+    required this.deleteTaxMaster,
   }) : super(InventoryInitial()) {
     on<LoadInventoryEvent>(_onLoadInventory);
     on<AddProductEvent>(_onAddProduct);
@@ -66,6 +78,12 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     on<AddInventoryGroupEvent>(_onAddInventoryGroup);
     on<UpdateInventoryGroupEvent>(_onUpdateInventoryGroup);
     on<DeleteInventoryGroupEvent>(_onDeleteInventoryGroup);
+    on<AddGodownEvent>(_onAddGodown);
+    on<UpdateGodownEvent>(_onUpdateGodown);
+    on<DeleteGodownEvent>(_onDeleteGodown);
+    on<AddTaxEvent>(_onAddTax);
+    on<UpdateTaxEvent>(_onUpdateTax);
+    on<DeleteTaxEvent>(_onDeleteTax);
   }
 
   Future<void> _onLoadInventory(
@@ -211,6 +229,72 @@ class InventoryBloc extends Bloc<InventoryEvent, InventoryState> {
     Emitter<InventoryState> emit,
   ) async {
     final result = await deleteInventoryGroup(event.id);
+    result.fold(
+      (failure) => emit(InventoryError(failure.message)),
+      (_) => add(const LoadInventoryEvent()),
+    );
+  }
+
+  Future<void> _onAddGodown(
+    AddGodownEvent event,
+    Emitter<InventoryState> emit,
+  ) async {
+    final result = await createGodown(event.godown);
+    result.fold(
+      (failure) => emit(InventoryError(failure.message)),
+      (_) => add(const LoadInventoryEvent()),
+    );
+  }
+
+  Future<void> _onUpdateGodown(
+    UpdateGodownEvent event,
+    Emitter<InventoryState> emit,
+  ) async {
+    final result = await updateGodown(event.godown);
+    result.fold(
+      (failure) => emit(InventoryError(failure.message)),
+      (_) => add(const LoadInventoryEvent()),
+    );
+  }
+
+  Future<void> _onDeleteGodown(
+    DeleteGodownEvent event,
+    Emitter<InventoryState> emit,
+  ) async {
+    final result = await deleteGodown(event.id);
+    result.fold(
+      (failure) => emit(InventoryError(failure.message)),
+      (_) => add(const LoadInventoryEvent()),
+    );
+  }
+
+  Future<void> _onAddTax(
+    AddTaxEvent event,
+    Emitter<InventoryState> emit,
+  ) async {
+    final result = await createTaxMaster(event.tax);
+    result.fold(
+      (failure) => emit(InventoryError(failure.message)),
+      (_) => add(const LoadInventoryEvent()),
+    );
+  }
+
+  Future<void> _onUpdateTax(
+    UpdateTaxEvent event,
+    Emitter<InventoryState> emit,
+  ) async {
+    final result = await updateTaxMaster(event.tax);
+    result.fold(
+      (failure) => emit(InventoryError(failure.message)),
+      (_) => add(const LoadInventoryEvent()),
+    );
+  }
+
+  Future<void> _onDeleteTax(
+    DeleteTaxEvent event,
+    Emitter<InventoryState> emit,
+  ) async {
+    final result = await deleteTaxMaster(event.id);
     result.fold(
       (failure) => emit(InventoryError(failure.message)),
       (_) => add(const LoadInventoryEvent()),

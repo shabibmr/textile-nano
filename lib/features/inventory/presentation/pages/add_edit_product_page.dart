@@ -40,9 +40,21 @@ class AddEditProductPageState extends State<AddEditProductPage> {
   late TextEditingController _skuController;
   late TextEditingController _purchasePriceController;
   late TextEditingController _salesPriceController;
+  late TextEditingController _reorderController;
+  late TextEditingController _openingDateController;
+  late TextEditingController _openingQtyController;
+  late TextEditingController _openingValueController;
+  late TextEditingController _localNameController;
+  late TextEditingController _barcodeController;
+  late TextEditingController _hsnController;
+  late TextEditingController _shelfLifeController;
+  late TextEditingController _warrantyController;
+  late TextEditingController _weightController;
+  late TextEditingController _photoController;
 
   bool _isSalesItem = true;
   bool _isPurchaseItem = true;
+  bool _showMore = false;
   Uom? _selectedUom;
   Brand? _selectedBrand;
   ItemCategory? _selectedCategory;
@@ -62,6 +74,37 @@ class AddEditProductPageState extends State<AddEditProductPage> {
     _salesPriceController = TextEditingController(
       text: widget.product?.defaultPrice?.toString() ?? '',
     );
+    _reorderController = TextEditingController(
+      text: widget.product?.reorderLevel?.toString() ?? '',
+    );
+    _openingDateController = TextEditingController(
+      text: widget.product?.openingBalanceDate ?? '',
+    );
+    _openingQtyController = TextEditingController(
+      text: widget.product?.openingBalanceQuantity?.toString() ?? '',
+    );
+    _openingValueController = TextEditingController(
+      text: widget.product?.openingBalanceValue?.toString() ?? '',
+    );
+    _localNameController = TextEditingController(
+      text: widget.product?.nameLocal ?? '',
+    );
+    _barcodeController = TextEditingController(
+      text: widget.product?.barcode ?? '',
+    );
+    _hsnController = TextEditingController(text: widget.product?.hsnCode ?? '');
+    _shelfLifeController = TextEditingController(
+      text: widget.product?.shelfLifeDays?.toString() ?? '',
+    );
+    _warrantyController = TextEditingController(
+      text: widget.product?.warrantyDays?.toString() ?? '',
+    );
+    _weightController = TextEditingController(
+      text: widget.product?.weight?.toString() ?? '',
+    );
+    _photoController = TextEditingController(
+      text: widget.product?.displayImageUrl ?? '',
+    );
 
     if (widget.product != null) {
       _isSalesItem = widget.product!.isSalesItem;
@@ -75,6 +118,31 @@ class AddEditProductPageState extends State<AddEditProductPage> {
     } else {
       if (widget.uoms.isNotEmpty) _selectedUom = widget.uoms.first;
     }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in [
+      _nameController,
+      _descController,
+      _skuController,
+      _purchasePriceController,
+      _salesPriceController,
+      _reorderController,
+      _openingDateController,
+      _openingQtyController,
+      _openingValueController,
+      _localNameController,
+      _barcodeController,
+      _hsnController,
+      _shelfLifeController,
+      _warrantyController,
+      _weightController,
+      _photoController,
+    ]) {
+      controller.dispose();
+    }
+    super.dispose();
   }
 
   @override
@@ -181,7 +249,7 @@ class AddEditProductPageState extends State<AddEditProductPage> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: _buildDropdown<TaxMaster>(
-                    label: 'Tax / GST',
+                    label: 'VAT',
                     value: _selectedTax,
                     items: widget.taxes,
                     itemLabel: (item) => item.taxName ?? '',
@@ -190,6 +258,130 @@ class AddEditProductPageState extends State<AddEditProductPage> {
                 ),
               ],
             ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _reorderController,
+              decoration: const InputDecoration(
+                labelText: 'Reorder level',
+                border: OutlineInputBorder(),
+                helperText: 'Warn on the dashboard when stock falls to this',
+              ),
+              keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 32),
+            _buildSectionTitle('Opening stock'),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _openingDateController,
+              decoration: const InputDecoration(
+                labelText: 'Opening date',
+                border: OutlineInputBorder(),
+                hintText: 'YYYY-MM-DD',
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _openingQtyController,
+                    decoration: const InputDecoration(
+                      labelText: 'Opening quantity',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: TextFormField(
+                    controller: _openingValueController,
+                    decoration: const InputDecoration(
+                      labelText: 'Opening value',
+                      border: OutlineInputBorder(),
+                      prefixText: 'AED ',
+                    ),
+                    keyboardType: TextInputType.number,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => setState(() => _showMore = !_showMore),
+                child: Text(_showMore ? 'Hide extra details' : 'More details'),
+              ),
+            ),
+            if (_showMore) ...[
+              TextFormField(
+                controller: _localNameController,
+                decoration: const InputDecoration(
+                  labelText: 'Local name',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _barcodeController,
+                decoration: const InputDecoration(
+                  labelText: 'Barcode',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _hsnController,
+                decoration: const InputDecoration(
+                  labelText: 'HSN',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _shelfLifeController,
+                      decoration: const InputDecoration(
+                        labelText: 'Shelf life (days)',
+                        border: OutlineInputBorder(),
+                      ),
+                      keyboardType: TextInputType.number,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _warrantyController,
+                      decoration: const InputDecoration(
+                        labelText: 'Warranty (days)',
+                        border: OutlineInputBorder(),
+                      ),
+                      keyboardType: TextInputType.number,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _weightController,
+                decoration: const InputDecoration(
+                  labelText: 'Weight',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.number,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _photoController,
+                decoration: const InputDecoration(
+                  labelText: 'Photo link',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
             const SizedBox(height: 32),
             _buildSectionTitle('Pricing & Status'),
             const SizedBox(height: 16),
@@ -242,6 +434,11 @@ class AddEditProductPageState extends State<AddEditProductPage> {
     _save();
   }
 
+  String? _blank(String text) {
+    final trimmed = text.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
+
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
@@ -276,8 +473,11 @@ class AddEditProductPageState extends State<AddEditProductPage> {
       final product = Item(
         id: widget.product?.id,
         name: _nameController.text,
-        description: _descController.text,
-        skuCode: _skuController.text,
+        description: _blank(_descController.text),
+        skuCode: _blank(_skuController.text),
+        nameLocal: _blank(_localNameController.text),
+        barcode: _blank(_barcodeController.text),
+        hsnCode: _blank(_hsnController.text),
         isSalesItem: _isSalesItem,
         isPurchaseItem: _isPurchaseItem,
         defaultUom: _selectedUom!,
@@ -288,6 +488,15 @@ class AddEditProductPageState extends State<AddEditProductPage> {
         godown: _selectedGodown,
         standardCost: double.tryParse(_purchasePriceController.text),
         defaultPrice: double.tryParse(_salesPriceController.text),
+        reorderLevel: double.tryParse(_reorderController.text),
+        openingBalanceDate: _blank(_openingDateController.text),
+        openingBalanceQuantity: double.tryParse(_openingQtyController.text),
+        openingBalanceValue: double.tryParse(_openingValueController.text),
+        shelfLifeDays: int.tryParse(_shelfLifeController.text),
+        warrantyDays: int.tryParse(_warrantyController.text),
+        weight: double.tryParse(_weightController.text),
+        displayImageUrl: _blank(_photoController.text),
+        quantityOnHand: widget.product?.quantityOnHand ?? 0,
       );
 
       if (widget.product == null) {

@@ -426,7 +426,12 @@ class _AddItemDialogState extends State<_AddItemDialog> {
               initialValue: _selectedItem,
               decoration: const InputDecoration(labelText: 'Item'),
               items: widget.inventoryState.products
-                  .map((i) => DropdownMenuItem(value: i, child: Text(i.name)))
+                  .map(
+                    (i) => DropdownMenuItem(
+                      value: i,
+                      child: Text('${i.name} (${i.stockLabel})'),
+                    ),
+                  )
                   .toList(),
               onChanged: (v) {
                 setState(() {

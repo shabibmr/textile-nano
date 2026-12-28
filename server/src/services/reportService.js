@@ -196,7 +196,7 @@ async function loadStock(asOf) {
     ]);
     const itemById = indexBy(items, 'itemId');
     const godownById = indexBy(godowns, 'godownId');
-    return entries.map((entry) => {
+    const rows = entries.map((entry) => {
         const item = itemById.get(entry.itemId);
         const godown = godownById.get(entry.godownId);
         return {
@@ -208,6 +208,19 @@ async function loadStock(asOf) {
             qtyOut: entry.qtyOut
         };
     });
+    for (const item of items) {
+        const opening = Number(item.openingBalanceQuantity || 0);
+        if (!opening) continue;
+        rows.push({
+            itemId: item.itemId,
+            itemName: item.itemName,
+            godownId: null,
+            godownName: '',
+            qtyIn: opening,
+            qtyOut: 0
+        });
+    }
+    return rows;
 }
 
 async function loadLedgers() {

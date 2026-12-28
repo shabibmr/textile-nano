@@ -35,7 +35,7 @@ class DashboardTabContent extends StatelessWidget {
         final textScale = MediaQuery.textScalerOf(context).scale(1);
         int fit(double minWidth) =>
             ((width + gap) / (minWidth * textScale + gap)).floor();
-        // Four cards and six links: only counts that leave no uneven row.
+        // Cards and links. A short last row stays the same card width.
         final cardsFit = fit(150);
         final cardColumns = cardsFit >= 4 ? 4 : (cardsFit >= 2 ? 2 : 1);
         final linkColumns = fit(136).clamp(1, 3);
@@ -105,7 +105,11 @@ class DashboardTabContent extends StatelessWidget {
               children: [
                 for (var i = start; i < start + columns; i++) ...[
                   if (i > start) SizedBox(width: gap),
-                  Expanded(child: children[i]),
+                  Expanded(
+                    child: i < children.length
+                        ? children[i]
+                        : const SizedBox.shrink(),
+                  ),
                 ],
               ],
             ),
@@ -156,6 +160,13 @@ class DashboardTabContent extends StatelessWidget {
         stats.overdueWorkOrders.toString(),
         Icons.event_busy_outlined,
         Colors.red,
+      ),
+      _buildStatCard(
+        context,
+        AppLocalizations.of(context)!.lowStock,
+        stats.lowStockItems.toString(),
+        Icons.inventory_2_outlined,
+        Colors.brown,
       ),
       _buildStatCard(
         context,

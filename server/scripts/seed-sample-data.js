@@ -63,11 +63,15 @@ async function main() {
         const brand = await ensure(m.Brand, { brandName: 'Unbranded' });
 
         const tax = {};
-        for (const rate of [0, 5, 12, 18]) {
+        for (const rate of [0, 12, 18]) {
             tax[rate] = await ensure(m.TaxMaster, { taxName: `GST ${rate}%` }, {
                 totalRate: rate, cgstRate: rate / 2, sgstRate: rate / 2, igstRate: rate, effectiveFrom: '2026-04-01'
             });
         }
+        // UAE VAT is a single 5% rate, in force since 1 January 2018.
+        tax[5] = await ensure(m.TaxMaster, { taxName: 'UAE VAT' }, {
+            totalRate: 5, effectiveFrom: '2018-01-01'
+        });
         await ensure(m.Godown, { godownName: 'Main Store' }, { locationName: 'Main Branch', default: true });
         await ensure(m.Godown, { godownName: 'Stitching Unit' }, { locationName: 'Main Branch', isProductionUnit: true });
         for (const name of ['Color', 'Size', 'Fabric', 'Pattern']) await ensure(m.SkuProperty, { propName: name });

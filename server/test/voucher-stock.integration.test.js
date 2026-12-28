@@ -45,12 +45,31 @@ test('editing and cancelling invoices puts stock back', { skip: !enabled }, asyn
         netAmount: quantity * 10
     }];
     const stock = () => stockService.getStockBalance(item.itemId, godown.godownId);
+    let onHand = 0;
 
     try {
         for (const [path, model, lineModel, sign] of [
             ['/api/transactions/sales-vouchers', models.SalesVoucherMain, models.SalesVoucherLineItems, -1],
             ['/api/transactions/purchase-vouchers', models.PurchaseVoucherMain, models.PurchaseVoucherLineItems, 1]
         ]) {
+            if (sign < 0) {
+                const refused = await call('POST', path, {
+                    voucherNo: `ST${stamp}-short`,
+                    voucherDate: '2026-06-01',
+                    branchId: branch.branchId,
+                    fiscalYear: '2026-27',
+                    totalAmount: 10,
+                    lineItems: lines(1)
+                });
+                assert.equal(refused.status, 400, JSON.stringify(refused.json));
+                assert.match(refused.json.error, /Not enough stock/);
+                await stockService.updateStock(
+                    [{ itemId: item.itemId, godownId: godown.godownId, quantity: 20 }],
+                    'IN',
+                    { voucherDate: '2026-06-01' }
+                );
+                onHand += 20;
+            }
             const created = await call('POST', path, {
                 voucherNo: `ST${stamp}${sign}`,
                 voucherDate: '2026-06-01',
@@ -61,19 +80,22 @@ test('editing and cancelling invoices puts stock back', { skip: !enabled }, asyn
             });
             assert.equal(created.status, 201, JSON.stringify(created.json));
             vouchers.push([model, lineModel, created.json.id]);
-            assert.equal(await stock(), 3 * sign);
+            onHand += 3 * sign;
+            assert.equal(await stock(), onHand);
 
             const edited = await call('PUT', `${path}/${created.json.id}`, { lineItems: lines(5) });
             assert.equal(edited.status, 200, JSON.stringify(edited.json));
-            assert.equal(await stock(), 5 * sign);
+            onHand += 2 * sign;
+            assert.equal(await stock(), onHand);
 
             const cancelled = await call('DELETE', `${path}/${created.json.id}`);
             assert.equal(cancelled.status, 200, JSON.stringify(cancelled.json));
-            assert.equal(await stock(), 0);
+            onHand -= 5 * sign;
+            assert.equal(await stock(), onHand);
             assert.equal(Boolean((await model.findByPk(created.json.id)).isCancelled), true);
 
             assert.equal((await call('DELETE', `${path}/${created.json.id}`)).status, 400);
-            assert.equal(await stock(), 0);
+            assert.equal(await stock(), onHand);
         }
     } finally {
         server.closeAllConnections();

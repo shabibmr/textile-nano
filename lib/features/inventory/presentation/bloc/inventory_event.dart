@@ -82,3 +82,51 @@ class DeleteInventoryGroupEvent extends InventoryEvent {
   @override
   List<Object> get props => [id];
 }
+
+class AddGodownEvent extends InventoryEvent {
+  final Godown godown;
+  const AddGodownEvent(this.godown);
+
+  @override
+  List<Object> get props => [godown];
+}
+
+class UpdateGodownEvent extends InventoryEvent {
+  final Godown godown;
+  const UpdateGodownEvent(this.godown);
+
+  @override
+  List<Object> get props => [godown];
+}
+
+class DeleteGodownEvent extends InventoryEvent {
+  final String id;
+  const DeleteGodownEvent(this.id);
+
+  @override
+  List<Object> get props => [id];
+}
+
+class AddTaxEvent extends InventoryEvent {
+  final TaxMaster tax;
+  const AddTaxEvent(this.tax);
+
+  @override
+  List<Object> get props => [tax];
+}
+
+class UpdateTaxEvent extends InventoryEvent {
+  final TaxMaster tax;
+  const UpdateTaxEvent(this.tax);
+
+  @override
+  List<Object> get props => [tax];
+}
+
+class DeleteTaxEvent extends InventoryEvent {
+  final String id;
+  const DeleteTaxEvent(this.id);
+
+  @override
+  List<Object> get props => [id];
+}

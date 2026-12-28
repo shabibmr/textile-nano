@@ -212,11 +212,21 @@ exports.update = async (req, res) => {
 
         // Update line items (delete and re-create strategy)
         if (lineItems) {
-            // Reverse previous stock impact
             const previousLines = await SalesVoucherLineItems.findAll({
                 where: { mainId: salesVoucher.id },
                 transaction
             });
+            const extra = stockService.extraToIssue(previousLines, lineItems);
+            const validation = await stockService.validateStockAvailability(extra);
+            if (!validation.valid) {
+                await transaction.rollback();
+                return res.status(400).json({
+                    error: stockService.refusalMessage(validation),
+                    stockErrors: validation.errors
+                });
+            }
+
+            // Reverse previous stock impact
             await stockService.updateStock(
                 previousLines,
                 STOCK_MOVEMENT_TYPES.IN,

@@ -316,7 +316,7 @@ class _AddProductDialogState extends State<_AddProductDialog> {
                     child: Text(
                       p.defaultUom == null
                           ? '${p.name} (set its UOM first)'
-                          : p.name,
+                          : '${p.name} (${p.stockLabel})',
                     ),
                   ),
                 )

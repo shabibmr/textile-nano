@@ -20,6 +20,8 @@ import 'uom_editor_dialog.dart';
 import 'uom_view_dialog.dart';
 import '../../domain/entities/inventory_group.dart';
 import 'inventory_group_editor.dart';
+import 'godown_editor.dart';
+import 'tax_editor.dart';
 
 /// Inventory tab content for the home shell
 /// Displays products and UOMs in tabs
@@ -48,10 +50,16 @@ class InventoryPage extends StatelessWidget {
           createInventoryGroup: CreateInventoryGroup(repo),
           updateInventoryGroup: UpdateInventoryGroup(repo),
           deleteInventoryGroup: DeleteInventoryGroup(repo),
+          createGodown: CreateGodown(repo),
+          updateGodown: UpdateGodown(repo),
+          deleteGodown: DeleteGodown(repo),
+          createTaxMaster: CreateTaxMaster(repo),
+          updateTaxMaster: UpdateTaxMaster(repo),
+          deleteTaxMaster: DeleteTaxMaster(repo),
         )..add(const LoadInventoryEvent());
       },
       child: DefaultTabController(
-        length: 3,
+        length: 5,
         child: Builder(
           builder: (context) {
             return ShellActionRegistration(
@@ -66,10 +74,13 @@ class InventoryPage extends StatelessWidget {
                   Container(
                     color: Theme.of(context).colorScheme.surface,
                     child: TabBar(
+                      isScrollable: true,
                       tabs: const [
                         Tab(text: 'Products', icon: Icon(Icons.inventory_2)),
                         Tab(text: 'Groups', icon: Icon(Icons.category)),
                         Tab(text: 'Units (UOM)', icon: Icon(Icons.square_foot)),
+                        Tab(text: 'Godowns', icon: Icon(Icons.warehouse_outlined)),
+                        Tab(text: 'Taxes', icon: Icon(Icons.percent)),
                       ],
                     ),
                   ),
@@ -80,6 +91,8 @@ class InventoryPage extends StatelessWidget {
                         ProductListView(),
                         InventoryGroupListView(),
                         UomListView(),
+                        GodownListView(),
+                        TaxListView(),
                       ],
                     ),
                   ),
@@ -154,27 +167,7 @@ class InventoryPage extends StatelessWidget {
           const SnackBar(content: Text('Please wait for inventory to load')),
         );
       }
-    } else if (tabIndex == 1) {
-      // Add Inventory Group
-      final state = context.read<InventoryBloc>().state;
-      if (state is InventoryLoaded) {
-        final groupKey = GlobalKey<InventoryGroupEditorState>();
-        PopupEditor.show(
-          context: context,
-          title: 'Add Group',
-          onSave: () => groupKey.currentState?.save(),
-          child: BlocProvider.value(
-            value: context.read<InventoryBloc>(),
-            child: InventoryGroupEditor(key: groupKey, allGroups: state.groups),
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please wait for inventory to load')),
-        );
-      }
-    } else {
-      // Add UOM
+    } else if (tabIndex == 2) {
       final uomKey = GlobalKey<UomEditorDialogState>();
       PopupEditor.show(
         context: context,
@@ -183,6 +176,28 @@ class InventoryPage extends StatelessWidget {
         child: BlocProvider.value(
           value: context.read<InventoryBloc>(),
           child: UomEditorDialog(key: uomKey),
+        ),
+      );
+    } else if (tabIndex == 3) {
+      final godownKey = GlobalKey<GodownEditorState>();
+      PopupEditor.show(
+        context: context,
+        title: 'Add Godown',
+        onSave: () => godownKey.currentState?.save(),
+        child: BlocProvider.value(
+          value: context.read<InventoryBloc>(),
+          child: GodownEditor(key: godownKey),
+        ),
+      );
+    } else {
+      final taxKey = GlobalKey<TaxEditorState>();
+      PopupEditor.show(
+        context: context,
+        title: 'Add Tax',
+        onSave: () => taxKey.currentState?.save(),
+        child: BlocProvider.value(
+          value: context.read<InventoryBloc>(),
+          child: TaxEditor(key: taxKey),
         ),
       );
     }

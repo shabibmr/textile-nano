@@ -200,6 +200,12 @@ abstract class AppLocalizations {
   /// **'Overdue Work Orders'**
   String get overdueWorkOrders;
 
+  /// No description provided for @lowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Stock'**
+  String get lowStock;
+
   /// No description provided for @customers.
   ///
   /// In en, this message translates to:

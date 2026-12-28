@@ -3,6 +3,8 @@ import 'package:algo_tailor/core/widgets/dashboard_tab_content.dart';
 import 'package:algo_tailor/core/widgets/shell_links.dart';
 import 'package:algo_tailor/features/contacts/domain/entities/contact.dart';
 import 'package:algo_tailor/features/contacts/domain/repositories/contact_repository.dart';
+import 'package:algo_tailor/features/inventory/domain/entities/item.dart';
+import 'package:algo_tailor/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:algo_tailor/features/purchases/domain/entities/purchase_order.dart';
 import 'package:algo_tailor/features/purchases/domain/repositories/purchase_repository.dart';
 import 'package:algo_tailor/features/reports/presentation/bloc/dashboard_bloc.dart';
@@ -65,6 +67,7 @@ const _cardIcons = [
   Icons.payments_outlined,
   Icons.pending_actions,
   Icons.event_busy_outlined,
+  Icons.inventory_2_outlined,
   Icons.people_outline,
 ];
 
@@ -104,7 +107,13 @@ Future<void> _pump(
       home: Scaffold(
         body: BlocProvider(
           create: (_) =>
-              DashboardBloc(_Sales(), _Contacts(), _Purchases(), _WorkOrders())
+              DashboardBloc(
+                _Sales(),
+                _Contacts(),
+                _Purchases(),
+                _WorkOrders(),
+                _Inventory(),
+              )
                 ..add(DashboardStarted()),
           child: ShellLinksScope(
             links: ShellLinks(),
@@ -137,4 +146,9 @@ class _Purchases extends Fake implements PurchaseRepository {
   @override
   Future<Either<Failure, List<PurchaseOrder>>> getPurchaseOrders() async =>
       const Right([]);
+}
+
+class _Inventory extends Fake implements InventoryRepository {
+  @override
+  Future<Either<Failure, List<Item>>> getItems() async => const Right([]);
 }

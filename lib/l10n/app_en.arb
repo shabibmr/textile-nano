@@ -29,6 +29,7 @@
   "totalSales": "Total Sales",
   "pendingOrders": "Pending Orders",
   "overdueWorkOrders": "Overdue Work Orders",
+  "lowStock": "Low Stock",
   "customers": "Customers",
   "dashboardLoadError": "The dashboard numbers could not be loaded.",
   "retry": "Retry",

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:algo_tailor/core/widgets/dashboard_tab_content.dart';
 import 'package:algo_tailor/core/widgets/shell_links.dart';
 import 'package:algo_tailor/features/contacts/data/repositories/api_contacts_repository.dart';
+import 'package:algo_tailor/features/inventory/data/repositories/api_inventory_repository.dart';
 import 'package:algo_tailor/features/purchases/data/repositories/api_purchase_repository.dart';
 import 'package:algo_tailor/features/reports/presentation/bloc/dashboard_bloc.dart';
 import 'package:algo_tailor/features/reports/presentation/bloc/dashboard_event.dart';
@@ -57,6 +58,29 @@ void main() {
     );
 
     expect(stats.overdueWorkOrders, 1);
+  });
+
+  test('counts items whose stock is at or below the reorder level', () async {
+    final stats = await _load(
+      _Server()
+        ..items = [
+          {
+            'item_id': 1,
+            'item_name': 'Silk',
+            'reorder_level': '5',
+            'quantity_on_hand': '2',
+          },
+          {
+            'item_id': 2,
+            'item_name': 'Cotton',
+            'reorder_level': '1',
+            'quantity_on_hand': '4',
+          },
+          {'item_id': 3, 'item_name': 'Buttons', 'quantity_on_hand': '0'},
+        ],
+    );
+
+    expect(stats.lowStockItems, 1);
   });
 
   for (final path in [
@@ -141,6 +165,7 @@ DashboardBloc _bloc(_Server server) {
     ApiContactsRepository(dio),
     ApiPurchaseRepository(dio),
     ApiWorkOrderRepository(dio),
+    ApiInventoryRepository(dio),
   );
 }
 
@@ -155,6 +180,7 @@ Future<DashboardStats> _load(_Server server) async {
 class _Server implements HttpClientAdapter {
   List<List<Map<String, Object?>>> orderPages = [[]];
   List<Map<String, Object?>> workOrders = [];
+  List<Map<String, Object?>> items = [];
 
   /// The path that answers with an error.
   String? failing;
@@ -171,6 +197,7 @@ class _Server implements HttpClientAdapter {
         'totalPages': orderPages.length,
       },
       '/transactions/tailor-work-orders' => workOrders,
+      '/items' => items,
       '/contacts' => [
         {'contact_id': 1, 'contact_name': 'Asha', 'contact_type': 'Customer'},
         {'contact_id': 2, 'contact_name': 'Ravi', 'contact_type': 'Vendor'},

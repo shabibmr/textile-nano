@@ -33,6 +33,10 @@ class Item extends Equatable {
   
   // Inventory
   final double? reorderLevel;
+  final String? openingBalanceDate;
+  final double? openingBalanceQuantity;
+  final double? openingBalanceValue;
+  final double quantityOnHand;
   final int? shelfLifeDays;
   final int? warrantyDays;
   final double? weight;
@@ -66,6 +70,10 @@ class Item extends Equatable {
     this.standardCost,
     this.defaultPrice,
     this.reorderLevel,
+    this.openingBalanceDate,
+    this.openingBalanceQuantity,
+    this.openingBalanceValue,
+    this.quantityOnHand = 0,
     this.shelfLifeDays,
     this.warrantyDays,
     this.weight,
@@ -97,6 +105,10 @@ class Item extends Equatable {
         standardCost,
         defaultPrice,
         reorderLevel,
+        openingBalanceDate,
+        openingBalanceQuantity,
+        openingBalanceValue,
+        quantityOnHand,
         shelfLifeDays,
         warrantyDays,
         weight,
@@ -127,6 +139,10 @@ class Item extends Equatable {
     double? standardCost,
     double? defaultPrice,
     double? reorderLevel,
+    String? openingBalanceDate,
+    double? openingBalanceQuantity,
+    double? openingBalanceValue,
+    double? quantityOnHand,
     int? shelfLifeDays,
     int? warrantyDays,
     double? weight,
@@ -156,6 +172,11 @@ class Item extends Equatable {
       standardCost: standardCost ?? this.standardCost,
       defaultPrice: defaultPrice ?? this.defaultPrice,
       reorderLevel: reorderLevel ?? this.reorderLevel,
+      openingBalanceDate: openingBalanceDate ?? this.openingBalanceDate,
+      openingBalanceQuantity:
+          openingBalanceQuantity ?? this.openingBalanceQuantity,
+      openingBalanceValue: openingBalanceValue ?? this.openingBalanceValue,
+      quantityOnHand: quantityOnHand ?? this.quantityOnHand,
       shelfLifeDays: shelfLifeDays ?? this.shelfLifeDays,
       warrantyDays: warrantyDays ?? this.warrantyDays,
       weight: weight ?? this.weight,
@@ -167,6 +188,18 @@ class Item extends Equatable {
       isActive: isActive ?? this.isActive,
       displayImageUrl: displayImageUrl ?? this.displayImageUrl,
     );
+  }
+
+  /// A reorder level is set and the quantity on hand has reached it.
+  bool get isLowStock =>
+      reorderLevel != null && quantityOnHand <= reorderLevel!;
+
+  String get stockLabel {
+    final whole = quantityOnHand == quantityOnHand.roundToDouble();
+    final text = whole
+        ? quantityOnHand.toStringAsFixed(0)
+        : quantityOnHand.toString();
+    return '$text in stock';
   }
 }
 

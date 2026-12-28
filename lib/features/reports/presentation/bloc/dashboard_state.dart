@@ -4,6 +4,7 @@ class DashboardStats extends Equatable {
   final double totalSales;
   final int pendingOrders;
   final int overdueWorkOrders;
+  final int lowStockItems;
   final int totalCustomers;
   final double totalPurchases;
 
@@ -11,6 +12,7 @@ class DashboardStats extends Equatable {
     required this.totalSales,
     required this.pendingOrders,
     required this.overdueWorkOrders,
+    required this.lowStockItems,
     required this.totalCustomers,
     required this.totalPurchases,
   });
@@ -19,6 +21,7 @@ class DashboardStats extends Equatable {
     totalSales: 0.0,
     pendingOrders: 0,
     overdueWorkOrders: 0,
+    lowStockItems: 0,
     totalCustomers: 0,
     totalPurchases: 0.0,
   );
@@ -28,6 +31,7 @@ class DashboardStats extends Equatable {
     totalSales,
     pendingOrders,
     overdueWorkOrders,
+    lowStockItems,
     totalCustomers,
     totalPurchases,
   ];

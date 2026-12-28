@@ -124,6 +124,8 @@ class ApiSalesRepository implements SalesRepository {
         ],
       });
       return Right(_invoice(Map<String, dynamic>.from(response.data as Map)));
+    } on DioException catch (error) {
+      return Left(ServerFailure(_dioMessage(error)));
     } catch (error) {
       return Left(ServerFailure(error.toString()));
     }
@@ -382,5 +384,11 @@ class ApiSalesRepository implements SalesRepository {
       createdBy: json['createdBy'] as int? ?? 0,
       narration: json['narration'] as String?,
     );
+  }
+
+  String _dioMessage(DioException error) {
+    final data = error.response?.data;
+    if (data is Map && data['error'] is String) return data['error'] as String;
+    return 'Could not reach the server.';
   }
 }

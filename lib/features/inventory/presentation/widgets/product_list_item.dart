@@ -95,6 +95,16 @@ class ProductListItem extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                    const SizedBox(height: 4),
+                    Text(
+                      product.stockLabel,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: product.isLowStock
+                            ? theme.colorScheme.error
+                            : theme.colorScheme.onSurfaceVariant,
+                        fontWeight: product.isLowStock ? FontWeight.w600 : null,
+                      ),
+                    ),
                   ],
                 ),
               ),

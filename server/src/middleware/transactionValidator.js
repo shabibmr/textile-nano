@@ -119,7 +119,7 @@ const validateStockAvailability = async (req, res, next) => {
 
         if (!validation.valid) {
             return res.status(400).json({
-                error: 'Insufficient stock',
+                error: stockService.refusalMessage(validation),
                 stockErrors: validation.errors
             });
         }

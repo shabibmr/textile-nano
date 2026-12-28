@@ -3,6 +3,7 @@ import 'package:algo_tailor/core/widgets/dashboard_tab_content.dart';
 import 'package:algo_tailor/core/widgets/shell_links.dart';
 import 'package:algo_tailor/features/contacts/domain/entities/contact.dart';
 import 'package:algo_tailor/features/contacts/domain/repositories/contact_repository.dart';
+import 'package:algo_tailor/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:algo_tailor/features/purchases/domain/entities/purchase_order.dart';
 import 'package:algo_tailor/features/purchases/domain/repositories/purchase_repository.dart';
 import 'package:algo_tailor/features/reports/presentation/bloc/dashboard_bloc.dart';
@@ -46,6 +47,7 @@ void main() {
               _UnusedContacts(),
               _UnusedPurchases(),
               _UnusedWorkOrders(),
+              _UnusedInventory(),
             ),
             child: ShellLinksScope(
               links: links,
@@ -201,3 +203,5 @@ class _UnusedPurchases implements PurchaseRepository {
 }
 
 class _UnusedWorkOrders extends Fake implements WorkOrderRepository {}
+
+class _UnusedInventory extends Fake implements InventoryRepository {}

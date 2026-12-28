@@ -60,6 +60,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get overdueWorkOrders => 'أوامر العمل المتأخرة';
 
   @override
+  String get lowStock => 'مخزون منخفض';
+
+  @override
   String get customers => 'العملاء';
 
   @override

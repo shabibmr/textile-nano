@@ -17,18 +17,19 @@ class ApiInventoryRepository implements InventoryRepository {
 
   @override
   Future<Either<Failure, List<Item>>> getItems() =>
-      _list('/items', _item);
+      _list('/items', itemFromApi);
 
   @override
-  Future<Either<Failure, Item>> getItem(String id) => _one('/items/$id', _item);
+  Future<Either<Failure, Item>> getItem(String id) =>
+      _one('/items/$id', itemFromApi);
 
   @override
   Future<Either<Failure, Item>> createItem(Item product) =>
-      _post('/items', {'item_name': product.name, 'item_code': product.code, 'sku_code': product.skuCode, if (product.defaultPrice != null) 'default_price': product.defaultPrice, 'default_uom_id': product.defaultUom?.id}, _item);
+      _post('/items', itemToApi(product), itemFromApi);
 
   @override
   Future<Either<Failure, Item>> updateItem(Item product) =>
-      _put('/items/${product.id}', {'item_name': product.name, if (product.code != null) 'item_code': product.code, if (product.defaultPrice != null) 'default_price': product.defaultPrice, 'default_uom_id': product.defaultUom?.id}, _item);
+      _put('/items/${product.id}', itemToApi(product), itemFromApi);
 
   @override
   Future<Either<Failure, void>> deleteItem(String id) => _delete('/items/$id');
@@ -36,7 +37,7 @@ class ApiInventoryRepository implements InventoryRepository {
   @override
   Future<Either<Failure, List<Uom>>> getUoms() => _list(
     '/uoms',
-    _uom,
+    uomFromApi,
   );
 
   @override
@@ -47,14 +48,14 @@ class ApiInventoryRepository implements InventoryRepository {
       'uom_symbol': uom.symbol,
       'decimal_points': uom.decimalPoints,
     },
-    _uom,
+    uomFromApi,
   );
 
   @override
   Future<Either<Failure, Uom>> updateUom(Uom uom) => _put(
     '/uoms/${uom.id}',
     {'uom_name': uom.name, 'uom_symbol': uom.symbol},
-    _uom,
+    uomFromApi,
   );
 
   @override
@@ -157,58 +158,32 @@ class ApiInventoryRepository implements InventoryRepository {
       _delete('/inventory-groups/$id');
 
   @override
-  Future<Either<Failure, List<TaxMaster>>> getTaxMasters() => _list(
-    '/tax-masters',
-    (json) => TaxMaster(
-      id: json['tax_id'] as int?,
-      taxName: json['tax_name'] as String?,
-      taxRate: double.tryParse('${json['total_rate'] ?? ''}'),
-    ),
-  );
+  Future<Either<Failure, List<TaxMaster>>> getTaxMasters() =>
+      _list('/tax-masters', taxFromApi);
 
   @override
-  Future<Either<Failure, TaxMaster>> createTaxMaster(TaxMaster tax) => _post(
-    '/tax-masters',
-    {'tax_name': tax.taxName, 'total_rate': tax.taxRate},
-    (json) => TaxMaster(
-      id: json['tax_id'] as int?,
-      taxName: json['tax_name'] as String?,
-    ),
-  );
+  Future<Either<Failure, TaxMaster>> createTaxMaster(TaxMaster tax) =>
+      _post('/tax-masters', taxToApi(tax), taxFromApi);
 
   @override
-  Future<Either<Failure, TaxMaster>> updateTaxMaster(TaxMaster tax) => _put(
-    '/tax-masters/${tax.id}',
-    {'tax_name': tax.taxName, 'total_rate': tax.taxRate},
-    (json) => TaxMaster(
-      id: json['tax_id'] as int?,
-      taxName: json['tax_name'] as String?,
-    ),
-  );
+  Future<Either<Failure, TaxMaster>> updateTaxMaster(TaxMaster tax) =>
+      _put('/tax-masters/${tax.id}', taxToApi(tax), taxFromApi);
 
   @override
   Future<Either<Failure, void>> deleteTaxMaster(String id) =>
       _delete('/tax-masters/$id');
 
   @override
-  Future<Either<Failure, List<Godown>>> getGodowns() => _list(
-    '/godowns',
-    _godown,
-  );
+  Future<Either<Failure, List<Godown>>> getGodowns() =>
+      _list('/godowns', godownFromApi);
 
   @override
-  Future<Either<Failure, Godown>> createGodown(Godown godown) => _post(
-    '/godowns',
-    {'godown_name': godown.godownName},
-    _godown,
-  );
+  Future<Either<Failure, Godown>> createGodown(Godown godown) =>
+      _post('/godowns', godownToApi(godown), godownFromApi);
 
   @override
-  Future<Either<Failure, Godown>> updateGodown(Godown godown) => _put(
-    '/godowns/${godown.id}',
-    {'godown_name': godown.godownName},
-    _godown,
-  );
+  Future<Either<Failure, Godown>> updateGodown(Godown godown) =>
+      _put('/godowns/${godown.id}', godownToApi(godown), godownFromApi);
 
   @override
   Future<Either<Failure, void>> deleteGodown(String id) =>
@@ -275,31 +250,127 @@ class ApiInventoryRepository implements InventoryRepository {
       return Left(ServerFailure(error.toString()));
     }
   }
-
-  // The API sends decimal columns as strings.
-  Item _item(Map<String, dynamic> json) => Item(
-        id: (json['item_id'] ?? json['itemId']) as int?,
-        name: '${json['item_name'] ?? json['itemName'] ?? ''}',
-        code: (json['item_code'] ?? json['itemCode']) as String?,
-        skuCode: (json['sku_code'] ?? json['skuCode']) as String?,
-        defaultPrice: double.tryParse('${json['default_price'] ?? json['defaultPrice'] ?? ''}'),
-        defaultUom: json['defaultUom'] is Map
-            ? _uom(Map<String, dynamic>.from(json['defaultUom'] as Map))
-            : null,
-      );
-
-  Uom _uom(Map<String, dynamic> json) => Uom(
-        id: json['uomId'] as int?,
-        name: '${json['uomName'] ?? ''}',
-        symbol: '${json['uomSymbol'] ?? ''}',
-        decimalPoints: json['decimalPoints'] as int? ?? 0,
-      );
-
-  Godown _godown(Map<String, dynamic> json) => Godown(
-        id: json['godownId'] as int?,
-        godownName: json['godownName'] as String?,
-      );
 }
+
+Item itemFromApi(Map<String, dynamic> json) {
+  Map<String, dynamic>? nested(Object? value) =>
+      value is Map ? Map<String, dynamic>.from(value) : null;
+  final group = nested(json['group']);
+  final category = nested(json['category']);
+  final brand = nested(json['brand']);
+  final tax = nested(json['tax']);
+  final uom = nested(json['defaultUom']);
+  final openingDate = json['opening_balance_date'] ?? json['openingBalanceDate'];
+  return Item(
+    id: _intOf(json['item_id'] ?? json['itemId']),
+    name: '${json['item_name'] ?? json['itemName'] ?? ''}',
+    nameLocal: _stringOf(json['item_name_local'] ?? json['itemNameLocal']),
+    code: _stringOf(json['item_code'] ?? json['itemCode']),
+    skuCode: _stringOf(json['sku_code'] ?? json['skuCode']),
+    barcode: _stringOf(json['barcode']),
+    description: _stringOf(json['description']),
+    hsnCode: _stringOf(json['hsn_code'] ?? json['hsnCode']),
+    group: group == null ? null : inventoryGroupFromApi(group),
+    category: category == null
+        ? null
+        : ItemCategory(
+            id: _intOf(category['category_id'] ?? category['categoryId']),
+            name: _stringOf(category['category_name'] ?? category['categoryName']),
+          ),
+    brand: brand == null
+        ? null
+        : Brand(
+            id: _intOf(brand['brand_id'] ?? brand['brandId']),
+            name: _stringOf(brand['brand_name'] ?? brand['brandName']),
+          ),
+    defaultUom: uom == null ? null : uomFromApi(uom),
+    tax: tax == null ? null : taxFromApi(tax),
+    standardCost: _doubleOf(json['std_cost'] ?? json['stdCost']),
+    defaultPrice: _doubleOf(json['default_price'] ?? json['defaultPrice']),
+    reorderLevel: _doubleOf(json['reorder_level'] ?? json['reorderLevel']),
+    openingBalanceDate: openingDate == null
+        ? null
+        : '$openingDate'.split('T').first,
+    openingBalanceQuantity: _doubleOf(
+      json['opening_balance_quantity'] ?? json['openingBalanceQuantity'],
+    ),
+    openingBalanceValue: _doubleOf(
+      json['opening_balance_value'] ?? json['openingBalanceValue'],
+    ),
+    quantityOnHand:
+        _doubleOf(json['quantity_on_hand'] ?? json['quantityOnHand']) ?? 0,
+    shelfLifeDays: _intOf(json['shelf_life_days'] ?? json['shelfLifeDays']),
+    warrantyDays: _intOf(json['warranty_days'] ?? json['warrantyDays']),
+    weight: _doubleOf(json['weight']),
+    isSalesItem: _boolOf(json['is_sales_item'] ?? json['isSalesItem'], true),
+    isPurchaseItem: _boolOf(
+      json['is_purchase_item'] ?? json['isPurchaseItem'],
+      true,
+    ),
+    displayImageUrl: _stringOf(
+      json['display_image_url'] ?? json['displayImageUrl'],
+    ),
+  );
+}
+
+Map<String, dynamic> itemToApi(Item product) {
+  return {
+    'item_name': product.name,
+    'item_code': product.code,
+    'sku_code': product.skuCode,
+    'description': product.description,
+    'item_name_local': product.nameLocal,
+    'barcode': product.barcode,
+    'hsn_code': product.hsnCode,
+    'default_price': product.defaultPrice,
+    'std_cost': product.standardCost,
+    'default_uom_id': product.defaultUom?.id,
+    'group_id': product.group?.id,
+    'category_id': product.category?.id,
+    'brand_id': product.brand?.id,
+    'tax_id': product.tax?.id,
+    'reorder_level': product.reorderLevel,
+    'opening_balance_date': product.openingBalanceDate,
+    'opening_balance_quantity': product.openingBalanceQuantity,
+    'opening_balance_value': product.openingBalanceValue,
+    'shelf_life_days': product.shelfLifeDays,
+    'warranty_days': product.warrantyDays,
+    'weight': product.weight,
+    'display_image_url': product.displayImageUrl,
+    'is_sales_item': product.isSalesItem,
+    'is_purchase_item': product.isPurchaseItem,
+  };
+}
+
+Uom uomFromApi(Map<String, dynamic> json) => Uom(
+  id: _intOf(json['uom_id'] ?? json['uomId']),
+  name: '${json['uom_name'] ?? json['uomName'] ?? ''}',
+  symbol: '${json['uom_symbol'] ?? json['uomSymbol'] ?? ''}',
+  decimalPoints: _intOf(json['decimal_points'] ?? json['decimalPoints']) ?? 0,
+);
+
+TaxMaster taxFromApi(Map<String, dynamic> json) => TaxMaster(
+  id: _intOf(json['tax_id'] ?? json['taxId']),
+  taxName: _stringOf(json['tax_name'] ?? json['taxName']),
+  taxRate: _doubleOf(json['total_rate'] ?? json['totalRate']),
+);
+
+Map<String, dynamic> taxToApi(TaxMaster tax) => {
+  'tax_name': tax.taxName,
+  'total_rate': tax.taxRate,
+};
+
+Godown godownFromApi(Map<String, dynamic> json) => Godown(
+  id: _intOf(json['godown_id'] ?? json['godownId']),
+  godownName: _stringOf(json['godown_name'] ?? json['godownName']),
+  address: _stringOf(json['location_name'] ?? json['locationName']),
+  isDefault: json['default'] == true,
+);
+
+Map<String, dynamic> godownToApi(Godown godown) => {
+  'godown_name': godown.godownName,
+  'location_name': godown.address,
+};
 
 InventoryGroup inventoryGroupFromApi(Map<String, dynamic> json) {
   final parentId = _intOf(json['parent_group_id'] ?? json['parentGroupId']);
@@ -323,5 +394,20 @@ int? _intOf(Object? value) {
 
 String? _stringOf(Object? value) {
   if (value == null) return null;
-  return '$value';
+  final text = '$value'.trim();
+  return text.isEmpty ? null : text;
+}
+
+double? _doubleOf(Object? value) {
+  if (value is num) return value.toDouble();
+  if (value == null || value == '') return null;
+  return double.tryParse('$value');
+}
+
+bool _boolOf(Object? value, bool fallback) {
+  if (value is bool) return value;
+  if (value is num) return value != 0;
+  if (value == 'true' || value == '1') return true;
+  if (value == 'false' || value == '0') return false;
+  return fallback;
 }

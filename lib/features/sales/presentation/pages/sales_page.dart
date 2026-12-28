@@ -238,6 +238,12 @@ void _showCreateOrderDialog(BuildContext context) {
               createInventoryGroup: CreateInventoryGroup(inventoryRepo),
               updateInventoryGroup: UpdateInventoryGroup(inventoryRepo),
               deleteInventoryGroup: DeleteInventoryGroup(inventoryRepo),
+              createGodown: CreateGodown(inventoryRepo),
+              updateGodown: UpdateGodown(inventoryRepo),
+              deleteGodown: DeleteGodown(inventoryRepo),
+              createTaxMaster: CreateTaxMaster(inventoryRepo),
+              updateTaxMaster: UpdateTaxMaster(inventoryRepo),
+              deleteTaxMaster: DeleteTaxMaster(inventoryRepo),
             )..add(const LoadInventoryEvent());
           },
         ),

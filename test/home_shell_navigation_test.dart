@@ -192,6 +192,7 @@ Future<void> _pump(WidgetTester tester, Size size) async {
               context.read<ContactRepository>(),
               context.read<PurchaseRepository>(),
               ApiWorkOrderRepository(dio),
+              context.read<InventoryRepository>(),
             ),
           ),
         ],
