@@ -366,7 +366,7 @@ class CreateSalesInvoicePageState extends State<CreateSalesInvoicePage> {
         taxTotal: _taxTotal,
         discountTotal: _discountTotal,
         branchId: 1, // Logic to get current branch
-        fiscalYear: '2023-2024', // Logic to get current FY
+        fiscalYear: '', // The repository sends the active year
         narration: _narrationController.text,
         defaultGodown: _defaultGodown,
         createdOn: DateTime.now(),

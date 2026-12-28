@@ -39,7 +39,7 @@ class ApiPurchaseRepository implements PurchaseRepository {
         'voucherDate': order.orderDate.toIso8601String().substring(0, 10),
         'branchId': branchId,
         'contactId': int.parse(order.supplier.id),
-        'fiscalYear': '2026-27',
+        'fiscalYear': await _fiscalYear(),
         'totalAmount': order.totalAmount,
         'narration': order.remarks,
         'status': 'Draft',
@@ -90,6 +90,18 @@ class ApiPurchaseRepository implements PurchaseRepository {
       return (data['data'] as List).map((row) => Map<String, dynamic>.from(row)).toList();
     }
     return const [];
+  }
+
+  /// The year the server marks as active, as tailor work orders use.
+  Future<String> _fiscalYear() async {
+    final response = await _dio.get(
+      '/fiscal-years/active',
+      options: Options(validateStatus: (status) => status == 200 || status == 404),
+    );
+    if (response.statusCode == 404) {
+      throw StateError('Set an active fiscal year before posting a purchase order.');
+    }
+    return response.data['yearName'] as String;
   }
 
   Future<int> _firstBranchId() async {

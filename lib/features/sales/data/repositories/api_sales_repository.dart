@@ -49,7 +49,7 @@ class ApiSalesRepository implements SalesRepository {
         'voucherDate': _date(order.orderDate),
         'branchId': branchId,
         'contactId': int.parse(order.customer.id),
-        'fiscalYear': '2026-27',
+        'fiscalYear': await _fiscalYear(),
         'totalAmount': order.totalAmount,
         'narration': order.remarks,
         'status': 'Draft',
@@ -99,7 +99,7 @@ class ApiSalesRepository implements SalesRepository {
         'branchId': branchId,
         'contactId': int.parse(invoice.customer.id),
         'godownId': invoice.defaultGodown?.id,
-        'fiscalYear': invoice.fiscalYear,
+        'fiscalYear': await _fiscalYear(),
         'totalAmount': invoice.totalAmount,
         'subTotal': invoice.subTotal,
         'taxTotal': invoice.taxTotal,
@@ -261,6 +261,18 @@ class ApiSalesRepository implements SalesRepository {
     } catch (error) {
       return Left(ServerFailure(error.toString()));
     }
+  }
+
+  /// The year the server marks as active, as tailor work orders use.
+  Future<String> _fiscalYear() async {
+    final response = await _dio.get(
+      '/fiscal-years/active',
+      options: Options(validateStatus: (status) => status == 200 || status == 404),
+    );
+    if (response.statusCode == 404) {
+      throw StateError('Set an active fiscal year before posting a sale.');
+    }
+    return response.data['yearName'] as String;
   }
 
   Future<int> _branchId() async {
