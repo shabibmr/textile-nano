@@ -110,36 +110,6 @@ class StockService {
         // This would create entries in BatchesMain table
         throw new Error('Batch tracking not yet implemented');
     }
-
-    /**
-     * Reverse stock movement (when voucher is cancelled/updated)
-     * @param {String} voucherType - Voucher type
-     * @param {Number} voucherId - Voucher ID
-     */
-    async reverseStockMovement(voucherType, voucherId, options = {}) {
-        const { transaction } = options;
-
-        // Find all stock ledger entries for this voucher
-        const stockEntries = await StockLedger.findAll({
-            where: { voucherType, voucherId }
-        });
-
-        // Create reverse entries
-        for (const entry of stockEntries) {
-            await StockLedger.create({
-                itemId: entry.itemId,
-                godownId: entry.godownId,
-                voucherType: entry.voucherType,
-                voucherId: entry.voucherId,
-                voucherDate: new Date(),
-                quantity: -entry.quantity, // Reverse the quantity
-                rate: entry.rate,
-                movementType: entry.movementType,
-                uomId: entry.uomId,
-                remarks: `Reversal of ${entry.id}`
-            }, { transaction });
-        }
-    }
 }
 
 module.exports = new StockService();
