@@ -23,14 +23,6 @@ class AuthRemoteDataSource {
     }
   }
 
-  Future<UserModel> signInWithGoogle() async {
-    throw AuthException('Google sign-in is not available for this database.');
-  }
-
-  Future<UserModel> signInWithApple() async {
-    throw AuthException('Apple sign-in is not available for this database.');
-  }
-
   Future<void> signOut() async {
     lastToken = null;
     _dio.options.headers.remove('Authorization');

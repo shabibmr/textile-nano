@@ -5,16 +5,12 @@ import 'l10n/app_localizations.dart';
 import 'features/settings/presentation/bloc/language_cubit.dart';
 import 'features/settings/presentation/bloc/theme_cubit.dart';
 import 'features/settings/presentation/bloc/theme_state.dart';
-import 'core/config/firebase_initializer.dart';
 import 'core/di/app_providers.dart';
 import 'core/themes/app_theme.dart';
 import 'core/routes/router.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Initialize Firebase
-  await FirebaseInitializer.initialize();
 
   // Initialize SharedPreferences
   final prefs = await SharedPreferences.getInstance();

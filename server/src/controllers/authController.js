@@ -37,8 +37,8 @@ async function activeCompanies() {
     return Company.findAll({ where: { isActive: true }, order: [['companyId', 'ASC']] });
 }
 
-async function loadUser(where) {
-    return User.findOne({
+async function loadUser(where, model = User) {
+    return model.findOne({
         where,
         include: [{ model: UserGroup }]
     });
@@ -88,7 +88,7 @@ exports.login = async (req, res) => {
 
         const user = await loadUser({
             [Op.or]: [{ email: key }, { username: key }]
-        });
+        }, User.scope('withPassword'));
         if (!user || user.isActive === false || !(await bcrypt.compare(password, user.passwordHash))) {
             return res.status(401).send({ error: 'Login failed. Check authentication credentials.' });
         }

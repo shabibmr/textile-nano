@@ -28,6 +28,6 @@ Run `npm ci` and `npm test` in `server/`. The lifecycle tests exercise fail-clos
 
 The selected server is local `127.0.0.1` database `algo_tailor_dev`. It already contained the 102 business tables, so `db:init-empty` must not be run against it. `npm run db:check` compares model tables case-insensitively with those stored names. `npm run db:migrate` records baseline `001_existing_schema` and does not alter business tables.
 
-Authentication uses `users.username`, `users.password_hash`, and `users.email`. There is no user-to-company table, so an authenticated user can see every active company. Registration stays open only while `users` is empty. `JWT_SECRET` is required.
+Authentication uses `users.username`, `users.password_hash`, and `users.email`. There is no user-to-company table, so an authenticated user can see every active company. Registration stays open only while `users` is empty. `JWT_SECRET` is required. Login is limited to 10 attempts a minute for each client address.
 
 Sales, purchase, and receipt voucher creates copy balanced ledger lines into `transaction_ledgers`. Sales and purchase creates also write `stock_ledger.qty_in` or `qty_out`. The app does not invent a sales or tax ledger when the voucher does not supply one. `server/scripts/verify-integration.js` is the local persistence check.

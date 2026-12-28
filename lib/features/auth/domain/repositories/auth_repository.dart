@@ -10,12 +10,6 @@ abstract class AuthRepository {
     required String password,
   });
 
-  /// Sign in with Google OAuth
-  Future<Either<Failure, User>> signInWithGoogle();
-
-  /// Sign in with Apple OAuth
-  Future<Either<Failure, User>> signInWithApple();
-
   /// Sign out current user
   Future<Either<Failure, void>> signOut();
 

@@ -1,9 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/constants.dart';
@@ -15,9 +12,7 @@ import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/domain/usecases/get_current_user.dart';
 import '../../features/auth/domain/usecases/select_tenant.dart';
-import '../../features/auth/domain/usecases/sign_in_with_apple.dart';
 import '../../features/auth/domain/usecases/sign_in_with_email_password.dart';
-import '../../features/auth/domain/usecases/sign_in_with_google.dart';
 import '../../features/auth/domain/usecases/sign_out.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/contacts/data/repositories/api_contacts_repository.dart';
@@ -59,9 +54,6 @@ class AppProviders extends StatelessWidget {
       dioClient.setAuthToken(savedToken);
     }
     final dio = dioClient.dio;
-    final firebaseAuth = FirebaseAuth.instance;
-    final firestore = FirebaseFirestore.instance;
-    final googleSignIn = GoogleSignIn();
 
     // 2. Data Sources & Repositories
     // Note: We create them here. If they need disposal, use a robust DI or StatefulWidget.
@@ -69,8 +61,6 @@ class AppProviders extends StatelessWidget {
 
     final authRemoteDataSource = AuthRemoteDataSource(
       dio,
-      // googleSignIn,
-      // firebaseAuth,
     );
 
     final authRepository = AuthRepositoryImpl(
@@ -111,9 +101,6 @@ class AppProviders extends StatelessWidget {
         // Services
         RepositoryProvider<SharedPreferences>.value(value: sharedPreferences),
         RepositoryProvider<Dio>.value(value: dio),
-        RepositoryProvider<FirebaseAuth>.value(value: firebaseAuth),
-        RepositoryProvider<FirebaseFirestore>.value(value: firestore),
-        RepositoryProvider<GoogleSignIn>.value(value: googleSignIn),
         RepositoryProvider<TenantProvider>.value(value: tenantProvider),
 
         // Repositories
@@ -138,8 +125,6 @@ class AppProviders extends StatelessWidget {
       child: BlocProvider(
         create: (context) => AuthBloc(
           signInWithEmailPassword: SignInWithEmailPassword(authRepository),
-          signInWithGoogle: SignInWithGoogle(authRepository),
-          signInWithApple: SignInWithApple(authRepository),
           signOut: SignOut(authRepository),
           selectTenant: SelectTenant(authRepository),
           getCurrentUser: GetCurrentUser(authRepository),
