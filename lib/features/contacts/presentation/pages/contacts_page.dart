@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/utils/helpers.dart';
 import '../../../../core/widgets/popup_editor.dart';
 import '../../../../core/widgets/shell_links.dart';
 import '../../../../core/services/tenant_provider.dart';
@@ -36,8 +37,7 @@ class ContactsPage extends StatelessWidget {
         child: Builder(
           builder: (context) {
             return ShellActionRegistration(
-              attach: (action) =>
-                  ShellLinksScope.read(context).addContact = action,
+              attach: (links, action) => links.addContact = action,
               action: () {
                 DefaultTabController.of(context).animateTo(0);
                 _onAdd(context);
@@ -246,7 +246,7 @@ class ContactListItem extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(right: 8.0),
                 child: Text(
-                  '\$${contact.outstandingBalance.toStringAsFixed(2)}',
+                  Helpers.formatCurrency(contact.outstandingBalance),
                   style: TextStyle(
                     color: contact.outstandingBalance > 0
                         ? Colors.red

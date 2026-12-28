@@ -201,7 +201,7 @@ class AddEditProductPageState extends State<AddEditProductPage> {
                     decoration: const InputDecoration(
                       labelText: 'Standard Cost',
                       border: OutlineInputBorder(),
-                      prefixText: '\$',
+                      prefixText: 'AED ',
                     ),
                     keyboardType: TextInputType.number,
                   ),
@@ -213,7 +213,7 @@ class AddEditProductPageState extends State<AddEditProductPage> {
                     decoration: const InputDecoration(
                       labelText: 'Default Price',
                       border: OutlineInputBorder(),
-                      prefixText: '\$',
+                      prefixText: 'AED ',
                     ),
                     keyboardType: TextInputType.number,
                   ),

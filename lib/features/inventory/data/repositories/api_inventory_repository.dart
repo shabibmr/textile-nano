@@ -24,11 +24,11 @@ class ApiInventoryRepository implements InventoryRepository {
 
   @override
   Future<Either<Failure, Item>> createItem(Item product) =>
-      _post('/items', {'item_name': product.name, 'item_code': product.code, 'sku_code': product.skuCode, if (product.defaultPrice != null) 'default_price': product.defaultPrice}, _item);
+      _post('/items', {'item_name': product.name, 'item_code': product.code, 'sku_code': product.skuCode, if (product.defaultPrice != null) 'default_price': product.defaultPrice, 'default_uom_id': product.defaultUom?.id}, _item);
 
   @override
   Future<Either<Failure, Item>> updateItem(Item product) =>
-      _put('/items/${product.id}', {'item_name': product.name, 'item_code': product.code, if (product.defaultPrice != null) 'default_price': product.defaultPrice}, _item);
+      _put('/items/${product.id}', {'item_name': product.name, if (product.code != null) 'item_code': product.code, if (product.defaultPrice != null) 'default_price': product.defaultPrice, 'default_uom_id': product.defaultUom?.id}, _item);
 
   @override
   Future<Either<Failure, void>> deleteItem(String id) => _delete('/items/$id');
@@ -36,12 +36,7 @@ class ApiInventoryRepository implements InventoryRepository {
   @override
   Future<Either<Failure, List<Uom>>> getUoms() => _list(
     '/uoms',
-    (json) => Uom(
-      id: json['uom_id'] as int?,
-      name: '${json['uom_name'] ?? ''}',
-      symbol: '${json['uom_symbol'] ?? ''}',
-      decimalPoints: json['decimal_points'] as int? ?? 0,
-    ),
+    _uom,
   );
 
   @override
@@ -52,22 +47,14 @@ class ApiInventoryRepository implements InventoryRepository {
       'uom_symbol': uom.symbol,
       'decimal_points': uom.decimalPoints,
     },
-    (json) => Uom(
-      id: json['uom_id'] as int?,
-      name: '${json['uom_name'] ?? ''}',
-      symbol: '${json['uom_symbol'] ?? ''}',
-    ),
+    _uom,
   );
 
   @override
   Future<Either<Failure, Uom>> updateUom(Uom uom) => _put(
     '/uoms/${uom.id}',
     {'uom_name': uom.name, 'uom_symbol': uom.symbol},
-    (json) => Uom(
-      id: json['uom_id'] as int?,
-      name: '${json['uom_name'] ?? ''}',
-      symbol: '${json['uom_symbol'] ?? ''}',
-    ),
+    _uom,
   );
 
   @override
@@ -206,30 +193,21 @@ class ApiInventoryRepository implements InventoryRepository {
   @override
   Future<Either<Failure, List<Godown>>> getGodowns() => _list(
     '/godowns',
-    (json) => Godown(
-      id: json['godown_id'] as int?,
-      godownName: json['godown_name'] as String?,
-    ),
+    _godown,
   );
 
   @override
   Future<Either<Failure, Godown>> createGodown(Godown godown) => _post(
     '/godowns',
     {'godown_name': godown.godownName},
-    (json) => Godown(
-      id: json['godown_id'] as int?,
-      godownName: json['godown_name'] as String?,
-    ),
+    _godown,
   );
 
   @override
   Future<Either<Failure, Godown>> updateGodown(Godown godown) => _put(
     '/godowns/${godown.id}',
     {'godown_name': godown.godownName},
-    (json) => Godown(
-      id: json['godown_id'] as int?,
-      godownName: json['godown_name'] as String?,
-    ),
+    _godown,
   );
 
   @override
@@ -305,6 +283,21 @@ class ApiInventoryRepository implements InventoryRepository {
         code: (json['item_code'] ?? json['itemCode']) as String?,
         skuCode: (json['sku_code'] ?? json['skuCode']) as String?,
         defaultPrice: double.tryParse('${json['default_price'] ?? json['defaultPrice'] ?? ''}'),
+        defaultUom: json['defaultUom'] is Map
+            ? _uom(Map<String, dynamic>.from(json['defaultUom'] as Map))
+            : null,
+      );
+
+  Uom _uom(Map<String, dynamic> json) => Uom(
+        id: json['uomId'] as int?,
+        name: '${json['uomName'] ?? ''}',
+        symbol: '${json['uomSymbol'] ?? ''}',
+        decimalPoints: json['decimalPoints'] as int? ?? 0,
+      );
+
+  Godown _godown(Map<String, dynamic> json) => Godown(
+        id: json['godownId'] as int?,
+        godownName: json['godownName'] as String?,
       );
 }
 

@@ -3,14 +3,14 @@ import 'package:equatable/equatable.dart';
 class DashboardStats extends Equatable {
   final double totalSales;
   final int pendingOrders;
-  final int lowStockItems;
+  final int overdueWorkOrders;
   final int totalCustomers;
   final double totalPurchases;
 
   const DashboardStats({
     required this.totalSales,
     required this.pendingOrders,
-    required this.lowStockItems,
+    required this.overdueWorkOrders,
     required this.totalCustomers,
     required this.totalPurchases,
   });
@@ -18,7 +18,7 @@ class DashboardStats extends Equatable {
   factory DashboardStats.empty() => const DashboardStats(
     totalSales: 0.0,
     pendingOrders: 0,
-    lowStockItems: 0,
+    overdueWorkOrders: 0,
     totalCustomers: 0,
     totalPurchases: 0.0,
   );
@@ -27,7 +27,7 @@ class DashboardStats extends Equatable {
   List<Object> get props => [
     totalSales,
     pendingOrders,
-    lowStockItems,
+    overdueWorkOrders,
     totalCustomers,
     totalPurchases,
   ];

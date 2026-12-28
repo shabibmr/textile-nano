@@ -3,14 +3,6 @@ import 'package:algo_tailor/core/widgets/dashboard_tab_content.dart';
 import 'package:algo_tailor/core/widgets/shell_links.dart';
 import 'package:algo_tailor/features/contacts/domain/entities/contact.dart';
 import 'package:algo_tailor/features/contacts/domain/repositories/contact_repository.dart';
-import 'package:algo_tailor/features/inventory/domain/entities/brand.dart';
-import 'package:algo_tailor/features/inventory/domain/entities/godown.dart';
-import 'package:algo_tailor/features/inventory/domain/entities/inventory_group.dart';
-import 'package:algo_tailor/features/inventory/domain/entities/item.dart';
-import 'package:algo_tailor/features/inventory/domain/entities/item_category.dart';
-import 'package:algo_tailor/features/inventory/domain/entities/tax_master.dart';
-import 'package:algo_tailor/features/inventory/domain/entities/uom.dart';
-import 'package:algo_tailor/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:algo_tailor/features/purchases/domain/entities/purchase_order.dart';
 import 'package:algo_tailor/features/purchases/domain/repositories/purchase_repository.dart';
 import 'package:algo_tailor/features/reports/presentation/bloc/dashboard_bloc.dart';
@@ -19,6 +11,7 @@ import 'package:algo_tailor/features/sales/domain/entities/delivery_note.dart';
 import 'package:algo_tailor/features/sales/domain/entities/sales_invoice.dart';
 import 'package:algo_tailor/features/sales/domain/entities/sales_order.dart';
 import 'package:algo_tailor/features/sales/domain/repositories/sales_repository.dart';
+import 'package:algo_tailor/features/tailoring/domain/work_order.dart';
 import 'package:algo_tailor/l10n/app_localizations.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
@@ -50,9 +43,9 @@ void main() {
           body: BlocProvider(
             create: (_) => DashboardBloc(
               _UnusedSales(),
-              _UnusedInventory(),
               _UnusedContacts(),
               _UnusedPurchases(),
+              _UnusedWorkOrders(),
             ),
             child: ShellLinksScope(
               links: links,
@@ -179,78 +172,6 @@ class _UnusedSales implements SalesRepository {
       _unused();
 }
 
-class _UnusedInventory implements InventoryRepository {
-  @override
-  Future<Either<Failure, Item>> createItem(Item product) => _unused();
-  @override
-  Future<Either<Failure, Uom>> createUom(Uom uom) => _unused();
-  @override
-  Future<Either<Failure, Brand>> createBrand(Brand brand) => _unused();
-  @override
-  Future<Either<Failure, ItemCategory>> createItemCategory(
-    ItemCategory category,
-  ) => _unused();
-  @override
-  Future<Either<Failure, InventoryGroup>> createInventoryGroup(
-    InventoryGroup group,
-  ) => _unused();
-  @override
-  Future<Either<Failure, TaxMaster>> createTaxMaster(TaxMaster tax) =>
-      _unused();
-  @override
-  Future<Either<Failure, Godown>> createGodown(Godown godown) => _unused();
-  @override
-  Future<Either<Failure, void>> deleteItem(String id) => _unused();
-  @override
-  Future<Either<Failure, void>> deleteUom(String id) => _unused();
-  @override
-  Future<Either<Failure, void>> deleteBrand(String id) => _unused();
-  @override
-  Future<Either<Failure, void>> deleteItemCategory(String id) => _unused();
-  @override
-  Future<Either<Failure, void>> deleteInventoryGroup(String id) => _unused();
-  @override
-  Future<Either<Failure, void>> deleteTaxMaster(String id) => _unused();
-  @override
-  Future<Either<Failure, void>> deleteGodown(String id) => _unused();
-  @override
-  Future<Either<Failure, List<Item>>> getItems() => _unused();
-  @override
-  Future<Either<Failure, Item>> getItem(String id) => _unused();
-  @override
-  Future<Either<Failure, List<Uom>>> getUoms() => _unused();
-  @override
-  Future<Either<Failure, List<Brand>>> getBrands() => _unused();
-  @override
-  Future<Either<Failure, List<ItemCategory>>> getItemCategories() => _unused();
-  @override
-  Future<Either<Failure, List<InventoryGroup>>> getInventoryGroups() =>
-      _unused();
-  @override
-  Future<Either<Failure, List<TaxMaster>>> getTaxMasters() => _unused();
-  @override
-  Future<Either<Failure, List<Godown>>> getGodowns() => _unused();
-  @override
-  Future<Either<Failure, Item>> updateItem(Item product) => _unused();
-  @override
-  Future<Either<Failure, Uom>> updateUom(Uom uom) => _unused();
-  @override
-  Future<Either<Failure, Brand>> updateBrand(Brand brand) => _unused();
-  @override
-  Future<Either<Failure, ItemCategory>> updateItemCategory(
-    ItemCategory category,
-  ) => _unused();
-  @override
-  Future<Either<Failure, InventoryGroup>> updateInventoryGroup(
-    InventoryGroup group,
-  ) => _unused();
-  @override
-  Future<Either<Failure, TaxMaster>> updateTaxMaster(TaxMaster tax) =>
-      _unused();
-  @override
-  Future<Either<Failure, Godown>> updateGodown(Godown godown) => _unused();
-}
-
 class _UnusedContacts implements ContactRepository {
   @override
   Future<Either<Failure, Contact>> createContact(Contact contact) => _unused();
@@ -278,3 +199,5 @@ class _UnusedPurchases implements PurchaseRepository {
     PurchaseOrder order,
   ) => _unused();
 }
+
+class _UnusedWorkOrders extends Fake implements WorkOrderRepository {}

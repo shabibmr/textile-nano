@@ -14,8 +14,27 @@ class ApiSalesRepository implements SalesRepository {
   ApiSalesRepository(this._dio);
 
   @override
-  Future<Either<Failure, List<SalesOrder>>> getSalesOrders() =>
-      _list('/transactions/sales-orders', _order);
+  Future<Either<Failure, List<SalesOrder>>> getSalesOrders() async {
+    try {
+      final orders = <SalesOrder>[];
+      // The server answers one page at a time.
+      for (var page = 1, pages = 1; page <= pages; page++) {
+        final response = await _dio.get(
+          '/transactions/sales-orders',
+          queryParameters: {'page': page, 'limit': 500},
+        );
+        final body = response.data;
+        if (body is! Map) break;
+        for (final row in body['data'] as List? ?? const []) {
+          orders.add(_order(Map<String, dynamic>.from(row as Map)));
+        }
+        pages = body['totalPages'] as int? ?? 1;
+      }
+      return Right(orders);
+    } catch (error) {
+      return Left(ServerFailure(error.toString()));
+    }
+  }
 
   @override
   Future<Either<Failure, SalesOrder>> getSalesOrder(String id) =>
@@ -29,10 +48,24 @@ class ApiSalesRepository implements SalesRepository {
         'voucherNo': order.orderNumber,
         'voucherDate': _date(order.orderDate),
         'branchId': branchId,
-        'fiscalYear': '2026-27',
+        'contactId': int.parse(order.customer.id),
+        'fiscalYear': await _fiscalYear(),
         'totalAmount': order.totalAmount,
         'narration': order.remarks,
         'status': 'Draft',
+        'lineItems': [
+          for (final line in order.items)
+            {
+              'itemId': line.product.id,
+              'uomId': line.product.defaultUom?.id,
+              'quantity': line.quantity,
+              'rate': line.unitPrice,
+              'grossAmount': line.quantity * line.unitPrice,
+              'discountAmount': line.discountAmount,
+              'taxAmount': line.taxAmount,
+              'netAmount': line.subtotal,
+            },
+        ],
       });
       return Right(_order(Map<String, dynamic>.from(response.data as Map)));
     } catch (error) {
@@ -59,15 +92,36 @@ class ApiSalesRepository implements SalesRepository {
   @override
   Future<Either<Failure, SalesInvoice>> createSalesInvoice(SalesInvoice invoice) async {
     try {
+      final branchId = await _branchId();
       final response = await _dio.post('/transactions/sales-vouchers', data: {
         'voucherNo': invoice.voucherNo,
         'voucherDate': _date(invoice.voucherDate),
-        'branchId': invoice.branchId,
-        'fiscalYear': invoice.fiscalYear,
+        'branchId': branchId,
+        'contactId': int.parse(invoice.customer.id),
+        'godownId': invoice.defaultGodown?.id,
+        'fiscalYear': await _fiscalYear(),
         'totalAmount': invoice.totalAmount,
         'subTotal': invoice.subTotal,
+        'taxTotal': invoice.taxTotal,
+        'discountTotal': invoice.discountTotal,
         'narration': invoice.narration,
         'status': 'Draft',
+        'lineItems': [
+          for (final line in invoice.items)
+            {
+              'itemId': line.item.id,
+              'uomId': line.uom.id,
+              'godownId': line.godown.id,
+              'quantity': line.quantity,
+              'rate': line.rate,
+              'grossAmount': line.grossAmount,
+              'discountPercent': line.discountPercent,
+              'discountAmount': line.discountAmount,
+              'taxPercent': line.taxPercent,
+              'taxAmount': line.taxAmount,
+              'netAmount': line.netAmount,
+            },
+        ],
       });
       return Right(_invoice(Map<String, dynamic>.from(response.data as Map)));
     } catch (error) {
@@ -209,11 +263,23 @@ class ApiSalesRepository implements SalesRepository {
     }
   }
 
+  /// The year the server marks as active, as tailor work orders use.
+  Future<String> _fiscalYear() async {
+    final response = await _dio.get(
+      '/fiscal-years/active',
+      options: Options(validateStatus: (status) => status == 200 || status == 404),
+    );
+    if (response.statusCode == 404) {
+      throw StateError('Set an active fiscal year before posting a sale.');
+    }
+    return response.data['yearName'] as String;
+  }
+
   Future<int> _branchId() async {
     final response = await _dio.get('/branches');
     final rows = response.data as List;
     if (rows.isEmpty) throw StateError('Create a branch before posting a sales order.');
-    return rows.first['branch_id'] as int;
+    return rows.first['branchId'] as int;
   }
 
   String _date(DateTime value) => value.toIso8601String().substring(0, 10);
@@ -253,6 +319,7 @@ class ApiSalesRepository implements SalesRepository {
       status: _orderStatus('${json['status'] ?? 'Draft'}'),
       taxTotal: double.tryParse('${json['taxTotal'] ?? 0}') ?? 0,
       discountTotal: double.tryParse('${json['discountTotal'] ?? 0}') ?? 0,
+      savedTotal: double.tryParse('${json['totalAmount'] ?? 0}') ?? 0,
       remarks: json['narration'] as String?,
     );
   }

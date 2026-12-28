@@ -6,6 +6,7 @@ class HomeTab {
   static const reports = 1;
   static const inventory = 2;
   static const contacts = 3;
+  static const workOrders = 4;
   static const sales = 6;
   static const purchases = 7;
 }
@@ -43,7 +44,7 @@ class ShellLinksScope extends InheritedWidget {
 
 /// Publishes [action] on a [ShellLinks] field while this widget is mounted.
 class ShellActionRegistration extends StatefulWidget {
-  final void Function(VoidCallback? action) attach;
+  final void Function(ShellLinks links, VoidCallback? action) attach;
   final VoidCallback action;
   final Widget child;
 
@@ -60,21 +61,25 @@ class ShellActionRegistration extends StatefulWidget {
 }
 
 class _ShellActionRegistrationState extends State<ShellActionRegistration> {
+  // Kept because the shell can no longer be looked up in dispose.
+  late final ShellLinks _links;
+
   @override
   void initState() {
     super.initState();
-    widget.attach(widget.action);
+    _links = ShellLinksScope.read(context);
+    widget.attach(_links, widget.action);
   }
 
   @override
   void didUpdateWidget(ShellActionRegistration oldWidget) {
     super.didUpdateWidget(oldWidget);
-    widget.attach(widget.action);
+    widget.attach(_links, widget.action);
   }
 
   @override
   void dispose() {
-    widget.attach(null);
+    widget.attach(_links, null);
     super.dispose();
   }
 

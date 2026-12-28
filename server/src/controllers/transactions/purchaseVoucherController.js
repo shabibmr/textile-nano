@@ -188,6 +188,8 @@ exports.update = async (req, res) => {
             return res.status(400).json({ error: 'Cannot update cancelled Purchase Voucher' });
         }
 
+        const previousDate = purchaseVoucher.voucherDate;
+
         await purchaseVoucher.update(
             {
                 ...mainData,
@@ -199,10 +201,14 @@ exports.update = async (req, res) => {
 
         if (lineItems) {
             // Reverse previous stock impact
-            await stockService.reverseStockMovement(
-                'PURCHASE_VOUCHER',
-                purchaseVoucher.id,
-                { transaction }
+            const previousLines = await PurchaseVoucherLineItems.findAll({
+                where: { mainId: purchaseVoucher.id },
+                transaction
+            });
+            await stockService.updateStock(
+                previousLines,
+                STOCK_MOVEMENT_TYPES.OUT,
+                { transaction, voucherDate: previousDate }
             );
 
             await PurchaseVoucherLineItems.destroy({
@@ -274,27 +280,44 @@ exports.update = async (req, res) => {
 };
 
 exports.delete = async (req, res) => {
+    const transaction = await sequelize.transaction();
     try {
-        const purchaseVoucher = await PurchaseVoucherMain.findByPk(req.params.id);
+        const purchaseVoucher = await PurchaseVoucherMain.findByPk(req.params.id, {
+            transaction,
+            lock: transaction.LOCK.UPDATE
+        });
         if (!purchaseVoucher) {
+            await transaction.rollback();
             return res.status(404).json({ error: 'Purchase Voucher not found' });
+        }
+        if (purchaseVoucher.isCancelled) {
+            await transaction.rollback();
+            return res.status(400).json({ error: 'Purchase Voucher is already cancelled' });
         }
 
         // Reverse stock impact
-        await stockService.reverseStockMovement(
-            'PURCHASE_VOUCHER',
-            purchaseVoucher.id
+        const lines = await PurchaseVoucherLineItems.findAll({
+            where: { mainId: purchaseVoucher.id },
+            transaction
+        });
+        await stockService.updateStock(
+            lines,
+            STOCK_MOVEMENT_TYPES.OUT,
+            { transaction, voucherDate: purchaseVoucher.voucherDate }
         );
 
+        // Soft delete by setting isCancelled flag
         await purchaseVoucher.update({
             isCancelled: true,
             status: 'Cancelled',
             modifiedBy: req.user?.id,
             modifiedOn: new Date()
-        });
+        }, { transaction });
 
+        await transaction.commit();
         res.json({ message: 'Purchase Voucher cancelled successfully' });
     } catch (error) {
+        await transaction.rollback();
         res.status(500).json({ error: error.message });
     }
 };
