@@ -38,21 +38,44 @@ enum KandooraStyleOption {
 }
 
 /// An immutable snapshot. Missing means not specified; 'none' is an explicit
-/// customer choice for pockets or tassels.
+/// customer choice for pockets or tassels. A shop-added option is stored by
+/// id (`custom_…`) beside the built-in selections.
 class KandooraStyle {
-  const KandooraStyle.empty() : selections = const {};
+  const KandooraStyle.empty() : selections = const {}, extras = const {};
 
-  KandooraStyle(Map<KandooraStyleGroup, KandooraStyleOption> selections)
-      : selections = Map.unmodifiable(selections) {
-    if (this.selections.entries.any((entry) => entry.key != entry.value.group)) {
+  KandooraStyle(
+    Map<KandooraStyleGroup, KandooraStyleOption> selections, [
+    Map<String, String> extras = const {},
+  ]) : selections = Map.unmodifiable(selections),
+       extras = Map.unmodifiable(extras) {
+    if (this.selections.entries.any(
+      (entry) => entry.key != entry.value.group,
+    )) {
       throw ArgumentError('Style option belongs to a different group');
+    }
+    for (final entry in this.extras.entries) {
+      final known = KandooraStyleGroup.values.any(
+        (group) => group.id == entry.key,
+      );
+      final custom = RegExp(r'^custom_[a-z0-9_]{1,32}$').hasMatch(entry.value);
+      if (!known ||
+          !custom ||
+          this.selections.keys.any((group) => group.id == entry.key)) {
+        throw FormatException('Unknown style option: ${entry.key}');
+      }
     }
   }
 
   final Map<KandooraStyleGroup, KandooraStyleOption> selections;
 
+  /// Group id to a shop-added option id. Never overlaps [selections].
+  final Map<String, String> extras;
+
   KandooraStyleOption? selectionFor(KandooraStyleGroup group) =>
       selections[group];
+
+  String? optionIdFor(KandooraStyleGroup group) =>
+      selections[group]?.id ?? extras[group.id];
 
   KandooraStyle withSelection(
     KandooraStyleGroup group,
@@ -67,33 +90,44 @@ class KandooraStyle {
     } else {
       next[group] = option;
     }
-    return KandooraStyle(next);
+    return KandooraStyle(next, {...extras}..remove(group.id));
   }
 
-  bool sameAs(KandooraStyle other) =>
-      selections.length == other.selections.length &&
-      selections.entries.every((entry) => other.selections[entry.key] == entry.value);
+  /// [optionId] is a built-in id or a `custom_…` id. Null clears the group.
+  KandooraStyle withOptionId(String groupId, String? optionId) {
+    final group = KandooraStyleGroup.values
+        .cast<KandooraStyleGroup?>()
+        .firstWhere((group) => group?.id == groupId, orElse: () => null);
+    if (group == null) throw FormatException('Unknown style group: $groupId');
+    if (optionId == null) return withSelection(group, null);
+    for (final option in group.options) {
+      if (option.id == optionId) return withSelection(group, option);
+    }
+    if (!RegExp(r'^custom_[a-z0-9_]{1,32}$').hasMatch(optionId)) {
+      throw FormatException('Unknown $groupId style: $optionId');
+    }
+    final next = {...selections}..remove(group);
+    return KandooraStyle(next, {...extras, groupId: optionId});
+  }
 
-  /// Transport representation for a future authenticated persistence adapter.
+  bool sameAs(KandooraStyle other) {
+    final values = toValues();
+    final rest = other.toValues();
+    return values.length == rest.length &&
+        values.entries.every((entry) => rest[entry.key] == entry.value);
+  }
+
+  /// Transport representation. Built-in and custom option ids share one map.
   Map<String, String> toValues() => Map.unmodifiable({
     for (final entry in selections.entries) entry.key.id: entry.value.id,
+    ...extras,
   });
 
   factory KandooraStyle.fromValues(Map<String, String> values) {
-    final selections = <KandooraStyleGroup, KandooraStyleOption>{};
+    var style = const KandooraStyle.empty();
     for (final entry in values.entries) {
-      // Reject unknown groups/options instead of silently changing a saved
-      // design preference to something else.
-      final group = KandooraStyleGroup.values.firstWhere(
-        (group) => group.id == entry.key,
-        orElse: () => throw FormatException('Unknown style group: ${entry.key}'),
-      );
-      final option = group.options.firstWhere(
-        (option) => option.id == entry.value,
-        orElse: () => throw FormatException('Unknown ${entry.key} style: ${entry.value}'),
-      );
-      selections[group] = option;
+      style = style.withOptionId(entry.key, entry.value);
     }
-    return KandooraStyle(selections);
+    return style;
   }
 }

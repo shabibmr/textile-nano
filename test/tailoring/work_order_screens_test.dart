@@ -201,15 +201,14 @@ void main() {
       WorkOrderFormPage(repository: repository, order: _order()),
     );
 
-    for (final label in ['Branch', 'Finished item']) {
-      final dropdown = tester.widget<DropdownButton<int>>(
-        find.descendant(
-          of: find.widgetWithText(DropdownButtonFormField<int>, label),
-          matching: find.byType(DropdownButton<int>),
-        ),
-      );
-      expect(dropdown.onChanged, isNull, reason: label);
-    }
+    expect(find.text('Branch'), findsNothing);
+    final item = tester.widget<DropdownButton<int>>(
+      find.descendant(
+        of: find.widgetWithText(DropdownButtonFormField<int>, 'Finished item'),
+        matching: find.byType(DropdownButton<int>),
+      ),
+    );
+    expect(item.onChanged, isNull);
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Customer price'),
       '250',

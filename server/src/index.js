@@ -72,6 +72,7 @@ app.use('/api/items', itemRoutes);
 app.use('/api/ledgers', ledgerRoutes);
 app.use('/api/vouchers', voucherRoutes);
 app.use('/api/contacts', contactRoutes);
+app.use('/api/tailoring', require('./routes/tailoringRoutes'));
 app.use('/api/employees', employeeRoutes);
 app.use('/api/fiscal-years', fiscalYearRoutes);
 app.use('/api/attendance', attendanceRoutes);

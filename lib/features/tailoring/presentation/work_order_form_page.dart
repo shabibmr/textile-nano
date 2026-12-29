@@ -104,8 +104,11 @@ class _WorkOrderFormPageState extends State<WorkOrderFormPage> {
       if (!mounted) return;
       setState(() {
         _lookups = lookups;
-        if (lookups.branches.length == 1) {
-          _branchId ??= lookups.branches.single.id;
+        // One shop files every order under its one branch. The form does not ask.
+        if (lookups.branches.isNotEmpty) {
+          _branchId ??= lookups.branches.first.id;
+        } else {
+          _error = 'No branch is set up.';
         }
       });
     } catch (error) {
@@ -201,6 +204,10 @@ class _WorkOrderFormPageState extends State<WorkOrderFormPage> {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
+    if (_branchId == null) {
+      setState(() => _error = 'No branch is set up.');
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -295,14 +302,6 @@ class _WorkOrderFormPageState extends State<WorkOrderFormPage> {
     final title = Theme.of(context).textTheme.titleMedium;
     return [
       Text('Parties', style: title),
-      _row([
-        _choice(
-          'Branch',
-          lookups.branches,
-          _branchId,
-          _editing ? null : (value) => setState(() => _branchId = value),
-        ),
-      ]),
       _row([
         _choice('Customer', lookups.customers, _customerId, _chooseCustomer),
         _choice(

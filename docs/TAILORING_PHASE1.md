@@ -9,7 +9,7 @@ Open Contacts → Customers → Measurements. The selected customer and selected
 - Preserve immutable measurement revisions and allow reuse of earlier revisions as new drafts.
 - Four optional, visually illustrated style groups: neck (round slit, round buttons, stand collar), sleeve (plain, button cuff, open), pocket (side, chest, both, none) and tassel (removable, fixed, none). Menus show a close-up illustration and update the main garment schematic. Unspecified is distinct from an explicit 'none' choice.
 - Styles are saved as part of each immutable measurement revision. Use previous measurements & styles to reuse a complete revision, or Use previous style to copy just the style preferences without replacing measurements or notes.
-- Saved measurements are stored on the server per customer. Run `node scripts/migrate-customer-measurements.js` in `server/` before using them. Field settings (enabled/required) still reset when the app restarts.
+- Saved measurements are stored on the server per customer. Run `node scripts/migrate-customer-measurements.js` in `server/` before using them. Field settings, custom style options, and stitching prices are stored for the shop. Run `node scripts/migrate-kandoora-settings.js` in `server/` once before changing them.
 - A tailor work order created from saved measurements also returns their date, styles, stitching choices and notes (`measurement_source`).
 - A tailor work order created without measurements copies the customer's latest ones, matching each item measurement point to a field label by name (ignoring case), in inches.
 - Saving a contact creates its party ledger (Sundry Debtors, or Sundry Creditors for a vendor). Run `node scripts/backfill-party-ledgers.js` in `server/` once for contacts saved earlier.
@@ -18,7 +18,7 @@ Open Contacts → Customers → Measurements. The selected customer and selected
 - Diagram anchors and field definitions are illustrative. Confirm conventions (especially armhole, hem, back length, full circumference vs flat width) with the shop before production.
 
 ## Style catalogue
-`StyleCatalogue` (see `lib/features/tailoring/domain/style_catalogue.dart`) lists the style groups and options that the panel shows. Custom options are not supported yet: the cubit and the drawings still use the fixed `KandooraStyleGroup` / `KandooraStyleOption` enums, so an option added only to the catalogue is ignored when picked. The built-in `kandooraCatalogue` matches those enum IDs.
+`StyleCatalogue` (see `lib/features/tailoring/domain/style_catalogue.dart`) lists the style groups and options that the panel shows. The built-in `kandooraCatalogue` matches the drawing enums. A shop-added option gets an id starting with `custom_`, is stored with the catalogue version, and is named on the front view. Only the Kandoora template is used.
 
 ## Server storage
 `ApiTailoringRepository` calls `GET` and `POST /api/contacts/:id/measurements`. Saved records are never edited. Measurements are not separated by organization, the same as contacts on this server. Never silently interpret finished garment values as body measurements.
@@ -26,8 +26,6 @@ Store style group/option IDs as part of each historical revision, not as mutable
 
 
 ## Pending Phase 1
-- Confirm actual measurement conventions and finalize approved garment illustration with tailor.
-- Persist measurement field settings (templates) on the server.
-- Add stitching service/price setup, additional template types and full localization.
+- The tailor still has to approve the garment drawing. Open a customer's Measurements screen and check the front and back against how the shop measures. Dashed rings are full circumferences. Built-in styles redraw the collar, cuff, pocket, or tassel. A custom style is named on the front until a drawing exists for it.
+- Full localization.
 - Run Windows acceptance including keyboard navigation and DPI scaling after CI passes.
-- Persist catalogue version alongside revisions and allow tenant-level catalogue overrides.
