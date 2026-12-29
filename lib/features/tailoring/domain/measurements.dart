@@ -1,5 +1,6 @@
 import 'kandoora_style.dart';
 import 'stitching_service.dart';
+import 'style_catalogue.dart';
 
 /// The units displayed to the operator. Canonical storage is integer micrometres.
 enum MeasurementUnit {
@@ -28,13 +29,16 @@ int? parseMeasurement(String text, MeasurementUnit unit) {
   if (RegExp(r'^\d+(?:\.\d+)?$|^\.\d+$').hasMatch(normalized)) {
     value = double.tryParse(normalized);
   } else {
-    final match = RegExp(r'^(?:(\d+)\s+)?(\d+)\s*/\s*(\d+)$')
-        .firstMatch(normalized);
+    final match = RegExp(
+      r'^(?:(\d+)\s+)?(\d+)\s*/\s*(\d+)$',
+    ).firstMatch(normalized);
     if (match != null) {
       final whole = double.tryParse(match[1] ?? '0');
       final numerator = double.tryParse(match[2]!);
       final denominator = double.tryParse(match[3]!);
-      if (whole != null && numerator != null && denominator != null &&
+      if (whole != null &&
+          numerator != null &&
+          denominator != null &&
           denominator > 0) {
         value = whole + numerator / denominator;
       }
@@ -101,31 +105,81 @@ class GarmentTemplate {
     version: 1,
     name: 'Kandoora',
     fields: const [
-      MeasurementField(id: 'length', label: 'Length', kind: MeasurementKind.length),
-      MeasurementField(id: 'neck', label: 'Neck', kind: MeasurementKind.circumference),
-      MeasurementField(id: 'chest', label: 'Chest', kind: MeasurementKind.circumference),
-      MeasurementField(id: 'waist', label: 'Waist', kind: MeasurementKind.circumference),
-      MeasurementField(id: 'hip', label: 'Hip', kind: MeasurementKind.circumference),
-      MeasurementField(id: 'sleeve', label: 'Sleeve', kind: MeasurementKind.length),
-      MeasurementField(id: 'cuff', label: 'Cuff', kind: MeasurementKind.circumference),
-      MeasurementField(id: 'hem', label: 'Hem', kind: MeasurementKind.circumference),
-      MeasurementField(id: 'shoulder', label: 'Shoulder', kind: MeasurementKind.length),
-      MeasurementField(id: 'armhole', label: 'Armhole', kind: MeasurementKind.circumference),
-      MeasurementField(id: 'backLength', label: 'Back length', kind: MeasurementKind.length, required: false),
+      MeasurementField(
+        id: 'length',
+        label: 'Length',
+        kind: MeasurementKind.length,
+      ),
+      MeasurementField(
+        id: 'neck',
+        label: 'Neck',
+        kind: MeasurementKind.circumference,
+      ),
+      MeasurementField(
+        id: 'chest',
+        label: 'Chest',
+        kind: MeasurementKind.circumference,
+      ),
+      MeasurementField(
+        id: 'waist',
+        label: 'Waist',
+        kind: MeasurementKind.circumference,
+      ),
+      MeasurementField(
+        id: 'hip',
+        label: 'Hip',
+        kind: MeasurementKind.circumference,
+      ),
+      MeasurementField(
+        id: 'sleeve',
+        label: 'Sleeve',
+        kind: MeasurementKind.length,
+      ),
+      MeasurementField(
+        id: 'cuff',
+        label: 'Cuff',
+        kind: MeasurementKind.circumference,
+      ),
+      MeasurementField(
+        id: 'hem',
+        label: 'Hem',
+        kind: MeasurementKind.circumference,
+      ),
+      MeasurementField(
+        id: 'shoulder',
+        label: 'Shoulder',
+        kind: MeasurementKind.length,
+      ),
+      MeasurementField(
+        id: 'armhole',
+        label: 'Armhole',
+        kind: MeasurementKind.circumference,
+      ),
+      MeasurementField(
+        id: 'backLength',
+        label: 'Back length',
+        kind: MeasurementKind.length,
+        required: false,
+      ),
     ],
   );
 
   GarmentTemplate revise(List<MeasurementField> newFields) {
     if (!newFields.any((f) => f.enabled) ||
         newFields.length != fields.length ||
-        newFields.asMap().entries.any((e) =>
-          e.value.id != fields[e.key].id ||
-          e.value.label != fields[e.key].label ||
-          e.value.kind != fields[e.key].kind)) {
+        newFields.asMap().entries.any(
+          (e) =>
+              e.value.id != fields[e.key].id ||
+              e.value.label != fields[e.key].label ||
+              e.value.kind != fields[e.key].kind,
+        )) {
       throw ArgumentError('Invalid template revision');
     }
     return GarmentTemplate(
-      id: id, version: version + 1, name: name, fields: newFields,
+      id: id,
+      version: version + 1,
+      name: name,
+      fields: newFields,
     );
   }
 }
@@ -145,6 +199,7 @@ class MeasurementRevision {
     this.style = const KandooraStyle.empty(),
     this.stitching = const StitchingSelection(services: []),
     this.hasUnknownStyle = false,
+    this.catalogueVersion = 1,
   }) : values = Map.unmodifiable(values);
 
   final String id;
@@ -161,13 +216,29 @@ class MeasurementRevision {
 
   /// True when a saved style this app does not know was left out of [style].
   final bool hasUnknownStyle;
+
+  /// Catalogue version in force when this revision was saved.
+  final int catalogueVersion;
 }
 
 abstract interface class TailoringRepository {
   Future<GarmentTemplate> template(String tenantId);
   Future<void> updateTemplate(String tenantId, GarmentTemplate template);
+  Future<StyleCatalogue> catalogue(String tenantId);
+  Future<StyleCatalogue> addStyleOption(
+    String tenantId,
+    String groupId,
+    String label,
+  );
+  Future<List<StitchingService>> stitchingServices(String tenantId);
+  Future<List<StitchingService>> updateStitchingServices(
+    String tenantId,
+    List<StitchingService> services,
+  );
   Future<List<MeasurementRevision>> history(
-    String tenantId, String customerId, String templateId,
+    String tenantId,
+    String customerId,
+    String templateId,
   );
   Future<MeasurementRevision> save(MeasurementRevision revision);
 }

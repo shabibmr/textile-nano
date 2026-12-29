@@ -30,6 +30,11 @@ const CustomerMeasurement = sequelize.define('CustomerMeasurement', {
         allowNull: false,
         field: 'template_version'
     },
+    catalogueVersion: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+        field: 'catalogue_version'
+    },
     fieldValues: {
         type: DataTypes.TEXT,
         allowNull: false,

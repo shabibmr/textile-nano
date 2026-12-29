@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 class _Server implements HttpClientAdapter {
   final records = <Map<String, dynamic>>[];
   final paths = <String>[];
+  Map<String, dynamic>? settings;
 
   @override
   Future<ResponseBody> fetch(
@@ -21,6 +22,50 @@ class _Server implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     paths.add('${options.method} ${options.path}');
+    if (options.path.contains('/tailoring/kandoora')) {
+      settings ??= {
+        'field_version': 1,
+        'fields': [
+          for (final id in [
+            'length',
+            'neck',
+            'chest',
+            'waist',
+            'hip',
+            'sleeve',
+            'cuff',
+            'hem',
+            'shoulder',
+            'armhole',
+            'backLength',
+          ])
+            {'id': id, 'enabled': true, 'required': id != 'backLength'},
+        ],
+        'catalogue_version': 1,
+        'custom_options': <Object>[],
+        'stitching_version': 1,
+        'stitching': [
+          {
+            'id': 'basic',
+            'name': 'Basic stitching',
+            'base_price': 5000,
+            'description': '',
+          },
+        ],
+      };
+      if (options.method == 'PUT') {
+        final sent =
+            jsonDecode(jsonEncode(options.data)) as Map<String, dynamic>;
+        settings = {...settings!, ...sent};
+      }
+      return ResponseBody.fromString(
+        jsonEncode(settings),
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+    }
     Object body = records.reversed.toList();
     if (options.method == 'POST') {
       final record = {
@@ -61,12 +106,17 @@ void main() {
         values: {'chest': 1016000, 'backLength': 1422400},
         notes: 'loose fit',
         style: KandooraStyle.fromValues({'neck': 'stand_collar'}),
-        stitching: StitchingSelection(services: [defaultStitchingServices.first]),
+        stitching: StitchingSelection(
+          services: [defaultStitchingServices.first],
+        ),
       ),
     );
-    final history = await ApiTailoringRepository(dio).history('A', '7', 'kandoora');
+    final history = await ApiTailoringRepository(
+      dio,
+    ).history('A', '7', 'kandoora');
 
     expect(server.paths, [
+      'GET /tailoring/kandoora',
       'POST /contacts/7/measurements',
       'GET /contacts/7/measurements',
     ]);
@@ -85,32 +135,61 @@ void main() {
     expect(saved.createdAt, DateTime.utc(2026, 12, 28, 10));
   });
 
-  test('an unknown style is left out with a notice instead of failing', () async {
-    final server = _Server()
-      ..records.add({
-        'id': 'revision-2',
-        'template_id': 'kandoora',
-        'template_version': 1,
-        'values': [
-          {'field_id': 'chest', 'label': 'Chest', 'micrometres': 1016000},
-        ],
-        'style': {'neck': 'stand_collar', 'sleeve': 'bell', 'hat': 'round'},
-        'stitching': <Object>[],
-        'notes': '',
-        'created_at': '2026-12-28T10:00:00.000Z',
-      });
+  test('field settings are read back by a new repository', () async {
+    final server = _Server();
     final dio = Dio(BaseOptions(baseUrl: 'http://shop.test/api'))
       ..httpClientAdapter = server;
-    final cubit = MeasurementCubit(
-      ApiTailoringRepository(dio),
-      tenantId: 'A',
-      customerId: '7',
+    final first = ApiTailoringRepository(dio);
+    final template = await first.template('A');
+    await first.updateTemplate(
+      'A',
+      template.revise([
+        for (final field in template.fields)
+          field.id == 'hip' ? field.copyWith(enabled: false) : field,
+      ]),
     );
-
-    await cubit.load();
-
-    expect(cubit.state.history.single.style.toValues(), {'neck': 'stand_collar'});
-    expect(cubit.state.message, contains('not recognised'));
-    await cubit.close();
+    final again = await ApiTailoringRepository(dio).template('A');
+    expect(again.version, 2);
+    expect(again.activeFields.any((field) => field.id == 'hip'), isFalse);
   });
+
+  test(
+    'an unknown style is left out with a notice instead of failing',
+    () async {
+      final server = _Server()
+        ..records.add({
+          'id': 'revision-2',
+          'template_id': 'kandoora',
+          'template_version': 1,
+          'values': [
+            {'field_id': 'chest', 'label': 'Chest', 'micrometres': 1016000},
+          ],
+          'style': {
+            'neck': 'stand_collar',
+            'sleeve': 'bell',
+            'hat': 'round',
+            'pocket': 'custom_hidden',
+          },
+          'stitching': <Object>[],
+          'notes': '',
+          'created_at': '2026-12-28T10:00:00.000Z',
+        });
+      final dio = Dio(BaseOptions(baseUrl: 'http://shop.test/api'))
+        ..httpClientAdapter = server;
+      final cubit = MeasurementCubit(
+        ApiTailoringRepository(dio),
+        tenantId: 'A',
+        customerId: '7',
+      );
+
+      await cubit.load();
+
+      expect(cubit.state.history.single.style.toValues(), {
+        'neck': 'stand_collar',
+        'pocket': 'custom_hidden',
+      });
+      expect(cubit.state.message, contains('not recognised'));
+      await cubit.close();
+    },
+  );
 }

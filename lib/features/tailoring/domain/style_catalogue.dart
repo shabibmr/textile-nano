@@ -1,17 +1,19 @@
-/// Style catalogue with stable group and option IDs. Custom options are not
-/// supported yet: selections are still resolved against the Kandoora enums.
+/// Style catalogue with stable group and option IDs.
 ///
-/// The default Kandoora catalogue matches the previous hard-coded enums.
+/// Built-in Kandoora options match the drawing enums. A shop-added option
+/// uses an id that starts with `custom_` and is drawn by name.
 class StyleOption {
   const StyleOption({
     required this.groupId,
     required this.id,
     required this.label,
+    this.custom = false,
   });
 
   final String groupId;
   final String id;
   final String label;
+  final bool custom;
 }
 
 class StyleGroup {
@@ -25,8 +27,10 @@ class StyleGroup {
   final String label;
   final List<StyleOption> options;
 
-  StyleOption? optionById(String id) =>
-      options.cast<StyleOption?>().firstWhere((o) => o?.id == id, orElse: () => null);
+  StyleOption? optionById(String id) => options.cast<StyleOption?>().firstWhere(
+    (o) => o?.id == id,
+    orElse: () => null,
+  );
 }
 
 class StyleCatalogue {
@@ -42,8 +46,10 @@ class StyleCatalogue {
   final String name;
   final List<StyleGroup> groups;
 
-  StyleGroup? groupById(String id) =>
-      groups.cast<StyleGroup?>().firstWhere((g) => g?.id == id, orElse: () => null);
+  StyleGroup? groupById(String id) => groups.cast<StyleGroup?>().firstWhere(
+    (g) => g?.id == id,
+    orElse: () => null,
+  );
 
   /// Validates a selection map against this catalogue.
   /// Unknown groups or options throw [FormatException].
@@ -58,6 +64,79 @@ class StyleCatalogue {
       }
     }
   }
+
+  /// Inserts a stored option without changing [version].
+  StyleCatalogue withOption(StyleOption option, {int? version}) {
+    final group = groupById(option.groupId);
+    if (group == null) {
+      throw FormatException('Unknown style group: ${option.groupId}');
+    }
+    final label = option.label.trim();
+    if (label.isEmpty || label.length > 40) {
+      throw FormatException('Style option needs a name.');
+    }
+    if (group.optionById(option.id) != null ||
+        group.options.any(
+          (item) => item.label.toLowerCase() == label.toLowerCase(),
+        )) {
+      throw FormatException('Style option already exists: $label');
+    }
+    return StyleCatalogue(
+      id: id,
+      version: version ?? this.version,
+      name: name,
+      groups: [
+        for (final item in groups)
+          if (item.id != option.groupId)
+            item
+          else
+            StyleGroup(
+              id: item.id,
+              label: item.label,
+              options: [
+                ...item.options,
+                StyleOption(
+                  groupId: option.groupId,
+                  id: option.id,
+                  label: label,
+                  custom: option.custom,
+                ),
+              ],
+            ),
+      ],
+    );
+  }
+
+  /// Adds a shop option and records a new catalogue version.
+  StyleCatalogue addOption(String groupId, String label) {
+    final group = groupById(groupId);
+    if (group == null) throw FormatException('Unknown style group: $groupId');
+    return withOption(
+      StyleOption(
+        groupId: groupId,
+        id: customOptionId(group.options.map((option) => option.id), label),
+        label: label,
+        custom: true,
+      ),
+      version: version + 1,
+    );
+  }
+}
+
+/// Stable id for a shop-added option. Matches the server.
+String customOptionId(Iterable<String> taken, String label) {
+  var slug = label.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+  slug = slug.replaceAll(RegExp(r'^_+|_+$'), '');
+  if (slug.isEmpty) slug = 'option';
+  if (slug.length > 24) slug = slug.substring(0, 24);
+  var id = 'custom_$slug';
+  var n = 2;
+  final used = taken.toSet();
+  while (used.contains(id)) {
+    id = 'custom_${slug}_$n';
+    n += 1;
+  }
+  return id;
 }
 
 /// Built-in catalogue that preserves the original Phase 1 options and IDs.
@@ -71,7 +150,11 @@ const kandooraCatalogue = StyleCatalogue(
       label: 'Neck',
       options: [
         StyleOption(groupId: 'neck', id: 'round_slit', label: 'Round slit'),
-        StyleOption(groupId: 'neck', id: 'round_buttons', label: 'Round buttons'),
+        StyleOption(
+          groupId: 'neck',
+          id: 'round_buttons',
+          label: 'Round buttons',
+        ),
         StyleOption(groupId: 'neck', id: 'stand_collar', label: 'Stand collar'),
       ],
     ),

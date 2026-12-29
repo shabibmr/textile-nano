@@ -9,6 +9,8 @@ import 'core/config/firebase_initializer.dart';
 import 'core/di/app_providers.dart';
 import 'core/themes/app_theme.dart';
 import 'core/routes/router.dart';
+import 'features/review/review_overlay.dart';
+import 'features/review/review_repository.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,6 +51,14 @@ class MyApp extends StatelessWidget {
 
                   // Routing
                   routerConfig: router,
+
+                  // Review comments, only with REVIEW_MODE=true
+                  builder: reviewBuilder(
+                    enabled: reviewModeEnabled,
+                    navigatorKey: rootNavigatorKey,
+                    repository: FirestoreReviewRepository(),
+                    prefs: prefs,
+                  ),
 
                   // Theme
                   theme: AppTheme.lightTheme(),

@@ -6,15 +6,19 @@ class StitchingPanel extends StatelessWidget {
   const StitchingPanel({
     super.key,
     required this.selection,
+    required this.available,
     required this.enabled,
     required this.onAdd,
     required this.onRemove,
+    this.onEditPrices,
   });
 
   final StitchingSelection selection;
+  final List<StitchingService> available;
   final bool enabled;
   final void Function(StitchingService) onAdd;
   final void Function(String id) onRemove;
+  final VoidCallback? onEditPrices;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +55,7 @@ class StitchingPanel extends StatelessWidget {
           enabled: enabled,
           onSelected: onAdd,
           itemBuilder: (context) => [
-            for (final service in defaultStitchingServices)
+            for (final service in available)
               if (!selection.services.any((s) => s.id == service.id))
                 PopupMenuItem(
                   value: service,
@@ -69,7 +73,116 @@ class StitchingPanel extends StatelessWidget {
             ),
           ),
         ),
+        if (onEditPrices != null)
+          TextButton(
+            onPressed: enabled ? onEditPrices : null,
+            child: const Text('Edit prices'),
+          ),
       ],
     );
   }
+}
+
+/// Edits the shop's stitching price list. Prices are entered in major units
+/// and stored as the smallest currency unit. Returns null when cancelled.
+Future<List<StitchingService>?> showStitchingPriceEditor(
+  BuildContext context,
+  List<StitchingService> services,
+) {
+  final rows = [
+    for (final service in services)
+      (
+        id: service.id,
+        name: TextEditingController(text: service.name),
+        price: TextEditingController(
+          text: (service.basePrice / 100).toStringAsFixed(2),
+        ),
+      ),
+  ];
+  return showDialog<List<StitchingService>>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: const Text('Stitching prices'),
+        content: SizedBox(
+          width: 420,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'These prices are recorded on the measurement. The tailor bill still uses the stitching rate on the work order.',
+              ),
+              const SizedBox(height: 12),
+              for (final row in rows)
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: row.name,
+                        decoration: const InputDecoration(labelText: 'Service'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 100,
+                      child: TextField(
+                        controller: row.price,
+                        decoration: const InputDecoration(labelText: 'Price'),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => setState(() {
+                    rows.add((
+                      id: 'svc_${rows.length + 1}',
+                      name: TextEditingController(),
+                      price: TextEditingController(text: '0.00'),
+                    ));
+                  }),
+                  child: const Text('Add a service'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final next = <StitchingService>[];
+              final names = <String>{};
+              for (final row in rows) {
+                final name = row.name.text.trim();
+                final major = double.tryParse(row.price.text.trim());
+                if (name.isEmpty ||
+                    name.length > 40 ||
+                    major == null ||
+                    major < 0 ||
+                    major > 1000000) {
+                  return;
+                }
+                if (!names.add(name.toLowerCase())) return;
+                final fils = (major * 100).round();
+                next.add(
+                  StitchingService(id: row.id, name: name, basePrice: fils),
+                );
+              }
+              if (next.isEmpty) return;
+              Navigator.pop(context, next);
+            },
+            child: const Text('Save prices'),
+          ),
+        ],
+      ),
+    ),
+  );
 }
