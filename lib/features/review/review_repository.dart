@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_core/firebase_core.dart';
 
 import 'review_comment.dart';
 
@@ -13,16 +12,12 @@ abstract class ReviewRepository {
   Future<void> setDone(String id, bool done);
 }
 
-/// Stores comments in their own Firestore database, apart from business data.
+/// Stores comments in their own Firestore collection.
 class FirestoreReviewRepository implements ReviewRepository {
-  static const databaseId = 'review-comments';
   static const _timeout = Duration(seconds: 15);
 
   CollectionReference<Map<String, dynamic>> get _comments =>
-      FirebaseFirestore.instanceFor(
-        app: Firebase.app(),
-        databaseId: databaseId,
-      ).collection('comments');
+      FirebaseFirestore.instance.collection('review_comments');
 
   @override
   Future<void> save(ReviewComment c) => _comments

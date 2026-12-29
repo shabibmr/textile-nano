@@ -5,27 +5,22 @@ Builds without `REVIEW_MODE` show nothing.
 
 ## One-time setup
 
-1. Create the database (project `algotailor`), choosing your region:
+Comments are stored in the `review_comments` collection of the project's
+`(default)` Firestore database (project `algotailor`).
 
-       firebase firestore:databases:create review-comments --location=<region> --project algotailor
+In the Firebase console, open Firestore, then **Rules**. Add this block inside
+the existing `match /databases/{database}/documents { ... }`. Keep the rules
+that are already there.
 
-2. In the Firebase console, open Firestore, select `review-comments`, and set
-   these rules on **that database only**:
+    match /review_comments/{id} {
+      allow read, create: if true;
+      allow update: if request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['done']);
+    }
 
-       rules_version = '2';
-       service cloud.firestore {
-         match /databases/{database}/documents {
-           match /comments/{id} {
-             allow read, create: if true;
-             allow update: if request.resource.data.diff(resource.data)
-                 .affectedKeys().hasOnly(['done']);
-           }
-         }
-       }
-
-   The app does not use Firebase Auth, so these rules let anyone with the app's
-   Firebase config read and add comments, including the screenshots. Close the
-   rules (`if false`) when the review is over.
+The app does not use Firebase Auth, so this lets anyone with the app's Firebase
+config read and add comments, including the screenshots. Remove the block when
+the review is over.
 
 ## Run
 
